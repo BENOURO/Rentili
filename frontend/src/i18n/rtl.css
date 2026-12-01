@@ -1,0 +1,49 @@
+/* RENTILI — arabe : police et mise en page de droite à gauche (<html lang="ar" dir="rtl">).
+   La plupart des rangées (flex, grid) se retournent toutes seules ; ce fichier corrige le reste. */
+html[lang="ar"] { --serif: "Tajawal", system-ui, sans-serif; --sans: "Tajawal", system-ui, sans-serif; }
+html[lang="ar"] body, html[lang="ar"] .lp, html[lang="ar"] .ax-scene, html[lang="ar"] button, html[lang="ar"] input,
+html[lang="ar"] select, html[lang="ar"] textarea { font-family: "Tajawal", system-ui, sans-serif; }
+/* les lettres arabes sont liées : pas d'espacement négatif ni de majuscules forcées */
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .lp-gros, html[lang="ar"] .ax-titre,
+html[lang="ar"] .lp-fin-titre, html[lang="ar"] .ax-num, html[lang="ar"] .lp-eyebrow, html[lang="ar"] .ax-defiler {
+  letter-spacing: 0 !important; text-transform: none !important; }
+html[lang="ar"] .ax-titre, html[lang="ar"] .lp-fin-titre { line-height: 1.12; }
+html[lang="ar"] .ax-titre:not(h1) { font-size: clamp(40px, min(7.4vw, 11vh), 128px); }
+/* le logo « rentili » et les adresses email restent écrits de gauche à droite */
+html[dir="rtl"] .logo, html[dir="rtl"] code, html[dir="rtl"] input[type="email"] { direction: ltr; }
+html[dir="rtl"] h1.ax-titre { direction: ltr; }
+
+/* scène de l'accueil en miroir : titres et textes à droite quand ils étaient à gauche, et inversement */
+html[dir="rtl"] .ax-titre.gauche { left: auto; right: clamp(20px, 5vw, 80px); text-align: right; }
+html[dir="rtl"] .ax-titre.droite { right: auto; left: clamp(20px, 5vw, 80px); text-align: left; }
+html[dir="rtl"] .ax-bloc.gauche, html[dir="rtl"] .ax-bloc.centre { left: auto; right: clamp(20px, 5vw, 80px); }
+html[dir="rtl"] .ax-bloc.droite { right: auto; left: clamp(20px, 5vw, 80px); }
+html[dir="rtl"] .ax-defiler { right: auto; left: clamp(20px, 5vw, 80px); }
+html[dir="rtl"] .ax-son { right: auto; left: clamp(20px, 5vw, 80px); }
+html[dir="rtl"] .ax-btn, html[dir="rtl"] .ax-lien, html[dir="rtl"] .sono-btn { justify-self: start; }
+html[dir="rtl"] .ax-etapes b { margin-left: 6px; }
+@media (max-width: 720px) {
+  html[dir="rtl"] .ax-titre, html[dir="rtl"] .ax-titre.centre { left: 20px; right: 20px; text-align: right; }
+  html[dir="rtl"] .ax-bloc, html[dir="rtl"] .ax-bloc.droite, html[dir="rtl"] .ax-bloc.centre { left: 20px; right: 20px; }
+}
+/* flèches : « ← Tous les objets », les flèches de mois et de liens pointent dans le sens de lecture */
+html[dir="rtl"] .dp-nav, html[dir="rtl"] .lp-link svg, html[dir="rtl"] .lp-fin-btn svg { transform: scaleX(-1); }
+html[dir="rtl"] .nav-links { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .menu-panel { right: auto; left: 0; }
+html[dir="rtl"] .lp-faq summary svg { margin-left: 0; margin-right: auto; }
+
+/* bouton de langue */
+.langue { position: relative; }
+.langue-bouton { height: 40px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+  border-radius: 11px; background: var(--card); color: var(--ink); font: 700 .85rem var(--sans); cursor: pointer; }
+.langue-bouton:hover { background: var(--sand-2); }
+.langue-bouton:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.langue-bouton svg { width: 18px; height: 18px; }
+.langue-menu { position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 60; min-width: 150px; margin: 0; padding: 6px;
+  list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.langue-menu button { width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink);
+  font: 600 .95rem var(--sans); text-align: start; cursor: pointer; }
+.langue-menu button[lang="ar"] { font-family: "Tajawal", system-ui, sans-serif; font-size: 1.05rem; }
+.langue-menu button:hover, .langue-menu button:focus-visible { background: var(--sand-2); outline: none; }
+.langue-menu button[aria-checked="true"] { color: var(--terra-texte); }
+@media (max-width: 640px) { .langue-bouton span { display: none; } .langue-bouton { padding: 0 9px; } }

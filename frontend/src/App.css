@@ -1,40 +1,7 @@
-.nav {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-
-.nav .wrap {
-  display: flex;
-  align-items: center;
-  height: 64px;
-  gap: 20px;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-
-.nav-links a {
-  padding: 8px 12px;
-  border-radius: 10px;
-  text-decoration: none;
-  color: var(--ink-2);
-  font-weight: 500;
-}
-
-.nav-links a:hover {
-  background: var(--sand-2);
-  color: var(--ink);
-}
+/* La barre de navigation est stylée dans index.css (une seule source, pour ne pas écraser le bouton S'inscrire). */
 
 .review-hero {
-  background: var(--ink);
+  background: var(--panneau);
   color: #fff;
   position: relative;
   overflow: hidden;
@@ -123,7 +90,7 @@
 
 .filter {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   color: var(--ink-2);
   border-radius: 9px;
   padding: 8px 12px;
@@ -204,7 +171,7 @@ button.star:not(:disabled) {
 
 .review-form-section {
   border-top: 1px solid var(--line);
-  background: #f5efe3;
+  background: var(--sand-2);
   padding-bottom: 70px;
 }
 
@@ -215,10 +182,6 @@ button.star:not(:disabled) {
 }
 
 @media (max-width: 640px) {
-  .nav-links a {
-    display: none;
-  }
-
   .review-toolbar,
   .review-card-foot {
     align-items: stretch;

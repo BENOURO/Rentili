@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import Avatar from '../../components/Avatar'
 import { monthYear } from './format'
+import '../../avance/avance.css'
 
 /** US03 — Consulter son profil. */
 export default function ProfilePage() {
@@ -25,10 +26,18 @@ export default function ProfilePage() {
       <div className="card mb">
         <h3>Mes informations privées</h3>
         <div className="grid-2 small">
-          <p><span className="muted">Email</span><br />{user.email}</p>
+          <p><span className="muted">Email</span><br />{user.email}{' '}
+            {user.email_verified ? <span className="pill ok">vérifié</span> : <span className="pill warn">à confirmer</span>}
+            {user.compte_google && <span className="pill" style={{ marginLeft: 4 }}>lié à Google</span>}</p>
           <p><span className="muted">Téléphone</span><br />{user.phone || '—'}</p>
         </div>
         <p className="small muted" style={{ margin: 0 }}>Ces informations ne sont jamais affichées sur votre profil public.</p>
+      </div>
+
+      <div className="card mb row between">
+        <div><h3 style={{ marginBottom: 4 }}>Mes préférences de location</h3>
+          <p className="small muted" style={{ margin: 0 }}>Catégories, ville et budget : elles personnalisent vos recommandations « Pour vous ».</p></div>
+        <Link className="btn ghost" to="/profil/preferences">Modifier</Link>
       </div>
 
       <div className="row small" style={{ marginTop: 30, gap: 18 }}>

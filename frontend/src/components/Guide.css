@@ -1,0 +1,55 @@
+/* Guide de la page d'accueil : vidéo plein écran qui suit le curseur + bulle */
+
+/* Le hero devient un écran entier avec le personnage derrière. */
+.lp-hero.avec-guide {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: calc(100vh - 64px); display: flex; align-items: center;
+  background: #B5122A; /* couleur du fond de la vidéo pendant le chargement */
+}
+.lp-hero.avec-guide > .lp-wrap { width: 100%; position: relative; z-index: 1; }
+.lp-hero.avec-guide .lp-hero-grid { grid-template-columns: minmax(0, 620px); }
+
+/* clip-path garde la vidéo « fixed » à l'intérieur du hero : elle reste en place quand on défile */
+.guide-fond { position: absolute; inset: 0; z-index: 0; clip-path: inset(0); pointer-events: none; }
+.guide-video {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+  object-fit: cover; object-position: 70% center;
+}
+.guide-voile { position: absolute; inset: 0; }
+
+/* Texte clair sur le fond rouge */
+.lp-hero.avec-guide h1 { color: #fff; background: none; -webkit-background-clip: border-box; background-clip: border-box; white-space: normal; }
+.lp-hero.avec-guide .lp-eyebrow,
+.lp-hero.avec-guide .lp-lede,
+.lp-hero.avec-guide .lp-proof { color: rgba(255, 255, 255, 0.92); }
+.lp-hero.avec-guide .lp-btn { background: #fff; color: var(--lp-ink, #1D2433); }
+.lp-hero.avec-guide .lp-btn:hover { background: var(--lp-ink, #1D2433); color: #fff; }
+
+/* Petit écran : le visage passe derrière le texte, on assombrit pour pouvoir lire */
+@media (max-width: 960px) {
+  .guide-voile { background: rgba(20, 8, 12, 0.45); }
+}
+
+.guide-bulle {
+  width: 100%; max-width: 560px; display: grid; gap: 12px;
+  background: #fff; border-radius: 16px; padding: 18px 20px;
+  box-shadow: 0 16px 40px rgba(29, 36, 51, 0.25);
+}
+.guide-nom { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--lp-muted, #6B7180); }
+.guide-texte { font-size: 17px; line-height: 26px; min-height: 52px; color: var(--lp-ink, #1D2433); }
+.guide-curseur {
+  display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: middle;
+  background: currentColor; animation: guide-blink 1s step-end infinite;
+}
+@keyframes guide-blink { 50% { opacity: 0; } }
+.guide-choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-choix button {
+  font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 8px 16px;
+  border-radius: 999px; border: 1px solid var(--lp-ink, #1D2433); background: #fff; color: var(--lp-ink, #1D2433);
+  cursor: pointer; transition: background-color 200ms, color 200ms;
+}
+.guide-choix button:hover, .guide-choix button.on { background: var(--lp-ink, #1D2433); color: #fff; }
+.guide-choix button:focus-visible, .guide-lien:focus-visible { outline: 2px solid var(--lp-terra, #C4552B); outline-offset: 3px; }
+.lp-hero.avec-guide .lp-btn:focus-visible { outline-color: #fff; }
+.guide-lien { font-size: 14px; font-weight: 600; color: var(--lp-terra-2, #A8441F); text-decoration: none; }
+.guide-lien:hover { text-decoration: underline; }

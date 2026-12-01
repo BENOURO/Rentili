@@ -1,0 +1,2 @@
+Version « sono » de la page d accueil (30/11/2026).
+Pour revenir : copier HomePage.jsx et HomePage.css dans src/pages/.

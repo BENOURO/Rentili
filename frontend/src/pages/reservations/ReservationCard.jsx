@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
+import DatePicker from '../../components/DatePicker'
 import Field from '../../components/Field'
 import { useToast } from '../../components/Toast'
-import { aujourdhui, dt, periode } from './format'
+import { dt, periode } from './format'
 import StatutBadge from './StatutBadge'
 
 /** Une réservation, vue par le locataire ou par le propriétaire, avec les actions permises par l'API :
  *  US22 accepter / refuser · US24 annuler · US25 modifier les dates · US26 terminer. */
+/** Petite icône au trait (même style que le reste du site), à la place des emojis. */
+function Ico({ d, rect = false }) {
+  return (
+    <svg className="resa-ico" viewBox="0 0 24 24" aria-hidden="true">
+      {rect && <rect x="3" y="5" width="18" height="16" rx="2" />}
+      <path d={d} />
+    </svg>
+  )
+}
+
 export default function ReservationCard({ resa, onChange }) {
   const notify = useToast()
   const [mode, setMode] = useState(null) // null | 'refuser' | 'modifier' | 'annuler'
@@ -51,21 +62,28 @@ export default function ReservationCard({ resa, onChange }) {
   return (
     <article className="card resa">
       <div className="resa-head">
-        <div>
+        <div className="resa-objet">
+          {resa.annonce.photos?.[0] && (
+            <Link to={`/annonces/${resa.annonce.id}`} className="resa-photo" tabIndex={-1} aria-hidden="true">
+              <img src={resa.annonce.photos[0].image} alt="" loading="lazy" />
+            </Link>
+          )}
+          <div>
           <h3><Link to={`/annonces/${resa.annonce.id}`}>{resa.annonce.titre}</Link></h3>
           <span className="muted small">
             {proprio ? <>Demandé par <Link to={`/membres/${resa.locataire.id}`}>{resa.locataire.display_name}</Link></>
               : <>Propriétaire : <Link to={`/membres/${resa.annonce.proprietaire.id}`}>{resa.annonce.proprietaire.display_name}</Link></>}
             {' · '}réservation n° {resa.id}
           </span>
+          </div>
         </div>
         <StatutBadge statut={resa.statut} />
       </div>
 
       <div className="resa-meta">
-        <span>📅 {periode(resa.date_debut, resa.date_fin)} ({resa.nb_jours} j)</span>
-        <span>💰 <b>{dt(resa.prix_total)}</b></span>
-        <span>🔒 caution {dt(resa.caution)}</span>
+        <span><Ico d="M3 10h18M8 3v4M16 3v4" rect /> {periode(resa.date_debut, resa.date_fin)} ({resa.nb_jours} j)</span>
+        <span><Ico d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.7 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" /> <b>{dt(resa.prix_total)}</b></span>
+        <span><Ico d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /> caution {dt(resa.caution)}</span>
       </div>
 
       {resa.message && <div className="resa-note">« {resa.message} »</div>}
@@ -115,12 +133,7 @@ export default function ReservationCard({ resa, onChange }) {
 
       {mode === 'modifier' && (
         <form className="resa-form" onSubmit={(e) => { e.preventDefault(); run('', { method: 'PATCH', body: dates, ok: 'Dates modifiées, prix recalculé.' }) }}>
-          <div className="grid-2">
-            <Field label="Du" name="date_debut" type="date" min={aujourdhui()} value={dates.date_debut} errors={errors}
-              onChange={(e) => setDates({ ...dates, date_debut: e.target.value })} required />
-            <Field label="Au" name="date_fin" type="date" min={dates.date_debut} value={dates.date_fin} errors={errors}
-              onChange={(e) => setDates({ ...dates, date_fin: e.target.value })} required />
-          </div>
+          <DatePicker debut={dates.date_debut} fin={dates.date_fin} onChange={setDates} errors={errors} />
           <div className="row"><button className="btn sm" disabled={busy}>Enregistrer les dates</button><button type="button" className="btn ghost sm" onClick={() => setMode(null)}>Retour</button></div>
         </form>
       )}

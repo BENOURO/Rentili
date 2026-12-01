@@ -1,15 +1,14 @@
 /** Petits utilitaires d'affichage du module « Gestion des réservations ». */
+import { infosLangue, traduire } from '../../i18n'
 
-const jour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
-
-/** '2026-11-28' → '28 nov. 2026' (la date est lue en heure locale, pas en UTC). */
+/** '2026-11-28' → '28 nov. 2026' dans la langue choisie (la date est lue en heure locale, pas en UTC). */
 export function dateFr(iso) {
   const [y, m, d] = iso.split('-').map(Number)
-  return jour.format(new Date(y, m - 1, d))
+  return new Intl.DateTimeFormat(infosLangue().locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(y, m - 1, d))
 }
 
 export function periode(debut, fin) {
-  return debut === fin ? dateFr(debut) : `du ${dateFr(debut)} au ${dateFr(fin)}`
+  return debut === fin ? dateFr(debut) : traduire('du {a} au {b}', { a: dateFr(debut), b: dateFr(fin) })
 }
 
 export function dt(montant) {

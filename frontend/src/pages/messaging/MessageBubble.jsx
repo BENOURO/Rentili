@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SignalerButton from '../../avance/SignalerButton'
 
 const hhmm = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
@@ -32,6 +33,7 @@ export default function MessageBubble({ message, mine, onEdit, onDelete }) {
       ) : (
         <div className={`bubble ${message.is_deleted ? 'deleted' : ''}`}>{message.is_deleted ? 'Message supprimé' : message.body}</div>
       )}
+      {message.signale && !message.is_deleted && <div className="flag-note">Coordonnées masquées automatiquement par RENTILI</div>}
       <div className="bubble-meta">
         <span>{hhmm(message.created_at)}</span>
         {message.edited_at && !message.is_deleted && <span>modifié</span>}
@@ -44,6 +46,7 @@ export default function MessageBubble({ message, mine, onEdit, onDelete }) {
             <button className="link-btn" onClick={() => onDelete(message.id)}>Supprimer</button>
           </span>
         )}
+        {!mine && !message.is_deleted && <span className="bubble-actions"><SignalerButton type="MESSAGE" id={message.id} /></span>}
       </div>
     </div>
   )

@@ -6,6 +6,15 @@ import { useToast } from '../../components/Toast'
 import { useMessaging } from '../../messaging/MessagingContext'
 import MessageBubble from './MessageBubble'
 
+// US43 — aperçu côté navigateur ; la vraie modération est faite par le serveur
+const RISQUES = [
+  [/(?:\+?216[\s.-]?)?(?:\d[\s.-]?){7}\d/, 'numéro de téléphone'],
+  [/[\w.+-]+@[\w-]+\.[\w.-]+/, 'adresse email'],
+  [/https?:\/\/|www\./i, 'lien'],
+  [/whats\s?app|viber|telegram|virement|western union|paypal|d17|flouci/i, 'paiement ou contact hors RENTILI'],
+]
+const risques = (t) => RISQUES.filter(([re]) => re.test(t)).map(([, l]) => l)
+
 const upsert = (list, m) => (!list ? list : list.some((x) => x.id === m.id) ? list.map((x) => (x.id === m.id ? m : x)) : [...list, m])
 const dayLabel = (iso) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -62,6 +71,7 @@ export default function Thread({ conversationId, me }) {
     try {
       const m = await api(`${base}/messages/`, { method: 'POST', body: { body: text } })
       setMessages((l) => upsert(l, m)); setDraft('')
+      if (m.signale) notify('Pour votre sécurité, les coordonnées ont été masquées. Restez sur RENTILI pour échanger et payer.')
     } catch (err) { notify(err.fields.body?.[0] || err.message, 'error') } finally { setBusy(false) }
   }
 
@@ -110,6 +120,11 @@ export default function Thread({ conversationId, me }) {
           )
         })}
       </div>
+      {risques(draft).length > 0 && (
+        <div className="flag-note" style={{ padding: '6px 18px', background: 'var(--amber-soft)' }}>
+          Votre message contient : {risques(draft).join(', ')}. Ces informations seront masquées : gardez vos échanges et paiements sur RENTILI.
+        </div>
+      )}
       <form className="composer" onSubmit={send}>
         <textarea className="input" rows={1} value={draft} maxLength={2000} placeholder="Écrivez votre message…"
           onChange={(e) => setDraft(e.target.value)}

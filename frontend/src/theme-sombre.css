@@ -1,0 +1,48 @@
+/* RENTILI — mode sombre. Activé par <html data-theme="dark"> (bouton soleil/lune dans le menu).
+   Les couleurs passent par les variables de index.css ; ce fichier ne fait que les redéfinir,
+   plus quelques rares couleurs écrites en dur ailleurs. Contrastes vérifiés ≥ 4,5:1 pour le texte. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #ece6db; --ink-2: #c7c0b3; --muted: #9a9488;
+  --sand: #13161d; --sand-2: #1b1f28; --card: #1c2029; --line: #2c313d;
+  --terra: #c4552b; --terra-2: #a8441f; --terra-soft: #3a2219; --terra-texte: #f08a5d;
+  --olive: #7fb069; --amber: #e0a12a; --amber-soft: #3a2e14; --red: #f07a6e; --red-soft: #3a1e1c;
+  --plein: #ece6db; --sur-plein: #13161d; --champ: #161a22;
+  --vert-soft: #1f3220; --gris-soft: #262b37; --libre: #1e2a1e; --bordure-rouge: #6b2f29; --panneau: #0e1117;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+/* page d'accueil : ses propres variables */
+[data-theme="dark"] .lp {
+  --lp-ink: #ece6db; --lp-ink-2: #c7c0b3; --lp-muted: #9a9488;
+  --lp-sand: #13161d; --lp-sand-2: #1b1f28; --lp-card: #1c2029; --lp-line: #2c313d;
+  --lp-terra-2: #f08a5d; --lp-terra-soft: #3a2219; --lp-olive: #7fb069;
+}
+[data-theme="dark"] .lp-btn:hover { background: #a8441f; }
+
+/* couleurs écrites en dur ailleurs */
+[data-theme="dark"] .alert.info { border-color: #5a4a22; }
+[data-theme="dark"] .filter.active { border-color: #6b3a26; }
+[data-theme="dark"] .star { color: #4a4f5c; }
+[data-theme="dark"] .star.active { color: #e0a12a; }
+[data-theme="dark"] .senti-bar .n { background: #4a4f5c; }
+[data-theme="dark"] .nav-mobile { box-shadow: 0 12px 24px rgba(0, 0, 0, .4); }
+[data-theme="dark"] .demo-accounts code { background: rgba(255, 255, 255, .12); }
+[data-theme="dark"] .input::placeholder { color: #7c7669; }
+[data-theme="dark"] img:not([src$=".svg"]) { filter: brightness(.94); } /* photos un peu moins éblouissantes */
+
+/* bouton soleil / lune */
+.theme-bouton { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid var(--line);
+  border-radius: 11px; background: var(--card); color: var(--ink); cursor: pointer; transition: background .2s, transform .3s; }
+.theme-bouton:hover { background: var(--sand-2); }
+.theme-bouton:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.theme-bouton svg { width: 20px; height: 20px; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.theme-bouton:active svg { transform: rotate(40deg) scale(.9); }
+
+/* bascule douce entre les deux thèmes (désactivée si l'utilisateur réduit les animations) */
+html.theme-transition, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after {
+  transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition, html.theme-transition * { transition: none !important; }
+}

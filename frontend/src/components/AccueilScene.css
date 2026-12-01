@@ -1,0 +1,96 @@
+/* Accueil en mouvement : section haute, plan collant plein écran */
+.ax { position: relative; height: calc(var(--n) * 115vh); }
+
+.ax-scene {
+  --fond: #C4552B; --encre: #FFE7A8;
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: var(--fond); color: var(--encre);
+  font-family: "Manrope", system-ui, sans-serif;
+  isolation: isolate;
+}
+.ax-grain { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(55% 50% at 50% 46%, rgba(255,255,255,.17), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, rgba(0,0,0,.3), transparent 60%); }
+.ax-grain::after { content: ""; position: absolute; inset: -50%; opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* grands titres, derrière le logo */
+.ax-titre {
+  --ecart: 6px;
+  position: absolute; z-index: 1; top: 42%; margin: 0; display: grid;
+  width: min(62vw, 1000px); translate: 0 -50%;
+  /* limité par la largeur ET la hauteur : ne déborde jamais sur le texte du bas */
+  font-size: clamp(44px, min(8.6vw, 12.5vh), 150px); line-height: .86; font-weight: 800;
+  letter-spacing: -0.045em; text-transform: uppercase; color: var(--encre);
+  will-change: transform, opacity;
+}
+.ax-titre.gauche { left: clamp(20px, 5vw, 80px); }
+.ax-titre.droite { right: clamp(20px, 5vw, 80px); text-align: right; }
+.ax-titre.centre { left: 0; right: 0; margin: 0 auto; width: 100%; text-align: center; }
+h1.ax-titre { font-size: clamp(88px, min(25vw, 44vh), 420px); letter-spacing: -0.06em; top: 44%; }
+.ax-titre .calque { grid-area: 1 / 1; display: block; }
+.ax-titre .calque > span { display: block; }
+.ax-titre .plein { position: relative; z-index: 1; }
+.ax-titre .contour { z-index: 0; color: transparent; -webkit-text-stroke: 2px var(--encre); opacity: var(--double, 0);
+  transform: translate(var(--ecart), var(--ecart)); }
+.ax-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.ax-toile { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none;
+  opacity: 0; transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ax-scene.pret .ax-toile { opacity: 1; }
+.ax-scene.sans-3d .ax-toile { display: none; }
+
+/* texte + actions */
+.ax-bloc { position: absolute; z-index: 3; bottom: clamp(24px, 6vh, 64px); width: min(390px, 82vw);
+  display: grid; gap: 12px; will-change: transform, opacity; }
+.ax-bloc.gauche, .ax-bloc.centre { left: clamp(20px, 5vw, 80px); }
+.ax-bloc.droite { right: clamp(20px, 5vw, 80px); }
+.ax-bloc p { margin: 0; font-size: 17px; line-height: 26px; font-weight: 500; }
+.ax-num { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.ax-indice { font-size: 13px; font-weight: 600; opacity: .7; }
+/* liens clavier vers les six objets : invisibles, ils apparaissent au focus (Tab) */
+.ax-clavier { display: flex; flex-wrap: wrap; gap: 6px; }
+.ax-clavier button { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  border: 0; padding: 0; background: none; color: inherit; font: inherit; }
+.ax-clavier button:focus-visible { position: static; width: auto; height: auto; clip: auto; overflow: visible;
+  padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 700;
+  outline: 2px solid currentColor; outline-offset: 2px; cursor: pointer; }
+.ax-petit { font-size: 14px !important; line-height: 20px !important; opacity: .8; }
+.ax-etapes { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 17px; line-height: 24px; font-weight: 600; }
+.ax-etapes b { display: inline-block; width: 34px; font-weight: 800; opacity: .6; }
+
+.ax-btn { justify-self: start; margin-top: 6px; padding: 13px 24px; border-radius: 12px;
+  background: #1D2433; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms; }
+.ax-btn:hover { transform: translateY(-2px); background: #000; }
+.ax-btn.clair { background: #FFE7A8; color: #1D2433; }
+.ax-btn.clair:hover { background: #fff; }
+.ax-btn:focus-visible, .ax-lien:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.ax-lien { justify-self: start; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+.ax-defiler { position: absolute; z-index: 3; right: clamp(20px, 5vw, 80px); bottom: clamp(28px, 7vh, 72px);
+  display: grid; justify-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.ax-defiler i { width: 2px; height: 44px; background: currentColor; opacity: .5; transform-origin: top;
+  animation: ax-trait 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes ax-trait { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* bouton son, en haut à droite de la scène */
+.ax-son { position: absolute; z-index: 4; top: 18px; right: clamp(20px, 5vw, 80px); width: 40px; height: 40px;
+  display: grid; place-items: center; border-radius: 999px; border: 1.5px solid currentColor; background: transparent;
+  color: var(--encre); opacity: .7; cursor: pointer; transition: opacity .2s, transform .3s cubic-bezier(0.22, 1, 0.36, 1); }
+.ax-son:hover { opacity: 1; transform: scale(1.06); }
+.ax-son:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; opacity: 1; }
+.ax-son svg { width: 18px; height: 18px; }
+
+@media (prefers-reduced-motion: reduce) { .ax-defiler i { animation: none; } }
+
+@media (max-width: 720px) {
+  .ax { height: calc(var(--n) * 105vh); }
+  .ax-titre, .ax-titre.centre { width: auto; left: 20px; right: 20px; text-align: left; top: auto; bottom: 36%;
+    translate: 0 0; font-size: clamp(40px, 12.5vw, 64px); }
+  h1.ax-titre.centre { font-size: 25vw; text-align: center; bottom: 38%; }
+  .ax-bloc, .ax-bloc.droite, .ax-bloc.centre { left: 20px; right: 20px; width: auto; bottom: 24px; }
+  .ax-bloc p, .ax-etapes { font-size: 15px; line-height: 22px; }
+  .ax-defiler { display: none; }
+}

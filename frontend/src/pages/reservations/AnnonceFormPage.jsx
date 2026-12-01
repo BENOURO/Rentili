@@ -4,6 +4,7 @@ import { api } from '../../api/client'
 import Field from '../../components/Field'
 import { useToast } from '../../components/Toast'
 import './reservations.css'
+import '../../avance/avance.css'
 
 export default function AnnonceFormPage({ mode = 'create' }) {
   const { id } = useParams()
@@ -30,6 +31,16 @@ export default function AnnonceFormPage({ mode = 'create' }) {
   }, [editing, id, navigate])
 
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+  const [redaction, setRedaction] = useState(false)
+
+  async function rediger() {
+    setRedaction(true)
+    try {
+      const categorie = categories.find((c) => String(c.id) === String(form.categorie_id))?.nom || ''
+      const r = await api('/ia/description/', { method: 'POST', body: { titre: form.titre, categorie, ville: form.ville } })
+      setForm((f) => ({ ...f, description: r.description }))
+    } catch (err) { setErrors(err.fields) } finally { setRedaction(false) }
+  }
 
   function onPhotos(e) {
     const files = Array.from(e.target.files || []).slice(0, 8)
@@ -63,6 +74,10 @@ export default function AnnonceFormPage({ mode = 'create' }) {
         {errors.non_field_errors && <div className="alert">{errors.non_field_errors.join(' ')}</div>}
         <Field label="Titre" name="titre" value={form.titre} onChange={set} errors={errors} required maxLength={120} placeholder="Ex. Perceuse-visseuse Bosch 18V" />
         <Field label="Description" name="description" as="textarea" rows={5} value={form.description} onChange={set} errors={errors} required placeholder="Décrivez l'objet, son état et les accessoires inclus." />
+        <p className="small" style={{ margin: '-8px 0 14px' }}>
+          <button type="button" className="link-btn" disabled={redaction} onClick={rediger}>{redaction ? 'Rédaction…' : "✨ Proposer une description avec l'IA"}</button>
+          <span className="muted"> · à relire et compléter</span>
+        </p>
         <div className="grid-2">
           <Field label="Catégorie" name="categorie_id" as="select" value={form.categorie_id} onChange={set} errors={errors}>
             <option value="">Choisir une catégorie</option>

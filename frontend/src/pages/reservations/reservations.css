@@ -5,10 +5,10 @@
 .annonce-card h3 { margin: 4px 0 0; }
 .annonce-card .prix { margin-top: auto; padding-top: 10px; font-weight: 700; }
 .annonce-filters { margin-bottom: 18px; }
-.annonce-cover { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 4px; background: var(--ink); }
+.annonce-cover { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 4px; background: var(--sand-2); }
 .annonce-cover.placeholder { display: grid; place-items: center; color: #fff; font-family: var(--serif); letter-spacing: .12em; }
 .detail-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 16px; }
-.detail-photos img { width: 100%; height: 260px; object-fit: cover; border-radius: 10px; }
+.detail-photos img { width: 100%; aspect-ratio: 4 / 3; height: auto; max-height: 460px; object-fit: cover; border-radius: 10px; background: var(--sand-2); } /* format photo : l'objet n'est plus coupé */
 .photo-previews { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 .photo-previews img { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; }
 .tag { display: inline-block; align-self: flex-start; background: var(--sand-2); color: var(--ink-2); border-radius: 99px; padding: 2px 10px; font-size: .78rem; font-weight: 600; }
@@ -29,13 +29,18 @@
 .tabs button.on { color: var(--ink); border-bottom-color: var(--terra); }
 .filtres { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
 .filtres button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 12px; font: 500 .85rem var(--sans); cursor: pointer; }
-.filtres button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.filtres button.on { background: var(--plein); color: var(--sur-plein); border-color: var(--plein); }
 
 .resa-list { display: grid; gap: 12px; }
 .resa { display: grid; gap: 10px; }
 .resa-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; flex-wrap: wrap; }
 .resa-head h3 { margin: 0; }
+.resa-objet { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.resa-photo { flex: none; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; background: var(--sand-2); }
+.resa-photo img { width: 100%; height: 100%; object-fit: cover; }
 .resa-meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: .9rem; color: var(--ink-2); }
+.resa-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.resa-ico { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--terra-texte); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .resa-note { background: var(--sand); border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
 .resa-note.refus { background: var(--red-soft); color: var(--red); }
 .resa-actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
@@ -44,10 +49,23 @@
 
 .statut { display: inline-block; border-radius: 99px; padding: 3px 11px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
 .st-attente { background: var(--amber-soft); color: var(--amber); }
-.st-acceptee { background: #e3efdc; color: var(--olive); }
+.st-acceptee { background: var(--vert-soft); color: var(--olive); }
 .st-refusee { background: var(--red-soft); color: var(--red); }
 .st-annulee { background: var(--sand-2); color: var(--muted); }
-.st-terminee { background: #e2e6f0; color: var(--ink-2); }
+.st-terminee { background: var(--gris-soft); color: var(--ink-2); }
 /* champs date : ne pas déborder de la carte */
 .annonce-layout .grid-2 > *, .resa-form .grid-2 > * { min-width: 0; }
 input[type="date"].input { width: 100%; min-width: 0; }
+
+.annonce-liste-titre { margin: 4px 0 12px; }
+.annonce-filters { margin-bottom: 22px; }
+
+/* Filtres de statut : zone tactile de 40 px au moins sur téléphone */
+@media (max-width: 720px) { .filtres button { min-height: 40px; padding-left: 14px; padding-right: 14px; } }
+
+/* Page Objets : sur ordinateur tous les filtres sont visibles ; sur téléphone, la recherche seule + « Plus de filtres » */
+.filtres-toggle { display: none; }
+@media (max-width: 640px) {
+  .filtres-toggle { display: inline-flex; width: 100%; min-height: 44px; }
+  .filtres-plus:not(.ouvert) { display: none; }
+}

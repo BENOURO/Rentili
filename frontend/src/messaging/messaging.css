@@ -15,7 +15,7 @@
 .chat-item .txt { min-width: 0; flex: 1; }
 .chat-item .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .chat-item .listing, .chat-item .preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-item .listing { font-size: .8rem; color: var(--terra-2); font-weight: 600; }
+.chat-item .listing { font-size: .8rem; color: var(--terra-texte); font-weight: 600; }
 .chat-item .preview { font-size: .86rem; color: var(--muted); }
 .chat-item.unread .preview { color: var(--ink); font-weight: 600; }
 
