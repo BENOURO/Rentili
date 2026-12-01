@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 from rest_framework import serializers
 
-from .models import Annonce, Categorie, Photo, Reservation
+from .models import Annonce, Categorie, Indisponibilite, Photo, Reservation
 
 DUREE_MAX = 90  # jours
 
@@ -70,11 +70,51 @@ class AnnonceSerializer(serializers.ModelSerializer):
         return Annonce.objects.create(proprietaire=self.context["request"].user, **validated_data)
 
 
+class IndisponibiliteSerializer(serializers.ModelSerializer):
+    """US27 — période bloquée par le propriétaire."""
+
+    class Meta:
+        model = Indisponibilite
+        fields = ["id", "date_debut", "date_fin", "motif"]
+
+    def validate(self, data):
+        if data["date_fin"] < data["date_debut"]:
+            raise serializers.ValidationError({"date_fin": ["La date de fin doit être après la date de début."]})
+        if data["date_fin"] < date.today():
+            raise serializers.ValidationError({"date_fin": ["Cette période est déjà passée."]})
+        annonce = self.context["annonce"]
+        if Reservation.chevauchements(annonce, data["date_debut"], data["date_fin"]).exists():
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Une réservation acceptée existe déjà sur cette période : annulez-la d'abord."]}
+            )
+        if annonce.periodes_bloquees(data["date_debut"], data["date_fin"]).exists():
+            raise serializers.ValidationError({"non_field_errors": ["Cette période chevauche une période déjà bloquée."]})
+        return data
+
+
 class AnnonceDetailSerializer(AnnonceSerializer):
     periodes_reservees = serializers.SerializerMethodField()
+    periodes_bloquees = serializers.SerializerMethodField()
+    avis_resume = serializers.SerializerMethodField()
 
     class Meta(AnnonceSerializer.Meta):
-        fields = AnnonceSerializer.Meta.fields + ["periodes_reservees"]
+        fields = AnnonceSerializer.Meta.fields + ["periodes_reservees", "periodes_bloquees", "avis_resume", "vues"]
+
+    def get_periodes_bloquees(self, annonce):
+        """US27 — périodes bloquées par le propriétaire (affichées dans le calendrier)."""
+        qs = annonce.indisponibilites.filter(date_fin__gte=date.today())
+        return IndisponibiliteSerializer(qs, many=True).data
+
+    def get_avis_resume(self, annonce):
+        """US19 — ce que disent les locataires : note moyenne et répartition des sentiments."""
+        from django.db.models import Avg
+
+        from GestionDesAvis.models import Avis
+        from ia.sentiment import resume
+
+        qs = Avis.objects.filter(annonce_id=annonce.pk, statut="PUBLIE")
+        moyenne = qs.aggregate(m=Avg("note"))["m"]
+        return {**resume(qs), "note_moyenne": round(moyenne, 1) if moyenne else None}
 
     def get_periodes_reservees(self, annonce):
         """Périodes déjà acceptées, pour que le locataire choisisse des dates libres."""
@@ -143,6 +183,10 @@ class ReservationSerializer(serializers.ModelSerializer):
         if Reservation.chevauchements(annonce, debut, fin, exclure=self.instance).exists():
             raise serializers.ValidationError(
                 {"non_field_errors": ["L'objet est déjà réservé sur une partie de cette période."]}
+            )
+        if annonce.periodes_bloquees(debut, fin).exists():  # US27
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Le propriétaire a indiqué que l'objet n'est pas disponible sur une partie de ces dates."]}
             )
         doublon = Reservation.objects.filter(
             annonce=annonce, locataire=user, statut=Reservation.Statut.EN_ATTENTE,

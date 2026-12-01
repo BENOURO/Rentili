@@ -35,6 +35,14 @@ class User(AbstractUser):
     bio = models.TextField("présentation", max_length=500, blank=True)
     avatar = models.ImageField("photo de profil", upload_to="avatars/", blank=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
+    # US07 — adresse email confirmée par le lien reçu
+    email_verified = models.BooleanField("email vérifié", default=False)
+    # US10 — identifiant Google (« sub ») quand le compte a été lié à Google
+    google_sub = models.CharField(max_length=64, blank=True, db_index=True)
+    # US11 — préférences de location, utilisées par les recommandations (US12)
+    pref_categories = models.JSONField("catégories préférées", default=list, blank=True)
+    pref_ville = models.CharField("ville de recherche", max_length=80, blank=True)
+    pref_budget_max = models.DecimalField("budget max par jour (DT)", max_digits=8, decimal_places=2, null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -59,7 +67,8 @@ class User(AbstractUser):
         """Suppression du compte : données personnelles effacées, historique (réservations, avis) conservé."""
         self.first_name, self.last_name = "Utilisateur", "supprimé"
         self.email = f"supprime-{self.pk}@rentili.invalid"
-        self.phone = self.city = self.bio = ""
+        self.phone = self.city = self.bio = self.google_sub = self.pref_ville = ""
+        self.pref_categories, self.pref_budget_max = [], None
         self.avatar = None
         self.is_active = False
         self.deleted_at = timezone.now()

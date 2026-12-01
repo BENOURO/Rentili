@@ -30,9 +30,11 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         random.seed(7)
         User.objects.all().delete()
-        admin = User.objects.create_superuser("admin@rentili.tn", PASSWORD, first_name="Admin", last_name="RENTILI")
+        User.objects.create_superuser("admin@rentili.tn", PASSWORD, first_name="Admin", last_name="RENTILI",
+                                      email_verified=True)
         for email, first, last, city, phone, bio, verified in MEMBERS:
-            u = User.objects.create_user(email, PASSWORD, first_name=first, last_name=last, city=city, phone=phone, bio=bio)
+            u = User.objects.create_user(email, PASSWORD, first_name=first, last_name=last, city=city, phone=phone,
+                                         bio=bio, email_verified=verified)
             u.date_joined = timezone.now() - timedelta(days=random.randint(20, 400))
             u.save(update_fields=["date_joined"])
         self.stdout.write(self.style.SUCCESS(

@@ -26,7 +26,8 @@ class MessageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Message
-        fields = ["id", "conversation", "sender", "body", "created_at", "edited_at", "read_at", "is_deleted"]
+        fields = ["id", "conversation", "sender", "body", "created_at", "edited_at", "read_at", "is_deleted",
+                  "signale", "motifs_moderation"]
         read_only_fields = fields
 
 

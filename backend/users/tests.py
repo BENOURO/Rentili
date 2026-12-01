@@ -92,25 +92,30 @@ def test_cannot_blank_required_names(auth):
 
 
 # ---------- US05 : profil public ----------
-def test_public_profile_hides_private_data(api, member):
+def test_public_profile_hides_private_data(auth, member):
     member.phone = "+216 20 000 000"; member.save()
-    r = api.get(f"/api/users/{member.pk}/")
+    r = auth.get(f"/api/users/{member.pk}/")
     assert r.status_code == 200 and r.data["display_name"] == "Olfa B."
     assert not {"email", "phone", "last_name"} & set(r.data)
 
 
-def test_member_list_is_public(api, member, other):
-    r = api.get("/api/users/")
+def test_members_hidden_from_visitors(api, member, other):
+    assert api.get("/api/users/").status_code == 401
+    assert api.get(f"/api/users/{member.pk}/").status_code == 401
+
+
+def test_member_list_for_logged_in_users(auth, member, other):
+    r = auth.get("/api/users/")
     assert r.status_code == 200 and r.data["count"] == 2
     assert not {"email", "phone"} & set(r.data["results"][0])
 
 
-def test_staff_and_deleted_members_hidden(api, member, other):
+def test_staff_and_deleted_members_hidden(auth, member, other):
     User.objects.create_superuser("admin@test.tn", "pass-12345")
     other.anonymize()
-    r = api.get("/api/users/")
+    r = auth.get("/api/users/")
     assert [u["first_name"] for u in r.data["results"]] == ["Olfa"]
-    assert api.get(f"/api/users/{other.pk}/").status_code == 404
+    assert auth.get(f"/api/users/{other.pk}/").status_code == 404
 
 
 # ---------- US06 : supprimer son compte ----------
@@ -138,3 +143,23 @@ def test_delete_sends_signal_for_other_modules(auth):
 def test_deleted_users_token_stops_working(auth):
     auth.delete("/api/users/me/")
     assert auth.get("/api/users/me/").status_code == 401  # compte inactif : jeton refusé
+
+# --- US01 : vérification de l'email pendant la saisie ---------------------------------------------
+
+def test_email_disponible_pour_une_nouvelle_adresse(db):
+    from rest_framework.test import APIClient
+    r = APIClient().get("/api/auth/email-disponible/", {"email": "nouveau@test.tn"})
+    assert r.status_code == 200 and r.data["disponible"] is True
+
+
+def test_email_deja_utilise_meme_en_majuscules(db):
+    from rest_framework.test import APIClient
+    from users.models import User
+    User.objects.create_user("deja@test.tn", "pass-12345", first_name="A", last_name="B")
+    r = APIClient().get("/api/auth/email-disponible/", {"email": "DEJA@test.tn"})
+    assert r.status_code == 200 and r.data["disponible"] is False
+
+
+def test_email_disponible_sans_parametre(db):
+    from rest_framework.test import APIClient
+    assert APIClient().get("/api/auth/email-disponible/").status_code == 400

@@ -17,4 +17,6 @@ urlpatterns = [
     path('api/avis/', include('GestionDesAvis.urls')),
     # Module « Gestion des réservations »
     path('api/reservations/', include('reservations.urls')),
+    path('api/ia/', include('ia.urls')),
+    path('api/administration/', include('administration.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

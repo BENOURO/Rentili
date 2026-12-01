@@ -15,6 +15,7 @@ class Annonce(models.Model):
     prix_jour = models.DecimalField("prix par jour (DT)", max_digits=8, decimal_places=2)
     caution = models.DecimalField("caution (DT)", max_digits=8, decimal_places=2, default=Decimal("0"))
     active = models.BooleanField(default=True)
+    vues = models.PositiveIntegerField("nombre de vues", default=0)  # US20
     date_creation = models.DateTimeField(auto_now_add=True)
     date_modification = models.DateTimeField(auto_now=True)
 
@@ -23,6 +24,29 @@ class Annonce(models.Model):
 
     def __str__(self):
         return self.titre
+
+    def periodes_bloquees(self, debut, fin):
+        """US27 — périodes bloquées par le propriétaire qui croisent [debut, fin]."""
+        return self.indisponibilites.filter(date_debut__lte=fin, date_fin__gte=debut)
+
+
+class Indisponibilite(models.Model):
+    """US27 — période où le propriétaire bloque son objet (utilisation personnelle, réparation…)."""
+
+    annonce = models.ForeignKey(Annonce, on_delete=models.CASCADE, related_name="indisponibilites")
+    date_debut = models.DateField()
+    date_fin = models.DateField()
+    motif = models.CharField(max_length=120, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["date_debut"]
+        constraints = [
+            models.CheckConstraint(condition=Q(date_fin__gte=models.F("date_debut")), name="indispo_dates_ordonnees"),
+        ]
+
+    def __str__(self):
+        return f"{self.annonce} indisponible du {self.date_debut} au {self.date_fin}"
 
 
 class Categorie(models.Model):

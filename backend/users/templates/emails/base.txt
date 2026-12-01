@@ -1,0 +1,20 @@
+{% autoescape off %}{{ titre }}
+
+Bonjour {{ prenom }},
+{% for para in paragraphes %}
+{{ para }}
+{% endfor %}{% if bouton_lien %}
+{{ bouton_texte }} :
+{{ bouton_lien }}
+{% endif %}{% if note %}
+{{ note }}
+{% endif %}{% if liste %}
+{% for titre_item, texte_item in liste %}- {{ titre_item }} : {{ texte_item }}
+{% endfor %}{% endif %}
+À très vite,
+L'équipe RENTILI
+
+--
+{{ pied }}
+RENTILI · Location d'objets entre particuliers en Tunisie
+{% endautoescape %}

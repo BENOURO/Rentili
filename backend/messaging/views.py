@@ -101,3 +101,20 @@ class UnreadCountView(APIView):
 
     def get(self, request):
         return Response({"count": services.unread_total(request.user)})
+
+
+class SearchView(APIView):
+    """GET /api/messaging/search/?q=… — US42 : recherche dans mes conversations."""
+
+    def get(self, request):
+        q = (request.query_params.get("q") or "").strip()
+        if len(q) < 2:
+            return Response({"results": []})
+        user = request.user
+        rows = [{
+            "message": MessageSerializer(m).data,
+            "conversation": m.conversation_id,
+            "listing_title": m.conversation.listing_title,
+            "other": m.conversation.other_for(user).display_name,
+        } for m in services.search(user, q)]
+        return Response({"results": rows})

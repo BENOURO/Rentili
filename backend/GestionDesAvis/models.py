@@ -46,6 +46,7 @@ class Avis(models.Model):
         blank=True,
         validators=[MinValueValidator(0.0), MaxValueValidator(1.0)],
     )
+    raisonsFraude = models.JSONField(default=list, blank=True)  # US35 : pourquoi l'avis est jugé suspect
     utilisateur_id = models.PositiveBigIntegerField()
     annonce_id = models.PositiveBigIntegerField()
     reservation_id = models.PositiveBigIntegerField()
