@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { SqLignes } from '../../components/Squelettes'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
@@ -76,7 +77,7 @@ export default function MessagesPage() {
             <span className={`live ${connected ? 'on' : ''}`}>{connected ? 'En direct' : 'Reconnexion…'}</span>
           </div>
           <Recherche />
-          {conversations === null && <p className="muted small" style={{ padding: 18 }}>Chargement…</p>}
+          {conversations === null && <div style={{ padding: 12 }}><SqLignes n={4} /></div>}
           {conversations?.length === 0 && (
             <div className="empty" style={{ border: 0 }}>
               <h3>Aucune conversation</h3>

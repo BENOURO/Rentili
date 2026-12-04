@@ -40,7 +40,7 @@ export function MessagingProvider({ children }) {
         const evt = JSON.parse(e.data)
         if (evt.event === 'pong') return
         listeners.current.forEach((fn) => fn(evt))
-        refreshUnread()
+        if (evt.event !== 'typing') refreshUnread() // « en train d'écrire » ne change pas les non-lus
       }
       socket.onclose = async (e) => {
         clearInterval(ping)

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import { confettisDepuis } from './confettis'
 import { useT } from '../i18n'
 
 // « 2026-12-05 » → date locale (sans décalage de fuseau)
@@ -33,7 +34,8 @@ export default function ZvenReservation({ resa, etat, onEtat, onFermer, langue =
   const [erreur, setErreur] = useState('')
   const choix = resa.disponible ? resa : resa.alternative ? { ...resa, ...resa.alternative } : null
 
-  async function confirmer() {
+  async function confirmer(e) {
+    const bouton = e?.currentTarget
     if (!choix || envoi) return
     setEnvoi(true); setErreur('')
     try {
@@ -42,6 +44,7 @@ export default function ZvenReservation({ resa, etat, onEtat, onFermer, langue =
         body: { annonce_id: resa.annonce_id, date_debut: choix.date_debut, date_fin: choix.date_fin, message: 'Demande envoyée depuis Zven.' },
       })
       onEtat({ envoyee: true, id: r.id })
+      confettisDepuis(bouton)
     } catch (err) {
       setErreur(messageErreur(err, t))
     } finally { setEnvoi(false) }

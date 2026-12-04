@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import Field from '../../components/Field'
 import { useToast } from '../../components/Toast'
+import { reagirMascotte } from '../../components/evenements'
+import { useAuth } from '../../auth/AuthContext'
+import { traduire, useT } from '../../i18n'
+import { dt } from './format'
 import './reservations.css'
 import '../../avance/avance.css'
 
@@ -11,6 +15,10 @@ export default function AnnonceFormPage({ mode = 'create' }) {
   const navigate = useNavigate()
   const notify = useToast()
   const editing = mode === 'edit'
+  const { user } = useAuth()
+  const t = useT()
+  const carte = useRef(null)
+  const [photosActuelles, setPhotosActuelles] = useState([])
   const [categories, setCategories] = useState([])
   const [form, setForm] = useState({ titre: '', description: '', categorie_id: '', ville: '', prix_jour: '', caution: '0' })
   const [photos, setPhotos] = useState([])
@@ -24,10 +32,13 @@ export default function AnnonceFormPage({ mode = 'create' }) {
 
   useEffect(() => {
     if (!editing) return
-    api(`/reservations/annonces/${id}/`).then((a) => setForm({
-      titre: a.titre, description: a.description, categorie_id: a.categorie?.id || '',
-      ville: a.ville, prix_jour: a.prix_jour, caution: a.caution,
-    })).catch(() => navigate('/annonces'))
+    api(`/reservations/annonces/${id}/`).then((a) => {
+      setForm({
+        titre: a.titre, description: a.description, categorie_id: a.categorie?.id || '',
+        ville: a.ville, prix_jour: a.prix_jour, caution: a.caution,
+      })
+      setPhotosActuelles((a.photos || []).map((p) => p.image))
+    }).catch(() => navigate('/annonces'))
   }, [editing, id, navigate])
 
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value })
@@ -60,14 +71,43 @@ export default function AnnonceFormPage({ mode = 'create' }) {
         body,
       })
       notify(editing ? 'Annonce mise à jour.' : 'Annonce publiée.')
+      if (!editing) reagirMascotte({ state: 'celebrate', face: 'starry-eyed', message: traduire('Ton objet est en ligne !') })
+      await envolerCarte()
       navigate(`/annonces/${annonce.id}`)
     } catch (err) {
       setErrors(Object.keys(err.fields).length ? err.fields : { non_field_errors: [err.message] })
     } finally { setBusy(false) }
   }
 
+  /** Publication : la carte d'aperçu s'envole vers « Objets » dans le menu, puis on ouvre l'annonce. */
+  function envolerCarte() {
+    const el = carte.current
+    const cible = document.querySelector('.nav a[href="/annonces"]')
+    if (!el || !cible || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
+    const a = el.getBoundingClientRect()
+    const b = cible.getBoundingClientRect()
+    const clone = el.cloneNode(true)
+    Object.assign(clone.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, margin: 0, zIndex: 9999, pointerEvents: 'none' })
+    document.body.appendChild(clone)
+    el.style.visibility = 'hidden'
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2)
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2)
+    const anim = clone.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${dx * 0.3}px, ${dy * 0.3 - 60}px) scale(.8) rotate(-6deg)`, opacity: 1, offset: 0.4 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.06) rotate(-14deg)`, opacity: 0.2 },
+    ], { duration: 850, easing: 'cubic-bezier(.5, 0, .3, 1)' })
+    return anim.finished.then(() => {
+      clone.remove()
+      cible.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' })
+    }).catch(() => clone.remove())
+  }
+
+  const categorie = categories.find((c) => String(c.id) === String(form.categorie_id))?.nom
+  const image = previews[0] || photosActuelles[0]
+
   return (
-    <div className="wrap page"><div className="narrow">
+    <div className="wrap page"><div className="publier-grille"><div>
       <p><Link className="muted" to="/annonces">← Retour aux objets</Link></p>
       <h1>{editing ? 'Modifier mon annonce' : 'Publier une annonce'}</h1>
       <form className="card" onSubmit={onSubmit} noValidate>
@@ -100,6 +140,24 @@ export default function AnnonceFormPage({ mode = 'create' }) {
           <button className="btn" disabled={busy}>{busy ? 'Enregistrement…' : editing ? 'Mettre à jour' : 'Publier l’annonce'}</button>
         </div>
       </form>
+    </div>
+      <aside className="apercu-annonce" aria-label={t('Aperçu de votre annonce')}>
+        <p className="apercu-titre">{t('Aperçu en direct')}</p>
+        <div ref={carte} className="card annonce-card apercu-carte">
+          {image
+            ? <img key={image} className="annonce-cover pop" src={image} alt="" />
+            : <div className="annonce-cover placeholder">RENTILI</div>}
+          <span className="annonce-etiquettes">
+            {categorie && <span key={categorie} className="tag pop">{t(categorie)}</span>}
+            <span className="dispo-auj">{t("Dispo aujourd'hui")}</span>
+          </span>
+          <h3 key={form.titre ? 'plein' : 'vide'} className={`pop${form.titre ? '' : ' fantome'}`}>{form.titre || t('Le titre de votre objet')}</h3>
+          <span className="muted small"><span key={form.ville} className="pop">{form.ville || t('Votre ville')}</span> · {t('proposé par {nom}', { nom: user?.first_name || '…' })}</span>
+          <span className="prix"><span key={form.prix_jour} className="pop">{form.prix_jour ? dt(form.prix_jour) : '— DT'}</span> <span className="muted small">{t('/ jour')}</span></span>
+          {Number(form.caution) > 0 && <span key={form.caution} className="muted small pop">{t('Caution : {m}', { m: dt(form.caution) })}</span>}
+        </div>
+        <p className="muted small">{t('Voilà comment les autres membres verront votre objet.')}</p>
+      </aside>
     </div></div>
   )
 }

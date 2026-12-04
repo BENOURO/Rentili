@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
+import { confettisDepuis } from '../../components/confettis'
 import DatePicker from '../../components/DatePicker'
 import Field from '../../components/Field'
 import { useToast } from '../../components/Toast'
 import { dt, periode } from './format'
 import StatutBadge from './StatutBadge'
+import PhotosEtat from './PhotosEtat'
+import { CompteRebours, SuiviResa, Tampon } from './SuiviResa'
+import { reagirMascotte } from '../../components/evenements'
+import { traduire } from '../../i18n'
 
 /** Une réservation, vue par le locataire ou par le propriétaire, avec les actions permises par l'API :
  *  US22 accepter / refuser · US24 annuler · US25 modifier les dates · US26 terminer. */
@@ -46,12 +51,18 @@ export default function ReservationCard({ resa, onChange }) {
       .catch(() => setAvisStats({ count: 0, average: null }))
   }, [resa.statut, resa.annonce.id])
 
-  async function run(path, { body, method = 'POST', ok }) {
+  async function run(path, { body, method = 'POST', ok, fete }, e) {
+    const bouton = e?.currentTarget
     setBusy(true); setErrors({})
     try {
       onChange(await api(`/reservations/${resa.id}/${path}`, { method, body }))
       setMode(null)
       notify(ok)
+      if (fete) {
+        confettisDepuis(bouton) // demande acceptée : on fête ça
+        reagirMascotte({ state: 'celebrate', face: 'heart-eyes', message: traduire('Demande acceptée, bravo !') })
+      }
+      if (path === 'refuser/') reagirMascotte({ state: 'sad', face: 'teary', message: traduire('Dommage… ce sera pour une prochaine fois.') })
     } catch (err) {
       setErrors(Object.keys(err.fields).length ? err.fields : { detail: err.message })
     } finally { setBusy(false) }
@@ -61,6 +72,7 @@ export default function ReservationCard({ resa, onChange }) {
 
   return (
     <article className="card resa">
+      <Tampon resa={resa} proprio={proprio} />
       <div className="resa-head">
         <div className="resa-objet">
           {resa.annonce.photos?.[0] && (
@@ -84,6 +96,11 @@ export default function ReservationCard({ resa, onChange }) {
         <span><Ico d="M3 10h18M8 3v4M16 3v4" rect /> {periode(resa.date_debut, resa.date_fin)} ({resa.nb_jours} j)</span>
         <span><Ico d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.7 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" /> <b>{dt(resa.prix_total)}</b></span>
         <span><Ico d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /> caution {dt(resa.caution)}</span>
+      </div>
+
+      <div className="resa-suivi">
+        <SuiviResa resa={resa} />
+        <CompteRebours resa={resa} />
       </div>
 
       {resa.message && <div className="resa-note">« {resa.message} »</div>}
@@ -147,13 +164,14 @@ export default function ReservationCard({ resa, onChange }) {
 
       {mode === null && (a.accepter || a.refuser || a.modifier || a.annuler || a.terminer) && (
         <div className="resa-actions">
-          {a.accepter && <button className="btn sm" disabled={busy} onClick={() => run('accepter/', { ok: 'Demande acceptée.' })}>Accepter</button>}
+          {a.accepter && <button className="btn sm" disabled={busy} onClick={(e) => run('accepter/', { ok: 'Demande acceptée.', fete: true }, e)}>Accepter</button>}
           {a.refuser && <button className="btn danger sm" onClick={() => setMode('refuser')}>Refuser</button>}
           {a.terminer && <button className="btn sm" disabled={busy} onClick={() => run('terminer/', { ok: 'Location marquée comme terminée.' })}>Terminer la location</button>}
           {a.modifier && <button className="btn ghost sm" onClick={() => setMode('modifier')}>Modifier les dates</button>}
           {a.annuler && <button className="btn ghost sm" onClick={() => setMode('annuler')}>Annuler</button>}
         </div>
       )}
+      {(resa.statut === 'ACCEPTEE' || resa.statut === 'TERMINEE') && <PhotosEtat reservationId={resa.id} />}
     </article>
   )
 }

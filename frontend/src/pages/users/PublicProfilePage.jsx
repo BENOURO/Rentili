@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import BadgeVerifie from '../../components/BadgeVerifie'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
@@ -28,7 +29,7 @@ export default function PublicProfilePage() {
       <div className="profile-head">
         <Avatar user={member} size="lg" />
         <div className="grow">
-          <h1 style={{ margin: 0 }}>{member.display_name}</h1>
+          <h1 style={{ margin: 0 }}>{member.display_name} {member.verifie && <BadgeVerifie />}</h1>
           <p className="muted" style={{ margin: '4px 0 0' }}>{member.city && `${member.city} · `}Membre depuis {monthYear(member.date_joined)}</p>
         </div>
       </div>

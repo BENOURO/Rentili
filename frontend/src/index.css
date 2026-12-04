@@ -157,3 +157,21 @@ footer.foot { border-top: 1px solid var(--line); padding: 26px 0; color: var(--m
   .nav-mobile { display: block; }
   .hero .wrap { padding-top: 40px; padding-bottom: 48px; }
 }
+
+/* ---- Boutons qui répondent (voir components/retourBoutons.js) ---- */
+.btn { transition: background .15s, transform .12s ease, box-shadow .2s; }
+.btn:active:not(:disabled) { transform: scale(.96); }
+.btn[data-etat] { position: relative; opacity: 1 !important; }
+.btn[data-etat="charge"], .btn[data-etat="ok"] { color: transparent !important; }
+.btn[data-etat="charge"] > *, .btn[data-etat="ok"] > * { visibility: hidden; }
+.btn[data-etat="charge"]::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: btn-tourne .7s linear infinite; }
+.btn.ghost[data-etat="charge"]::after, .btn.danger[data-etat="charge"]::after { border-color: var(--line); border-top-color: var(--terra); }
+.btn[data-etat="ok"] { background: var(--olive) !important; border-color: var(--olive) !important; }
+.btn[data-etat="ok"]::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.1em;
+  animation: btn-coche .4s cubic-bezier(.3, 1.8, .5, 1); }
+.btn[data-etat="erreur"] { animation: btn-secoue .5s ease; }
+@keyframes btn-tourne { to { transform: rotate(360deg); } }
+@keyframes btn-coche { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes btn-secoue { 15%, 55% { transform: translateX(-6px); } 35%, 75% { transform: translateX(6px); } 90% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .btn[data-etat="erreur"], .btn[data-etat="ok"]::after { animation: none; } }

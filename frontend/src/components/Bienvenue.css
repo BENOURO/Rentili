@@ -1,0 +1,124 @@
+/* Bandeau de bienvenue : carte qui descend du menu, juste après la connexion */
+.bv {
+  position: fixed; z-index: 70; top: 76px; left: 50%; width: min(560px, calc(100vw - 24px));
+  translate: -50% 0; padding: 16px 18px 18px; overflow: hidden;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(29, 36, 51, .18), 0 2px 6px rgba(29, 36, 51, .08);
+  animation: bv-entree 560ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.bv.sortie { animation: bv-sortie 360ms cubic-bezier(0.55, 0, 0.75, 0) forwards; }
+@keyframes bv-entree { from { opacity: 0; transform: translateY(-26px) scale(.96); } }
+@keyframes bv-sortie { to { opacity: 0; transform: translateY(-18px) scale(.97); } }
+
+.bv-haut { display: flex; align-items: center; gap: 10px; }
+.bv-titre { margin: 0; flex: 1; font: 800 1.25rem/1.25 var(--sans); letter-spacing: -.01em; }
+.bv-main { display: inline-block; transform-origin: 70% 80%; animation: bv-salut 1.4s ease-in-out .5s 2; }
+@keyframes bv-salut { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-8deg); } }
+.bv-fermer { width: 32px; height: 32px; flex: none; border: 0; border-radius: 9px; background: none; color: var(--muted);
+  font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.bv-fermer:hover { background: var(--sand-2); color: var(--ink); }
+.bv-fermer:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.bv-sous { margin: 2px 0 12px; color: var(--muted); font-size: .95rem; }
+
+.bv-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.bv-liste li { animation: bv-puce 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(180ms + var(--i) * 110ms); }
+@keyframes bv-puce { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+.bv-liste a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
+  background: var(--sand-2); color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem;
+  transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), background .2s; }
+.bv-liste a:hover { transform: translateY(-2px); background: var(--terra-soft); }
+.bv-liste a:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.bv-liste a.fort { background: var(--terra-2); color: #fff; }
+.bv-liste a.fort:hover { background: #8f3a1a; }
+.bv-n { min-width: 1.6em; padding: 1px 6px; border-radius: 7px; background: var(--terra-2); color: #fff; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* barre de temps restant */
+.bv-temps { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--terra);
+  transform-origin: left; animation: bv-temps linear forwards; opacity: .7; }
+html[dir="rtl"] .bv-temps { transform-origin: right; }
+@keyframes bv-temps { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* la porte : cercle terracotta qui s'ouvre depuis Cloudee, avec la clé RENTILI */
+.porte-rentili { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #C4552B;
+  clip-path: circle(0px at 50% 50%); pointer-events: none; }
+.porte-cle { width: min(22vw, 140px); aspect-ratio: 1; display: grid; place-items: center; opacity: 0; }
+.porte-cle svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .18)); }
+
+/* page de connexion : la carte s'efface pendant que Cloudee fait la fête */
+.auth.sortie .auth-main { animation: bv-form-sortie 520ms cubic-bezier(0.55, 0, 0.75, 0) forwards; }
+@keyframes bv-form-sortie { to { opacity: 0; transform: translateX(-24px); } }
+html[dir="rtl"] .auth.sortie .auth-main { animation-name: bv-form-sortie-rtl; }
+@keyframes bv-form-sortie-rtl { to { opacity: 0; transform: translateX(24px); } }
+
+@media (max-width: 640px) { .bv { top: 68px; } .bv-titre { font-size: 1.1rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .bv, .bv.sortie, .bv-liste li, .bv-main, .auth.sortie .auth-main { animation: none !important; }
+  .bv-temps { display: none; }
+}
+
+/* les initiales qui volent jusqu'à l'avatar du menu */
+.envol-initiales { position: fixed; z-index: 9999; left: 50%; top: 50%; width: 36px; height: 36px; display: grid; place-items: center;
+  border-radius: 50%; background: #1D2433; color: #fff; font: 700 .85rem var(--sans); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); pointer-events: none; }
+.avatar-arrive { animation: avatar-arrive 650ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes avatar-arrive { 0% { scale: 1; } 35% { scale: 1.3; box-shadow: 0 0 0 6px rgba(196, 85, 43, .35); } 100% { scale: 1; } }
+
+/* au revoir de Cloudee à la déconnexion */
+.au-revoir { position: fixed; inset: 0; z-index: 9990; display: grid; place-items: center; background: rgba(241, 234, 221, .82);
+  backdrop-filter: blur(6px); animation: au-revoir 1.6s ease forwards; }
+[data-theme="dark"] .au-revoir { background: rgba(19, 22, 29, .85); }
+.au-revoir-boite { display: grid; justify-items: center; gap: 6px; animation: au-revoir-boite 1.6s cubic-bezier(0.34, 1.4, 0.64, 1) forwards; }
+.au-revoir-boite p { margin: 0; padding: 8px 16px; border-radius: 999px; background: var(--card); color: var(--ink);
+  font: 700 1rem var(--sans); box-shadow: var(--shadow); }
+@keyframes au-revoir { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes au-revoir-boite { 0% { transform: translateY(20px) scale(.9); } 20% { transform: none; } 80% { transform: none; } 100% { transform: translateY(8px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .au-revoir, .au-revoir-boite { animation: none; } }
+
+/* « depuis ta dernière visite » : les nouveaux objets glissent un à un */
+.bv-depuis { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bv-depuis p { margin: 0 0 8px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.bv-objets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bv-objet { display: flex; gap: 8px; align-items: center; min-width: 0; padding: 6px; border-radius: 12px; background: var(--sand);
+  color: var(--ink); text-decoration: none; animation: bv-objet 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(420ms + var(--i) * 120ms); transition: transform .2s; }
+.bv-objet:hover { transform: translateY(-2px); }
+.bv-objet:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.bv-objet img, .bv-objet-vide { width: 42px; height: 42px; flex: none; border-radius: 9px; object-fit: cover; background: var(--sand-2);
+  display: grid; place-items: center; font-weight: 800; color: var(--terra-texte); }
+.bv-objet > span:last-child { min-width: 0; display: grid; }
+.bv-objet b { font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bv-objet small { font-size: .74rem; color: var(--muted); }
+@keyframes bv-objet { from { opacity: 0; transform: translateX(18px); } }
+html[dir="rtl"] .bv-objet { animation-name: bv-objet-rtl; }
+@keyframes bv-objet-rtl { from { opacity: 0; transform: translateX(-18px); } }
+@media (max-width: 480px) { .bv-objets { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bv-objet { animation: none; } }
+
+/* cloche de notifications */
+.cloche { position: relative; }
+.cloche-bouton { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line);
+  border-radius: 11px; background: var(--card); color: var(--ink); cursor: pointer; }
+.cloche-bouton:hover { background: var(--sand-2); }
+.cloche-bouton:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.cloche-bouton svg { width: 20px; height: 20px; transform-origin: 50% 10%; }
+.cloche-bouton.agite svg { animation: cloche 900ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes cloche { 0%, 100% { rotate: 0deg; } 15% { rotate: 16deg; } 30% { rotate: -14deg; } 45% { rotate: 10deg; } 60% { rotate: -7deg; } 75% { rotate: 3deg; } }
+.cloche-pastille { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center;
+  border-radius: 999px; background: var(--terra); color: #fff; font: 800 .7rem var(--sans); border: 2px solid var(--card); }
+.cloche-panneau { position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 60; width: 280px; padding: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.cloche-titre { margin: 4px 8px 6px; font-size: .8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.cloche-panneau a { display: flex; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: .92rem; }
+.cloche-panneau a:hover, .cloche-panneau a:focus-visible { background: var(--sand-2); outline: none; }
+.cloche-panneau a b { min-width: 22px; padding: 1px 6px; border-radius: 7px; background: var(--terra-2); color: #fff; text-align: center; font-size: .8rem; }
+.cloche-vide { margin: 6px 10px 10px; font-size: .9rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .cloche-bouton.agite svg { animation: none; } }
+
+/* transitions entre les pages (View Transitions) : la page glisse légèrement en fondu */
+::view-transition-old(root) { animation: vt-sortie 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-entree 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes vt-sortie { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-entree { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+/* le menu ne bouge pas pendant la transition */
+.nav { view-transition-name: menu-principal; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

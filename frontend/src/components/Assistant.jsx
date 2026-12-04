@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { createAvatar } from '@bible-strong/avatar-react'
 import { api } from '../api/client'
 import ZvenReservation from './ZvenReservation'
+import { bienvenueEnAttente, bienvenueVue, chargerResume, EVT_BIENVENUE } from './arrivee'
+import useDictee, { dicteePossible } from './useDictee'
 import { infosLangue, useLangue, useT } from '../i18n'
 import { useAuth } from '../auth/AuthContext'
 import personnage from '../assets/assistant.avatar.json'
@@ -21,7 +23,7 @@ import './Assistant.css'
 const Mascotte = createAvatar(personnage)
 const LIBRARY = bibliotheque()
 const NOM = 'Zven' // le nom affiché ; change-le ici si tu veux
-const CACHE_SUR = ['/', '/inscription', '/connexion'] // accueil : Rami y joue déjà le guide
+const CACHE_SUR = ['/inscription', '/connexion'] // Kirby et Cloudee sont déjà là
 const CLE = 'rentili-zven' // la discussion survit au changement de page (sessionStorage)
 const TAILLE = 76 // diamètre de la bulle de Zven
 const ECART = { x: 64, y: 56 } // où il flotte par rapport au curseur
@@ -101,6 +103,46 @@ function useFlotte(docke, present) {
   return bouton
 }
 
+/** La phrase de Zven juste après la connexion : la chose la plus utile du moment, d'après le résumé du serveur. */
+function phraseAccueil(r, origine, t) {
+  const p = r?.prochaine_location
+  if (p && (p.en_cours || p.dans_jours <= 3)) {
+    const quand = p.en_cours ? 'en_cours' : p.dans_jours === 0 ? 'auj' : p.dans_jours === 1 ? 'demain' : 'bientot'
+    const textes = p.role === 'locataire' ? {
+      en_cours: t('Ta location de « {titre} » est en cours. Pense à la date de retour !', { titre: p.titre }),
+      auj: t("Ta location de « {titre} » commence aujourd'hui !", { titre: p.titre }),
+      demain: t('Ta location de « {titre} » commence demain.', { titre: p.titre }),
+      bientot: t('Ta location de « {titre} » commence dans {n} jours.', { titre: p.titre, n: p.dans_jours }),
+    } : {
+      en_cours: t('« {titre} » est en location en ce moment.', { titre: p.titre }),
+      auj: t("« {titre} » part en location aujourd'hui. Prépare-le !", { titre: p.titre }),
+      demain: t('« {titre} » part en location demain. Prépare-le !', { titre: p.titre }),
+      bientot: t('« {titre} » part en location dans {n} jours.', { titre: p.titre, n: p.dans_jours }),
+    }
+    return { texte: textes[quand], lien: '/reservations', bouton: t('Voir') }
+  }
+  if (r?.demandes_recues) return {
+    texte: r.demandes_recues > 1 ? t('Tu as {n} demandes à accepter ou refuser. Les gens attendent ta réponse !', { n: r.demandes_recues })
+      : t("Quelqu'un attend ta réponse pour une demande de location."),
+    lien: '/reservations?vue=recues', bouton: t('Répondre'),
+  }
+  if (r?.messages_non_lus) return {
+    texte: r.messages_non_lus > 1 ? t("{n} messages non lus t'attendent.", { n: r.messages_non_lus }) : t("Un message non lu t'attend."),
+    lien: '/messages', bouton: t('Lire'),
+  }
+  if (r?.nouveaux_pres) return {
+    texte: r.nouveaux_pres > 1 ? t('{n} nouveaux objets à {ville} cette semaine. Je te les montre ?', { n: r.nouveaux_pres, ville: r.ville })
+      : t('Un nouvel objet à {ville} cette semaine. Je te le montre ?', { ville: r.ville }),
+    lien: `/annonces?ville=${encodeURIComponent(r.ville)}`, bouton: t('Montre-moi'),
+  }
+  return {
+    texte: origine === 'inscription'
+      ? t('Bienvenue ! Dis-moi ce que tu cherches, ou essaie « Je veux la sono samedi » : je peux réserver pour toi.')
+      : t('Content de te revoir ! Je peux réserver pour toi : essaie « Je veux la sono samedi ».'),
+    chat: true, bouton: t('Essayer'),
+  }
+}
+
 export default function Assistant() {
   const { user } = useAuth()
   const { pathname } = useLocation()
@@ -112,7 +154,10 @@ export default function Assistant() {
   const [suggestions, setSuggestions] = useState(memo?.suggestions || DEPART)
   const [saisie, setSaisie] = useState('')
   const [envoi, setEnvoi] = useState(false)
-  const bouton = useFlotte(ouvert, present)
+  const [accueil, setAccueil] = useState(null) // phrase de bienvenue après la connexion
+  const [origineAccueil, setOrigineAccueil] = useState(() => bienvenueEnAttente('zven'))
+  const navigate = useNavigate()
+  const bouton = useFlotte(ouvert || !!accueil, present) // il reste dans son coin le temps de parler
   const mascotte = useRef(null)
   const fil = useRef(null)
   const champ = useRef(null)
@@ -121,7 +166,45 @@ export default function Assistant() {
   const { eclair, reagir, sommeil } = useMascotte(t('Oh ! Je faisais une petite sieste.'))
   const regard = useRegard(bouton, null)
 
+  // dictée : le texte s'écrit pendant qu'on parle, et part tout seul à la fin de la phrase
+  const dictee = useDictee({ fr: 'fr-FR', en: 'en-US', ar: 'ar-TN' }[langue] || 'fr-FR', (texte, fini) => {
+    setSaisie(texte)
+    if (fini && texte.trim()) envoyer(texte)
+  })
+
   useEffect(() => { ecrire({ messages: messages.slice(-30), suggestions }) }, [messages, suggestions])
+
+  // ---- bienvenue : Zven arrive avec une phrase utile, une fois par connexion ----
+  useEffect(() => {
+    const maj = () => setOrigineAccueil(bienvenueEnAttente('zven'))
+    window.addEventListener(EVT_BIENVENUE, maj)
+    return () => window.removeEventListener(EVT_BIENVENUE, maj)
+  }, [])
+  useEffect(() => {
+    if (!user || !origineAccueil || !present || ouvert) return undefined
+    let fini = false
+    const id = window.setTimeout(() => {
+      chargerResume().catch(() => null).then((r) => {
+        if (fini) return
+        bienvenueVue('zven')
+        setOrigineAccueil(null)
+        setAccueil(phraseAccueil(r, origineAccueil, t))
+        mascotte.current?.poke('bounce')
+        reagir({ state: 'happy', face: 'starry-eyed' }, 2400)
+      })
+    }, 1900) // après la porte et le bandeau
+    return () => { fini = true; window.clearTimeout(id) }
+  }, [user, origineAccueil, present, ouvert]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { // la bulle se range toute seule
+    if (!accueil) return undefined
+    const id = window.setTimeout(() => setAccueil(null), 12000)
+    return () => window.clearTimeout(id)
+  }, [accueil])
+  const agirAccueil = () => {
+    const a = accueil
+    setAccueil(null)
+    if (a.chat) { setOuvert(true); setSaisie(t('Je veux la sono samedi')) } else navigate(a.lien)
+  }
   useEffect(() => { mascotte.current?.poke('nod') }, [pathname]) // petit signe à chaque nouvelle page
   useEffect(() => { // le fil descend au dernier message
     if (fil.current) fil.current.scrollTop = fil.current.scrollHeight
@@ -137,6 +220,7 @@ export default function Assistant() {
   if (!present) return null
 
   const basculer = () => {
+    setAccueil(null)
     if (!ouvert) { mascotte.current?.poke('bounce'); reagir({ state: 'happy' }, 1200) }
     setOuvert((o) => !o)
   }
@@ -227,6 +311,14 @@ export default function Assistant() {
           <form className="zven-saisie" onSubmit={(e) => { e.preventDefault(); envoyer(saisie) }}>
             <input ref={champ} value={saisie} onChange={(e) => setSaisie(e.target.value)} maxLength={500}
               placeholder={user ? t('Écris à {nom}…', { nom: NOM }) : t('Pose ta question…')} aria-label={t('Message pour {nom}', { nom: NOM })} />
+            {dicteePossible && (
+              <button type="button" className={`zven-micro${dictee.ecoute ? ' ecoute' : ''}`} onClick={dictee.ecoute ? dictee.arreter : dictee.demarrer}
+                aria-pressed={dictee.ecoute} aria-label={dictee.ecoute ? t('Arrêter la dictée') : t('Parler à {nom}', { nom: NOM })}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </button>
+            )}
             <button type="submit" disabled={!saisie.trim() || envoi} aria-label={t('Envoyer')}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </button>
@@ -234,10 +326,20 @@ export default function Assistant() {
         </section>
       )}
 
+      {accueil && !ouvert && present && (
+        <div className="zven-accueil" role="status" dir="auto">
+          <p>{accueil.texte}</p>
+          <div className="zven-accueil-actions">
+            <button type="button" className="zven-accueil-oui" onClick={agirAccueil}>{accueil.bouton}</button>
+            <button type="button" className="zven-accueil-non" onClick={() => setAccueil(null)}>{t('Plus tard')}</button>
+          </div>
+        </div>
+      )}
+
       <button
         type="button"
         ref={bouton}
-        className={`zven-bouton${ouvert ? ' ouvert' : ''}`}
+        className={`zven-bouton${ouvert ? ' ouvert' : ''}${accueil ? ' parle' : ''}`}
         data-curseur-discret
         onClick={basculer}
         onMouseEnter={() => setSurvol(true)}

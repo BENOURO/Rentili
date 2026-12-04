@@ -3,7 +3,8 @@
 
 .ax-scene {
   --fond: #C4552B; --encre: #FFE7A8;
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  /* exactement la hauteur visible sous le menu (sinon le bas de la scène sortait de l'écran) */
+  position: sticky; top: var(--hauteur-nav, 65px); height: calc(100vh - var(--hauteur-nav, 65px)); height: calc(100svh - var(--hauteur-nav, 65px)); overflow: hidden;
   background: var(--fond); color: var(--encre);
   font-family: "Manrope", system-ui, sans-serif;
   isolation: isolate;
@@ -94,3 +95,38 @@ h1.ax-titre { font-size: clamp(88px, min(25vw, 44vh), 420px); letter-spacing: -0
   .ax-bloc p, .ax-etapes { font-size: 15px; line-height: 22px; }
   .ax-defiler { display: none; }
 }
+
+/* recherche en direct (accueil) */
+.ax-recherche { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 0 14px; height: 50px;
+  border-radius: 14px; background: rgba(255, 255, 255, .96); color: #1D2433; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+.ax-recherche > svg { width: 20px; height: 20px; flex: none; opacity: .6; }
+.ax-recherche input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: 600 16px var(--sans, "Manrope"), system-ui, sans-serif; outline: none; }
+.ax-recherche:focus-within { outline: 3px solid #FFE7A8; outline-offset: 2px; }
+.ax-resultats { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 5; margin: 0; padding: 6px; list-style: none;
+  background: #fff; color: #1D2433; border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .28); max-height: 60vh; overflow: auto; }
+.ax-resultats button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px; border: 0; border-radius: 10px; background: none;
+  color: inherit; text-align: start; font: inherit; cursor: pointer; }
+.ax-resultats button.actif, .ax-resultats button:hover { background: #F1EADD; }
+.ax-resultats img, .ax-vignette-vide { width: 42px; height: 42px; flex: none; border-radius: 9px; object-fit: cover; background: #F1EADD;
+  display: grid; place-items: center; font-weight: 800; color: #A8441F; }
+.ax-res-texte { flex: 1; min-width: 0; display: grid; }
+.ax-res-texte b { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ax-res-texte small { font-size: .78rem; color: #646A79; }
+.ax-dispo { padding: 2px 8px; border-radius: 999px; background: #e3efdc; color: #2f5a22; font-size: .72rem; font-weight: 700; }
+.ax-tout { justify-content: center; font-weight: 700 !important; color: #A8441F !important; }
+.ax-vide { padding: 12px; font-size: .9rem; color: #646A79; }
+
+/* calculette du chapitre « Payez les jours » */
+.ax-calc { display: grid; gap: 8px; }
+.ax-calc label { font-size: 15px; font-weight: 600; }
+.ax-calc input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(to right, var(--encre) var(--pct), rgba(255, 255, 255, .25) var(--pct)); }
+html[dir="rtl"] .ax-calc input[type="range"] { background: linear-gradient(to left, var(--encre) var(--pct), rgba(255, 255, 255, .25) var(--pct)); }
+.ax-calc input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff;
+  border: 4px solid #C4552B; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+.ax-calc input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid #C4552B; }
+.ax-calc input[type="range"]:focus-visible { outline: 3px solid var(--encre); outline-offset: 4px; }
+.ax-calc-total { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ax-calc-total span { font-size: 17px; font-weight: 600; }
+.ax-calc-total b { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .ax-recherche { height: 46px; } }

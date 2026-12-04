@@ -67,3 +67,43 @@ export function jouerCarillon() {
   note(1318.5, 0, 0.32, 0.05) // mi
   note(1975.5, 0.07, 0.42, 0.035) // si, un peu plus haut et plus doux
 }
+
+/** « Clic » de serrure quand la clé tourne : deux petits coups secs et graves, très doux. */
+export function jouerSerrure() {
+  if (!lire() || !ctx || ctx.state !== 'running') return
+  ;[0, 0.09].forEach((decalage, k) => {
+    const t = ctx.currentTime + decalage
+    const o = ctx.createOscillator()
+    const g = ctx.createGain()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(k ? 220 : 330, t)
+    o.frequency.exponentialRampToValueAtTime(70, t + 0.06)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(0.07, t + 0.004)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08)
+    o.connect(g); g.connect(ctx.destination)
+    o.start(t); o.stop(t + 0.1)
+  })
+}
+
+/** Badge débloqué : trois notes qui montent (do, mi, sol), comme une petite fanfare. */
+export function jouerBadge() {
+  if (!lire() || !ctx || ctx.state !== 'running') return
+  ;[[1046.5, 0], [1318.5, 0.09], [1568, 0.18]].forEach(([f, d]) => note(f, d, 0.45, 0.04))
+}
+
+/** Message envoyé : un « fffiou » très court, du grave à l'aigu (souffle de l'avion en papier). */
+export function jouerEnvoi() {
+  if (!lire() || !ctx || ctx.state !== 'running') return
+  const t = ctx.currentTime
+  const o = ctx.createOscillator()
+  const g = ctx.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(420, t)
+  o.frequency.exponentialRampToValueAtTime(1500, t + 0.16)
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(0.035, t + 0.02)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2)
+  o.connect(g); g.connect(ctx.destination)
+  o.start(t); o.stop(t + 0.22)
+}

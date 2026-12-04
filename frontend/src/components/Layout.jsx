@@ -8,6 +8,15 @@ import EmailBanner from '../avance/EmailBanner'
 import Assistant from './Assistant'
 import ThemeBouton from './ThemeBouton'
 import LangueBouton from './LangueBouton'
+import Bienvenue from './Bienvenue'
+import AuRevoir from './AuRevoir'
+import Cloche from './Cloche'
+import TransitionsPages from './TransitionsPages'
+import Compagnon from './Compagnon'
+import Palette from './Palette'
+import { ouvrirPalette } from './evenements'
+import { viderFavoris } from './favoris'
+import { installer, useInstallable } from './pwa'
 import { useT } from '../i18n'
 import '../avance/avance.css'
 
@@ -37,14 +46,24 @@ function UserMenu() {
     return () => document.removeEventListener('click', close)
   }, [])
 
+  const [adieu, setAdieu] = useState(false)
+  const installable = useInstallable()
   async function onLogout() {
-    navigate('/')  // quitter d'abord la page protégée, sinon elle redirigerait vers la connexion
-    await logout()
-    notify(t('Vous êtes déconnecté.'))
+    const fin = async () => {
+      navigate('/')  // quitter d'abord la page protégée, sinon elle redirigerait vers la connexion
+      await logout()
+      viderFavoris()
+      setAdieu(false)
+      notify(t('Vous êtes déconnecté.'))
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { fin(); return }
+    setAdieu(true) // Cloudee dit au revoir, puis on se déconnecte
+    window.setTimeout(fin, 1500)
   }
 
   return (
     <div className="menu" ref={ref}>
+      {adieu && <AuRevoir prenom={user.first_name} />}
       <button className="menu-trigger" onClick={() => setOpen((o) => !o)} aria-label={t('Menu du compte')}><Avatar user={user} /></button>
       {open && (
         <div className="menu-panel" onClick={() => setOpen(false)}>
@@ -52,6 +71,8 @@ function UserMenu() {
           <hr />
           <Link to="/profil">{t('Mon profil')}</Link>
           <Link to="/reservations">{t('Mes réservations')}</Link>
+          <Link to="/favoris">{t('Mes favoris')}</Link>
+          <Link to="/alertes">{t('Mes alertes')}</Link>
           <Link to="/annonces?mine=true">{t('Mes annonces')}</Link>
           <Link to="/mes-statistiques">{t('Statistiques de mes annonces')}</Link>
           <Link to="/messages">{t('Messages')}</Link>
@@ -59,6 +80,7 @@ function UserMenu() {
           <Link to="/profil/modifier">{t('Modifier mon profil')}</Link>
           <Link to="/profil/preferences">{t('Mes préférences')}</Link>
           {user.is_staff && <Link to="/administration">{t('Espace administrateur')}</Link>}
+          {installable && <button onClick={() => installer()}>{t("Installer l'application")}</button>}
           <hr />
           <button onClick={onLogout}>{t('Se déconnecter')}</button>
         </div>
@@ -108,6 +130,10 @@ export default function Layout() {
             ) : (
               <><NavLink to="/connexion">{t('Connexion')}</NavLink><Link to="/inscription" className="btn sm">{t("S'inscrire")}</Link></>
             )}
+            <button type="button" className="palette-bouton" onClick={ouvrirPalette} aria-label={t('Menu rapide (Ctrl+K)')} title={t('Menu rapide (Ctrl+K)')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg><kbd>Ctrl K</kbd>
+            </button>
+            {user && <Cloche />}
             <LangueBouton />
             <ThemeBouton />
             {/* téléphone : les liens passent dans un panneau */}
@@ -128,6 +154,10 @@ export default function Layout() {
         )}
       </nav>
       <EmailBanner />
+      <Bienvenue />
+      <TransitionsPages />
+      <Palette />
+      <Compagnon />
       <main><Outlet /></main>
       <footer className="foot">
         <div className="wrap row between">

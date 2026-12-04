@@ -90,3 +90,31 @@
 }
 @media (prefers-reduced-motion: reduce) { .zven { animation: none; } .zven-ecrit span { animation: none; opacity: .7; } }
 @media print { .zven-bouton, .zven { display: none; } }
+
+/* bulle de bienvenue après la connexion (Zven reste dans son coin le temps de parler) */
+.zven-accueil { position: fixed; z-index: 81; right: 24px; bottom: 104px; width: min(300px, calc(100vw - 40px)); padding: 14px 14px 12px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 16px 40px rgba(29, 36, 51, .2); animation: zven-accueil 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: bottom right; }
+.zven-accueil::after { content: ""; position: absolute; right: 22px; bottom: -8px; width: 14px; height: 14px; background: inherit;
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+.zven-accueil p { margin: 0 0 10px; font-size: .93rem; line-height: 1.4; font-weight: 500; }
+.zven-accueil-actions { display: flex; gap: 6px; }
+.zven-accueil-oui { padding: 8px 14px; border: 0; border-radius: 10px; background: var(--terra-2); color: #fff; font: 700 .86rem var(--sans); cursor: pointer; }
+.zven-accueil-oui:hover { background: #8f3a1a; }
+.zven-accueil-non { padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 .86rem var(--sans); cursor: pointer; }
+.zven-accueil-non:hover { background: var(--sand-2); color: var(--ink); }
+.zven-accueil button:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+@keyframes zven-accueil { from { opacity: 0; transform: translateY(12px) scale(.85); } }
+.zven-bouton.parle { animation: zven-arrive 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes zven-arrive { 0% { scale: 1; } 35% { scale: 1.18; } 100% { scale: 1; } }
+html[dir="rtl"] .zven-accueil { border-radius: 16px 16px 4px 16px; }
+@media (max-width: 640px) { .zven-accueil { right: 14px; bottom: 92px; } }
+@media (prefers-reduced-motion: reduce) { .zven-accueil, .zven-bouton.parle { animation: none; } }
+
+/* dictée vocale */
+.zven-micro { position: relative; }
+.zven-micro.ecoute { background: var(--terra) !important; color: #fff !important; }
+.zven-micro.ecoute::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--terra); animation: zven-ecoute 1.2s ease-out infinite; }
+@keyframes zven-ecoute { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .zven-micro.ecoute::after { animation: none; } }
+.zven-saisie .zven-micro { background: var(--sand-2); color: var(--ink); }

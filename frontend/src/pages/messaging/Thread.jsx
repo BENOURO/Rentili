@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import Avatar from '../../components/Avatar'
 import { useToast } from '../../components/Toast'
+import { jouerEnvoi } from '../../components/son'
 import { useMessaging } from '../../messaging/MessagingContext'
 import MessageBubble from './MessageBubble'
 
@@ -30,18 +31,31 @@ export default function Thread({ conversationId, me }) {
   const [busy, setBusy] = useState(false)
   const body = useRef(null)
   const skipScroll = useRef(false)
+  const [anciens, setAnciens] = useState(null) // messages déjà là à l'ouverture : seuls les nouveaux « pop »
+  const bouton = useRef(null)
+  const [autreEcrit, setAutreEcrit] = useState(false)
+  const finEcrit = useRef(0)
+  const dernierSignal = useRef(0)
   const base = `/messaging/conversations/${conversationId}`
 
   const markRead = useCallback(() => api(`${base}/read/`, { method: 'POST' }).catch(() => {}), [base])
 
   useEffect(() => {
     Promise.all([api(`${base}/`), api(`${base}/messages/`)])
-      .then(([c, m]) => { setConv(c); setMessages(m.results); setHasMore(m.has_more); markRead() })
+      .then(([c, m]) => { setAnciens(new Set(m.results.map((x) => x.id))); setConv(c); setMessages(m.results); setHasMore(m.has_more); markRead() })
       .catch(() => setMissing(true))
   }, [base, markRead])
 
   useEffect(() => subscribe((evt) => {
     if (evt.conversation !== conversationId) return
+    if (evt.event === 'typing') {
+      if (evt.user === me.id) return
+      setAutreEcrit(true)
+      window.clearTimeout(finEcrit.current)
+      finEcrit.current = window.setTimeout(() => setAutreEcrit(false), 4000)
+      return
+    }
+    if (evt.event === 'message.created' && evt.message?.sender !== me.id) { window.clearTimeout(finEcrit.current); setAutreEcrit(false) }
     if (evt.event === 'messages.read') {
       setMessages((l) => l && l.map((m) => (evt.message_ids.includes(m.id) ? { ...m, read_at: evt.read_at } : m)))
     } else if (evt.message) {
@@ -53,7 +67,38 @@ export default function Thread({ conversationId, me }) {
   useEffect(() => {
     if (skipScroll.current) { skipScroll.current = false; return }
     if (body.current) body.current.scrollTop = body.current.scrollHeight
-  }, [messages?.length])
+  }, [messages?.length, autreEcrit])
+  useEffect(() => () => window.clearTimeout(finEcrit.current), [])
+
+  /** « en train d'écrire » : prévient l'autre au plus toutes les 3 s pendant la saisie. */
+  function ecrire(texte) {
+    setDraft(texte)
+    const maintenant = Date.now()
+    if (texte.trim() && maintenant - dernierSignal.current > 3000) {
+      dernierSignal.current = maintenant
+      api(`${base}/ecrit/`, { method: 'POST' }).catch(() => {})
+    }
+  }
+
+  /** L'avion en papier s'envole du bouton Envoyer. */
+  function envol() {
+    jouerEnvoi()
+    const b = bouton.current
+    if (!b || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = b.getBoundingClientRect()
+    const avion = document.createElement('span')
+    avion.className = 'avion-papier'
+    avion.innerHTML = '<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>'
+    avion.style.left = `${r.left + r.width / 2 - 12}px`
+    avion.style.top = `${r.top + r.height / 2 - 12}px`
+    document.body.appendChild(avion)
+    const sens = document.documentElement.dir === 'rtl' ? -1 : 1
+    avion.animate([
+      { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
+      { transform: `translate(${sens * 60}px, -40px) rotate(${sens * -10}deg) scale(1.1)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${sens * 260}px, -260px) rotate(${sens * -25}deg) scale(.4)`, opacity: 0 },
+    ], { duration: 900, easing: 'cubic-bezier(.4, 0, .6, 1)' }).onfinish = () => avion.remove()
+  }
 
   async function loadOlder() {
     const el = body.current, height = el.scrollHeight
@@ -71,6 +116,7 @@ export default function Thread({ conversationId, me }) {
     try {
       const m = await api(`${base}/messages/`, { method: 'POST', body: { body: text } })
       setMessages((l) => upsert(l, m)); setDraft('')
+      envol()
       if (m.signale) notify('Pour votre sécurité, les coordonnées ont été masquées. Restez sur RENTILI pour échanger et payer.')
     } catch (err) { notify(err.fields.body?.[0] || err.message, 'error') } finally { setBusy(false) }
   }
@@ -115,10 +161,15 @@ export default function Thread({ conversationId, me }) {
           return (
             <div key={m.id} style={{ display: 'contents' }}>
               {sep && <span className="day-sep">{dayLabel(m.created_at)}</span>}
-              <MessageBubble message={m} mine={m.sender === me.id} onEdit={edit} onDelete={remove} />
+              <MessageBubble message={m} mine={m.sender === me.id} onEdit={edit} onDelete={remove} nouveau={!anciens?.has(m.id)} />
             </div>
           )
         })}
+        {autreEcrit && (
+          <div className="bubble-row ecrit" role="status" aria-label={`${conv.other.display_name} écrit…`}>
+            <div className="bubble"><span className="points"><i /><i /><i /></span></div>
+          </div>
+        )}
       </div>
       {risques(draft).length > 0 && (
         <div className="flag-note" style={{ padding: '6px 18px', background: 'var(--amber-soft)' }}>
@@ -127,9 +178,11 @@ export default function Thread({ conversationId, me }) {
       )}
       <form className="composer" onSubmit={send}>
         <textarea className="input" rows={1} value={draft} maxLength={2000} placeholder="Écrivez votre message…"
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => ecrire(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) send(e) }} />
-        <button className="btn" disabled={busy || !draft.trim()}>Envoyer</button>
+        <button ref={bouton} className="btn bouton-envoi" disabled={busy || !draft.trim()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" /></svg>Envoyer
+        </button>
       </form>
     </>
   )

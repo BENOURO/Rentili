@@ -6,10 +6,10 @@ import Field from '../../components/Field'
 import Kirby, { KIRBY_LIBRARY } from '../../components/Kirby'
 import KirbyAside from '../../components/KirbyAside'
 import { useT } from '../../i18n'
+import { annoncerBienvenue, passerLaPorte } from '../../components/arrivee'
 import fondInscription from '../../assets/fond-inscription.webp'
 import MotDePasse from '../../components/MotDePasse'
 import useMascotte from '../../components/useMascotte'
-import { useToast } from '../../components/Toast'
 
 const EMAIL_PRIS = 'Un compte existe déjà avec cette adresse email.'
 const OBLIGATOIRE = 'Ce champ est obligatoire.'
@@ -18,14 +18,21 @@ const EMAIL_OK = /^\S+@\S+\.\S+$/
 const DETOURNE = [-0.95, 0.25] // tête tournée à l'opposé du formulaire
 
 /** US01 — S'inscrire, avec Kirby qui réagit à chaque interaction. */
+// la porte s'ouvre depuis la mascotte (grande à côté du formulaire, ou petite sur téléphone)
+function depuisMascotte() {
+  const el = [...document.querySelectorAll('.kirby-scene, .kirby-mini')].find((e) => e.offsetParent !== null)
+  const r = el?.getBoundingClientRect()
+  return r ? [r.left + r.width / 2, r.top + r.height / 2] : [window.innerWidth / 2, window.innerHeight / 2]
+}
+
 export default function RegisterPage() {
   const { register } = useAuth()
-  const notify = useToast()
   const navigate = useNavigate()
   const kirby = useRef(null)
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', city: '', password: '', password2: '' })
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
+  const [sortie, setSortie] = useState(false) // animation de sortie après la réussite
   const [reussi, setReussi] = useState(false)
   const [focus, setFocus] = useState(null)
   const [voirMdp, setVoirMdp] = useState(false)
@@ -84,10 +91,12 @@ export default function RegisterPage() {
     setBusy(true); setErrors({})
     try {
       const { first_name, last_name, email, city, password } = form
-      await register({ first_name, last_name, email, city, password })
+      const nouveau = await register({ first_name, last_name, email, city, password })
       setReussi(true)
-      notify(t('Compte créé. Bienvenue sur RENTILI !'))
-      window.setTimeout(() => navigate('/profil'), 1600) // le temps de voir Kirby faire la fête
+      // la mascotte fait la fête, le formulaire s'efface, puis la porte s'ouvre sur la page suivante
+      annoncerBienvenue('inscription')
+      setSortie(true)
+      window.setTimeout(() => { const [x, y] = depuisMascotte(); passerLaPorte(x, y, () => navigate('/profil'), { initiales: nouveau?.initials || `${first_name[0] || ''}${last_name[0] || ''}`.toUpperCase() }) }, 750)
     } catch (err) {
       if (err.fields && Object.keys(err.fields).length > 0) {
         setErrors(err.fields)
@@ -132,7 +141,7 @@ export default function RegisterPage() {
   const suivre = (name) => ({ onFocus: () => { if (name.startsWith('password')) calmer(); setFocus(name) }, onBlur: () => setFocus((f) => (f === name ? null : f)) })
 
   return (
-    <div className="auth">
+    <div className={`auth${sortie ? ' sortie' : ''}`}>
       <KirbyAside humeur={humeur} ref={kirby} fond={fondInscription} vif />
       <div className="auth-main"><div className="box">
         <div className="kirby-mini" aria-hidden="true">

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import { construireCarte, phraseCarte } from './carteTunisie'
+import { construireObjets } from './objets3d'
+import { Calculette, RechercheVive } from './AccueilOutils'
 import { basculerSon, jouerCarillon, useSon } from './son'
 import { traduire, useLangue, useT } from '../i18n'
 import './AccueilScene.css'
@@ -41,15 +43,17 @@ const versCartes = (a) => (a?.vedettes?.length
   ? a.vedettes.map((v) => ({ id: v.id, nom: v.titre, ville: v.ville, prix: prixTexte(v.prix_jour), src: v.photo }))
   : OBJETS_DEMO)
 
-// pose du logo par chapitre : x (−1 gauche … 1 droite), y, échelle, cartes visibles (c), carte de Tunisie (m)
+// pose par chapitre : x (−1 gauche … 1 droite), y, échelle du logo (s), cartes visibles (c), carte de Tunisie (m),
+// objet 3D qui remplace le logo (o) : la tente de l'exemple de prix, l'appareil photo, la perceuse
 const POSES = [
   { x: 0, y: -0.05, s: 1.25, c: 0, m: 0 },
   { x: 0.62, y: 0.05, s: 0.78, c: 1, m: 0 },
   { x: 0.9, y: 0, s: 0.001, c: 0, m: 1 }, // le logo s'efface, la Tunisie apparaît
-  { x: 1, y: 0, s: 1, c: 0, m: 0 },
-  { x: -1, y: 0, s: 1, c: 0, m: 0 },
-  { x: 1, y: 0.05, s: 1.08, c: 0, m: 0 },
+  { x: 1, y: -0.05, s: 0.001, c: 0, m: 0, o: 'tente' },
+  { x: -1, y: 0, s: 0.001, c: 0, m: 0, o: 'appareil' },
+  { x: 1, y: 0.05, s: 0.001, c: 0, m: 0, o: 'perceuse' },
 ]
+const NOMS_OBJETS = ['tente', 'appareil', 'perceuse']
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 const melange = (a, b, t) => {
@@ -99,6 +103,7 @@ export default function AccueilScene({ cta, publier }) {
         <>
           <span className="ax-num">{t("Location d'objets entre particuliers · Tunisie")}</span>
           <p>{t('Louez tout, partout, à tout moment. Perceuse, tente, appareil photo ou sono : le prix par jour et la caution sont affichés avant toute demande.')}</p>
+          <RechercheVive />
           <Link className="ax-btn" to={cta.to}>{cta.label}</Link>
         </>
       ),
@@ -141,7 +146,7 @@ export default function AccueilScene({ cta, publier }) {
       bloc: (
         <>
           <span className="ax-num">03 / 05</span>
-          <p>{t('Une tente à 25 DT par jour, du jeudi au samedi : 3 jours, 75 DT. La caution est affichée à part et rendue au retour.')}</p>
+          <Calculette prix={25} />
         </>
       ),
     },
@@ -322,6 +327,9 @@ export default function AccueilScene({ cta, publier }) {
         const pivot = new THREE.Group()
         pivot.add(logo)
         sc.add(pivot)
+        // les objets à louer qui prennent la place du logo, chapitre après chapitre
+        const objets3d = construireObjets(THREE)
+        NOMS_OBJETS.forEach((n) => sc.add(objets3d[n]))
 
         // --- les objets du catalogue, en cartes ---
         let objets = OBJETS_DEMO
@@ -406,7 +414,7 @@ export default function AccueilScene({ cta, publier }) {
         }
         const surSortie = () => pointeur.set(9, 9)
         const surClic = (e) => {
-          if (e.target.closest('a, button')) return
+          if (e.target.closest('a, button, input, form, label')) return
           surPointeur(e)
           rayon3d.setFromCamera(pointeur, camera)
           const touche = rayon3d.intersectObjects(cartes.filter((m) => m.visible))[0]
@@ -459,6 +467,17 @@ export default function AccueilScene({ cta, publier }) {
           logo.rotation.x = Math.sin(p * Math.PI * 3) * 0.35 + s.cy * 0.18
           logo.rotation.z = Math.sin(p * Math.PI * 2) * 0.1 + Math.sin(now / 38) * 0.09 * frisson
           logo.scale.setScalar(1 + 0.06 * frisson)
+
+          // tente, appareil photo, perceuse : grandissent quand le logo s'efface, tournent avec le défilement
+          NOMS_OBJETS.forEach((n, k) => {
+            const g = objets3d[n]
+            const w = lerp(A.o === n ? 1 : 0, B.o === n ? 1 : 0, t)
+            g.visible = w > 0.01
+            if (!g.visible) return
+            g.position.set(pivot.position.x, pivot.position.y + (reduit ? 0 : Math.sin(now / 1500 + k) * 0.06), 0)
+            g.scale.setScalar(adoucir(w) * (mobile ? 0.8 : 1.05))
+            g.rotation.set(0.28 + s.cy * 0.15, tour * 0.75 - 0.55 + s.cx * 0.35 + (1 - w) * 1.6, Math.sin(p * Math.PI * 2 + k) * 0.06)
+          })
 
           // cartes : sortent du logo, tournent autour (devant ET derrière), puis y rentrent
           const vis = mix('c')

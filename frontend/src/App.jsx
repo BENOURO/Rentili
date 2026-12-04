@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import FavorisPage from './pages/reservations/FavorisPage'
+import AlertesPage from './pages/reservations/AlertesPage'
 import HomePage from './pages/HomePage'
 import DeleteAccountPage from './pages/users/DeleteAccountPage'
 import EditProfilePage from './pages/users/EditProfilePage'
@@ -51,6 +53,8 @@ export default function App() {
         <Route path="reinitialiser/:uid/:token" element={<ResetPasswordPage />} />
         <Route path="verifier-email/:token" element={<VerifyEmailPage />} />
         <Route path="profil/preferences" element={privatePage(<PreferencesPage />)} />
+        <Route path="favoris" element={privatePage(<FavorisPage />)} />
+        <Route path="alertes" element={privatePage(<AlertesPage />)} />
         {/* Module « Messagerie » */}
         <Route path="messages" element={privatePage(<MessagesPage />)} />
         <Route path="messages/:id" element={privatePage(<MessagesPage />)} />

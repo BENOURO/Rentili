@@ -6,6 +6,7 @@ import DatePicker from '../../components/DatePicker'
 import Field from '../../components/Field'
 import { useToast } from '../../components/Toast'
 import { dt, nbJours } from './format'
+import { confettisDepuis } from '../../components/confettis'
 import { useT } from '../../i18n'
 
 /** US21 — Demander la réservation d'un objet pour une période. Le prix est affiché avant l'envoi. */
@@ -37,10 +38,12 @@ export default function ReservationForm({ annonce }) {
 
   async function onSubmit(e) {
     e.preventDefault()
+    const bouton = e.currentTarget.querySelector('button.btn')
     setBusy(true); setErrors({})
     try {
       await api('/reservations/', { method: 'POST', body: { annonce_id: annonce.id, ...form } })
       notify(t('Demande envoyée au propriétaire.'))
+      confettisDepuis(bouton) // un grand moment : la première demande pour cet objet
       navigate('/reservations')
     } catch (err) {
       setErrors(Object.keys(err.fields).length ? err.fields : { non_field_errors: [err.message] })

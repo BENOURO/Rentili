@@ -5,8 +5,8 @@ import Cloudee, { CLOUDEE_LIBRARY } from '../../components/Cloudee'
 import Field from '../../components/Field'
 import KirbyAside from '../../components/KirbyAside'
 import { useT } from '../../i18n'
+import { annoncerBienvenue, passerLaPorte } from '../../components/arrivee'
 import MotDePasse from '../../components/MotDePasse'
-import { useToast } from '../../components/Toast'
 import useMascotte from '../../components/useMascotte'
 import fondAuth from '../../assets/fond-inscription.webp'
 import GoogleButton from '../../avance/GoogleButton'
@@ -16,15 +16,23 @@ const DETOURNE = [-0.95, 0.25] // tête tournée à l'opposé du formulaire
 const HEUREUX = 'happy-drawn' // le visage dessiné de Cloudee
 
 /** US02 — Se connecter, avec Cloudee (le cousin de Kirby) qui réagit à chaque interaction. */
+// la porte s'ouvre depuis la mascotte (grande à côté du formulaire, ou petite sur téléphone)
+function depuisMascotte() {
+  const el = [...document.querySelectorAll('.kirby-scene, .kirby-mini')].find((e) => e.offsetParent !== null)
+  const r = el?.getBoundingClientRect()
+  return r ? [r.left + r.width / 2, r.top + r.height / 2] : [window.innerWidth / 2, window.innerHeight / 2]
+}
+
 export default function LoginPage() {
   const { login } = useAuth()
-  const notify = useToast()
   const navigate = useNavigate()
-  const from = useLocation().state?.from || '/'
+  // après la connexion : son profil, sauf si on venait d'une page qui demandait d'être connecté (ex. réserver un objet)
+  const from = useLocation().state?.from || '/profil'
   const cloudee = useRef(null)
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [sortie, setSortie] = useState(false) // animation de sortie après la réussite
   const [reussi, setReussi] = useState(null) // prénom une fois connecté
   const [echecs, setEchecs] = useState(0)
   const [focus, setFocus] = useState(null)
@@ -43,8 +51,10 @@ export default function LoginPage() {
     try {
       const user = await login(form.email, form.password)
       setReussi(user.first_name || '')
-      notify(t('Bienvenue, {nom} !', { nom: user.first_name }))
-      window.setTimeout(() => navigate(from, { replace: true }), 1500) // le temps de voir Cloudee content
+      // la mascotte fait la fête, le formulaire s'efface, puis la porte s'ouvre sur la page suivante
+      annoncerBienvenue('connexion')
+      setSortie(true)
+      window.setTimeout(() => { const [x, y] = depuisMascotte(); passerLaPorte(x, y, () => navigate(from, { replace: true }), { initiales: user.initials }) }, 750)
     } catch (err) {
       setError(err.message)
       const n = echecs + 1
@@ -88,7 +98,7 @@ export default function LoginPage() {
   else humeur = { state: 'suivre', message: t('Coucou ! Moi c\'est Cloudee, le cousin de Kirby.') }
 
   return (
-    <div className="auth">
+    <div className={`auth${sortie ? ' sortie' : ''}`}>
       <KirbyAside
         ref={cloudee}
         humeur={humeur}
