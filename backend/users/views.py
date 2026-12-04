@@ -5,15 +5,17 @@ from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import generics, permissions, status
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import User
-from . import comptes
+from . import comptes, securite
 from .serializers import (
     EmailTokenObtainSerializer, MotDePasseOublieSerializer, PreferencesSerializer, PrivateUserSerializer,
     PublicUserSerializer, RegisterSerializer, ReinitialisationSerializer,
@@ -63,13 +65,40 @@ class LoginView(TokenObtainPairView):
     serializer_class = EmailTokenObtainSerializer
 
     def post(self, request, *args, **kwargs):
-        # on garde la date de la connexion précédente avant que SimpleJWT ne mette last_login à jour
         email = str(request.data.get("email", "")).strip()
+        # authentification intelligente : 5 mots de passe faux → 15 minutes de blocage (email + adresse IP)
+        if securite.connexion_bloquee(email, request):
+            return Response({"detail": "Trop de tentatives de connexion. Réessayez dans 15 minutes."},
+                            status=status.HTTP_429_TOO_MANY_REQUESTS)
+        # on garde la date de la connexion précédente avant que SimpleJWT ne mette last_login à jour
         avant = User.objects.filter(email__iexact=email).values_list("pk", "last_login").first() if email else None
-        reponse = super().post(request, *args, **kwargs)
+        try:
+            reponse = super().post(request, *args, **kwargs)
+        except AuthenticationFailed:
+            securite.noter_echec(email, request)
+            raise
+        securite.oublier_echecs(email, request)
         if reponse.status_code == 200 and avant:
             User.objects.filter(pk=avant[0]).update(visite_precedente=avant[1])
         return reponse
+
+
+class LogoutView(APIView):
+    """POST /api/auth/logout/ {refresh} — US02 : déconnexion réelle. Le jeton de rafraîchissement part en liste noire
+    et le jeton d'accès envoyé avec la requête est révoqué : copiés avant, ils ne servent plus à rien."""
+
+    permission_classes = [permissions.AllowAny]  # se déconnecter marche même si le jeton d'accès vient d'expirer
+
+    def post(self, request):
+        if request.auth is not None:
+            securite.revoquer_acces(request.auth)
+        refresh = str(request.data.get("refresh", ""))
+        if refresh:
+            try:
+                RefreshToken(refresh).blacklist()
+            except TokenError:
+                pass  # déjà expiré ou déjà en liste noire : le résultat est le même
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class MeView(generics.RetrieveUpdateDestroyAPIView):

@@ -33,6 +33,9 @@ export function AuthProvider({ children }) {
 
   // US02 — déconnexion : le navigateur oublie ses jetons
   const logout = useCallback(async () => {
+    // déconnexion réelle : le serveur met le jeton de rafraîchissement en liste noire et révoque le jeton d'accès
+    const refresh = tokens.refresh
+    if (refresh) await api('/auth/logout/', { method: 'POST', body: { refresh } }).catch(() => {})
     tokens.clear()
     setUser(null)
   }, [])

@@ -8,6 +8,7 @@ auth_urlpatterns = [
     path("email-disponible/", views.EmailAvailabilityView.as_view(), name="email_available"),
     path("login/", views.LoginView.as_view(), name="login"),
     path("refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("logout/", views.LogoutView.as_view(), name="logout"),
     path("verifier-email/", views.VerifierEmailView.as_view(), name="verify_email"),
     path("verifier-email/renvoyer/", views.RenvoyerVerificationView.as_view(), name="verify_email_resend"),
     path("mot-de-passe-oublie/", views.MotDePasseOublieView.as_view(), name="password_forgot"),

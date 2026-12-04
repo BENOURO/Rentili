@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # API REST
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',  # déconnexion : jetons de rafraîchissement en liste noire
     'corsheaders',
     # Modules RENTILI
     'users',  # Gestion des utilisateurs — Ghassen Barhoumi
@@ -162,7 +163,7 @@ AUTH_USER_MODEL = 'users.User'
 
 # API REST : authentification par jetons JWT (le front React les envoie dans l'en-tête Authorization)
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework_simplejwt.authentication.JWTAuthentication'],
+    'DEFAULT_AUTHENTICATION_CLASSES': ['users.securite.JWTRevocable'],  # JWT + jetons révoqués à la déconnexion
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 12,
