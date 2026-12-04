@@ -192,7 +192,9 @@ CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
 # Connexion Google (US10) : identifiant client OAuth (facultatif)
-GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+# Identifiant client Google (US10) : public par nature (il apparaît dans la page), donc versionné ici pour toute l'équipe.
+# backend/.env peut le remplacer (GOOGLE_CLIENT_ID=...). Les comptes autorisés se gèrent dans Google Cloud (utilisateurs tests).
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID") or "978063933990-0e5ion7lke7cam1gatcqjuge69u5ma0g.apps.googleusercontent.com"
 # Emails (US07 vérification, US08 mot de passe oublié) : affichés dans la console du serveur en développement
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "RENTILI <no-reply@rentili.tn>")
