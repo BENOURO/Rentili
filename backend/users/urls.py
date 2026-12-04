@@ -20,5 +20,7 @@ users_urlpatterns = [
     path("", views.MemberListView.as_view(), name="member_list"),
     path("me/", views.MeView.as_view(), name="me"),
     path("me/preferences/", views.PreferencesView.as_view(), name="preferences"),
+    path("me/resume/", views.ResumeView.as_view(), name="resume"),
+    path("me/tableau/", views.TableauView.as_view(), name="tableau"),
     path("<int:pk>/", views.PublicProfileView.as_view(), name="public_profile"),
 ]

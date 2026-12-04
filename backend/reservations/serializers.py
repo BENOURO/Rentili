@@ -2,7 +2,9 @@ from datetime import date, timedelta
 
 from rest_framework import serializers
 
-from .models import Annonce, Categorie, Indisponibilite, Photo, Reservation
+from django.utils import timezone
+
+from .models import Alerte, Annonce, Categorie, Indisponibilite, Photo, PhotoEtat, Reservation
 
 DUREE_MAX = 90  # jours
 
@@ -14,6 +16,7 @@ class MembreSerializer(serializers.Serializer):
     display_name = serializers.CharField()
     initials = serializers.CharField()
     city = serializers.CharField()
+    verifie = serializers.BooleanField(source="email_verified", read_only=True)  # badge « Vérifié »
 
 
 class CategorieSerializer(serializers.ModelSerializer):
@@ -35,14 +38,24 @@ class AnnonceSerializer(serializers.ModelSerializer):
         source="categorie", queryset=Categorie.objects.all(), required=False, allow_null=True, write_only=True
     )
     photos = PhotoSerializer(many=True, read_only=True)
+    libre_aujourdhui = serializers.SerializerMethodField()
 
     class Meta:
         model = Annonce
         fields = [
             "id", "titre", "description", "categorie", "categorie_id", "ville",
             "prix_jour", "caution", "active", "proprietaire", "photos", "date_creation", "date_modification",
+            "libre_aujourdhui",
         ]
         read_only_fields = ["active", "proprietaire", "date_creation", "date_modification"]
+
+    def get_libre_aujourdhui(self, annonce):
+        """Badge « Disponible aujourd'hui » : aucune location acceptée ni période bloquée ce jour-là.
+        Les listes calculent l'information en une requête (annotations occupe_auj / bloque_auj)."""
+        if hasattr(annonce, "occupe_auj"):
+            return not (annonce.occupe_auj or annonce.bloque_auj)
+        jour = timezone.localdate()
+        return not (Reservation.chevauchements(annonce, jour, jour).exists() or annonce.periodes_bloquees(jour, jour).exists())
 
     def validate_titre(self, value):
         if not value.strip():
@@ -221,3 +234,35 @@ class ReservationSerializer(serializers.ModelSerializer):
 
 class RefusSerializer(serializers.Serializer):
     motif = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class AlerteSerializer(serializers.ModelSerializer):
+    categorie_nom = serializers.CharField(source="categorie.nom", read_only=True, default=None)
+
+    class Meta:
+        model = Alerte
+        fields = ["id", "recherche", "ville", "prix_max", "categorie", "categorie_nom", "active", "nb_envois", "date_creation"]
+        read_only_fields = ["nb_envois", "date_creation"]
+
+    def validate(self, attrs):
+        # en modification partielle (ex. mettre en pause), les critères déjà enregistrés comptent
+        val = lambda k, d=None: attrs.get(k, getattr(self.instance, k, d) if self.instance else d)  # noqa: E731
+        if not any([(val("recherche", "") or "").strip(), (val("ville", "") or "").strip(), val("prix_max"), val("categorie")]):
+            raise serializers.ValidationError("Précisez au moins un critère (mots, ville, prix ou catégorie).")
+        if attrs.get("prix_max") is not None and attrs["prix_max"] < 0:
+            raise serializers.ValidationError({"prix_max": ["Le budget doit être positif."]})
+        return attrs
+
+
+class PhotoEtatSerializer(serializers.ModelSerializer):
+    auteur = MembreSerializer(read_only=True)
+
+    class Meta:
+        model = PhotoEtat
+        fields = ["id", "moment", "image", "note", "auteur", "date_creation"]
+        read_only_fields = ["auteur", "date_creation"]
+
+    def validate_image(self, image):
+        if image.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError("La photo dépasse 5 Mo.")
+        return image

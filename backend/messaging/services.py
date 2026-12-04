@@ -34,6 +34,11 @@ def _broadcast(conversation, event, **data):
     transaction.on_commit(push)
 
 
+def signaler_ecriture(conversation, user):
+    """Diffuse « untel écrit… » aux participants (le navigateur de l'auteur l'ignore)."""
+    _broadcast(conversation, "typing", user=user.pk)
+
+
 def _ensure_other_is_active(conversation, sender):
     other = conversation.other_for(sender)
     if not other.is_active or other.deleted_at:

@@ -1,19 +1,20 @@
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Count, F, Max, Min, Q
+from django.db.models import Count, Exists, F, Max, Min, OuterRef, Q
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Annonce, Categorie, Indisponibilite, Photo, Reservation
+from .models import Alerte, Annonce, Categorie, Favori, Indisponibilite, Photo, PhotoEtat, Reservation
 from .serializers import (
     AnnonceDetailSerializer, AnnonceSerializer, CategorieSerializer, IndisponibiliteSerializer,
-    RefusSerializer, ReservationSerializer,
+    AlerteSerializer, PhotoEtatSerializer, RefusSerializer, ReservationSerializer,
 )
-from . import statistiques
+from . import alertes, statistiques
 
 S = Reservation.Statut
 
@@ -25,6 +26,16 @@ class CategorieListView(generics.ListAPIView):
     queryset = Categorie.objects.all()
     serializer_class = CategorieSerializer
     pagination_class = None
+
+
+def avec_disponibilite(qs):
+    """Ajoute occupe_auj / bloque_auj (une seule requête) pour le badge « Disponible aujourd'hui »."""
+    jour = timezone.localdate()
+    return qs.annotate(
+        occupe_auj=Exists(Reservation.objects.filter(annonce=OuterRef("pk"), statut=Reservation.Statut.ACCEPTEE,
+                                                     date_debut__lte=jour, date_fin__gte=jour)),
+        bloque_auj=Exists(Indisponibilite.objects.filter(annonce=OuterRef("pk"), date_debut__lte=jour, date_fin__gte=jour)),
+    )
 
 
 class AnnonceListCreateView(generics.ListCreateAPIView):
@@ -39,7 +50,9 @@ class AnnonceListCreateView(generics.ListCreateAPIView):
             qs = Annonce.objects.filter(proprietaire=self.request.user, active=True)
         else:
             qs = Annonce.objects.filter(active=True)
-        qs = qs.select_related("proprietaire", "categorie").prefetch_related("photos")
+        qs = avec_disponibilite(qs.select_related("proprietaire", "categorie").prefetch_related("photos"))
+        if params.get("libre_aujourdhui") == "true":
+            qs = qs.filter(occupe_auj=False, bloque_auj=False)
         recherche = params.get("search") or params.get("q")
         if recherche:
             qs = qs.filter(Q(titre__icontains=recherche) | Q(description__icontains=recherche))
@@ -75,6 +88,7 @@ class AnnonceListCreateView(generics.ListCreateAPIView):
         annonce = serializer.save()
         for ordre, image in enumerate(request.FILES.getlist("photos")):
             Photo.objects.create(annonce=annonce, image=image, ordre=ordre)
+        alertes.prevenir(annonce)  # emails aux membres dont l'alerte correspond
         data = AnnonceDetailSerializer(annonce, context={"request": request}).data
         return Response(data, status=status.HTTP_201_CREATED)
 
@@ -86,7 +100,7 @@ class AnnonceDetailView(generics.RetrieveUpdateDestroyAPIView):
         return [permissions.AllowAny()] if self.request.method in ("GET", "HEAD", "OPTIONS") else [permissions.IsAuthenticated()]
 
     def get_queryset(self):
-        qs = Annonce.objects.select_related("proprietaire", "categorie").prefetch_related("photos")
+        qs = avec_disponibilite(Annonce.objects.select_related("proprietaire", "categorie").prefetch_related("photos"))
         if self.request.method in ("PATCH", "PUT", "DELETE"):
             return qs.filter(proprietaire=self.request.user)
         return qs.filter(active=True)
@@ -355,3 +369,120 @@ class ApercuCatalogueView(APIView):
             "prix_max": stats["prix_max"],
             "vedettes": vedettes,
         })
+
+
+
+# ---------- Favoris ----------
+class FavoriListView(generics.ListAPIView):
+    """GET /api/reservations/favoris/ — mes objets mis de côté (les plus récents d'abord)."""
+
+    serializer_class = AnnonceSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return avec_disponibilite(
+            Annonce.objects.filter(favoris__user=self.request.user, active=True)
+            .select_related("proprietaire", "categorie").prefetch_related("photos").order_by("-favoris__date_creation")
+        )
+
+
+class FavoriIdsView(APIView):
+    """GET /api/reservations/favoris/ids/ — juste les identifiants, pour colorer les cœurs partout sur le site."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        return Response(list(Favori.objects.filter(user=request.user).values_list("annonce_id", flat=True)))
+
+
+class FavoriBasculeView(APIView):
+    """POST / DELETE /api/reservations/annonces/<pk>/favori/ — ajouter ou retirer des favoris."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        annonce = get_object_or_404(Annonce, pk=pk, active=True)
+        if annonce.proprietaire_id == request.user.pk:
+            raise ValidationError("Vous ne pouvez pas mettre votre propre objet en favori.")
+        Favori.objects.get_or_create(user=request.user, annonce=annonce)
+        return Response({"favori": True}, status=status.HTTP_201_CREATED)
+
+    def delete(self, request, pk):
+        Favori.objects.filter(user=request.user, annonce_id=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- Alertes ----------
+ALERTES_MAX = 10
+
+
+class AlerteListCreateView(generics.ListCreateAPIView):
+    """GET / POST /api/reservations/alertes/ — mes alertes (10 au plus)."""
+
+    serializer_class = AlerteSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Alerte.objects.filter(user=self.request.user).select_related("categorie")
+
+    def perform_create(self, serializer):
+        if Alerte.objects.filter(user=self.request.user).count() >= ALERTES_MAX:
+            raise ValidationError(f"Vous avez déjà {ALERTES_MAX} alertes : supprimez-en une d'abord.")
+        serializer.save(user=self.request.user)
+
+
+class AlerteDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """PATCH (mettre en pause) / DELETE /api/reservations/alertes/<pk>/"""
+
+    serializer_class = AlerteSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ["get", "patch", "delete"]
+
+    def get_queryset(self):
+        return Alerte.objects.filter(user=self.request.user)
+
+
+# ---------- Photos de l'état de l'objet (départ / retour) ----------
+PHOTOS_PAR_MOMENT = 6
+
+
+def reservation_participant(user, pk):
+    resa = get_object_or_404(Reservation.objects.select_related("annonce"), pk=pk)
+    if user.pk not in (resa.locataire_id, resa.annonce.proprietaire_id):
+        raise PermissionDenied("Seuls le locataire et le propriétaire voient ces photos.")
+    return resa
+
+
+class PhotoEtatListCreateView(APIView):
+    """GET / POST /api/reservations/<pk>/photos-etat/ — photos prises au départ et au retour de l'objet."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, pk):
+        resa = reservation_participant(request.user, pk)
+        photos = resa.photos_etat.select_related("auteur")
+        return Response(PhotoEtatSerializer(photos, many=True, context={"request": request}).data)
+
+    def post(self, request, pk):
+        resa = reservation_participant(request.user, pk)
+        if resa.statut not in (Reservation.Statut.ACCEPTEE, Reservation.Statut.TERMINEE):
+            raise ValidationError("Les photos de l'état se prennent une fois la réservation acceptée.")
+        serializer = PhotoEtatSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        moment = serializer.validated_data["moment"]
+        if resa.photos_etat.filter(moment=moment).count() >= PHOTOS_PAR_MOMENT:
+            raise ValidationError(f"{PHOTOS_PAR_MOMENT} photos au plus par moment.")
+        serializer.save(reservation=resa, auteur=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class PhotoEtatDetailView(APIView):
+    """DELETE /api/reservations/photos-etat/<pk>/ — seul l'auteur retire sa photo."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request, pk):
+        photo = get_object_or_404(PhotoEtat, pk=pk, auteur=request.user)
+        photo.image.delete(save=False)
+        photo.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

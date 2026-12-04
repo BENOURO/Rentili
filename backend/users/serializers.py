@@ -29,10 +29,11 @@ class PublicUserSerializer(serializers.ModelSerializer):
 
     display_name = serializers.CharField(read_only=True)
     initials = serializers.CharField(read_only=True)
+    verifie = serializers.BooleanField(source="email_verified", read_only=True)  # badge « Vérifié »
 
     class Meta:
         model = User
-        fields = ["id", "first_name", "display_name", "initials", "city", "bio", "avatar", "date_joined"]
+        fields = ["id", "first_name", "display_name", "initials", "city", "bio", "avatar", "date_joined", "verifie"]
 
 
 class RegisterSerializer(serializers.ModelSerializer):

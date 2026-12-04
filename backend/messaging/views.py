@@ -70,6 +70,16 @@ class MessageListCreateView(APIView):
         return Response(MessageSerializer(message).data, status=status.HTTP_201_CREATED)
 
 
+class EcritView(APIView):
+    """POST /api/messaging/conversations/<id>/ecrit/ — « en train d'écrire… » : prévient l'autre participant
+    en temps réel. Rien n'est enregistré ; le navigateur l'envoie au plus toutes les 3 secondes pendant la saisie."""
+
+    def post(self, request, pk):
+        conversation = get_object_or_404(user_conversations(request.user), pk=pk)
+        services.signaler_ecriture(conversation, request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class MarkReadView(APIView):
     """POST /api/messaging/conversations/<id>/read/ — T38.3."""
 

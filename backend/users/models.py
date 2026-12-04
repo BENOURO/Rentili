@@ -43,6 +43,8 @@ class User(AbstractUser):
     pref_categories = models.JSONField("catégories préférées", default=list, blank=True)
     pref_ville = models.CharField("ville de recherche", max_length=80, blank=True)
     pref_budget_max = models.DecimalField("budget max par jour (DT)", max_digits=8, decimal_places=2, null=True, blank=True)
+    # date de la connexion précédente : sert au « depuis votre dernière visite » du bandeau de bienvenue
+    visite_precedente = models.DateTimeField("visite précédente", null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

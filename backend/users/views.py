@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -60,6 +61,15 @@ class LoginView(TokenObtainPairView):
     La déconnexion se fait côté client : le front supprime ses jetons."""
 
     serializer_class = EmailTokenObtainSerializer
+
+    def post(self, request, *args, **kwargs):
+        # on garde la date de la connexion précédente avant que SimpleJWT ne mette last_login à jour
+        email = str(request.data.get("email", "")).strip()
+        avant = User.objects.filter(email__iexact=email).values_list("pk", "last_login").first() if email else None
+        reponse = super().post(request, *args, **kwargs)
+        if reponse.status_code == 200 and avant:
+            User.objects.filter(pk=avant[0]).update(visite_precedente=avant[1])
+        return reponse
 
 
 class MeView(generics.RetrieveUpdateDestroyAPIView):
@@ -199,6 +209,7 @@ class GoogleLoginView(APIView):
             user, cree = comptes.utilisateur_google(info)
         except comptes.GoogleInvalide as err:
             return Response({"detail": str(err)}, status=status.HTTP_400_BAD_REQUEST)
+        User.objects.filter(pk=user.pk).update(visite_precedente=user.last_login, last_login=timezone.now())
         body = {**tokens_for(user), "user": PrivateUserSerializer(user, context={"request": request}).data, "cree": cree}
         return Response(body, status=status.HTTP_201_CREATED if cree else status.HTTP_200_OK)
 
@@ -212,3 +223,158 @@ class PreferencesView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class ResumeView(APIView):
+    """GET /api/users/me/resume/ — ce qui compte aujourd'hui, montré juste après la connexion
+    (bandeau de bienvenue et première phrase de Zven) : demandes à traiter, messages non lus,
+    prochaine location, nouveaux objets dans sa ville cette semaine."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        from datetime import timedelta
+
+        from django.db.models import Q
+        from django.utils import timezone
+
+        from messaging.services import unread_total
+        from reservations.models import Annonce, Reservation
+
+        user = request.user
+        aujourdhui = timezone.localdate()
+        prochaine = (
+            Reservation.objects.filter(Q(locataire=user) | Q(annonce__proprietaire=user),
+                                       statut=Reservation.Statut.ACCEPTEE, date_fin__gte=aujourdhui)
+            .select_related("annonce").order_by("date_debut", "pk").first()
+        )
+        # depuis la dernière visite : objets publiés par d'autres depuis la connexion précédente
+        depuis = None
+        if user.visite_precedente:
+            recents = (Annonce.objects.filter(active=True, date_creation__gt=user.visite_precedente)
+                       .exclude(proprietaire=user).prefetch_related("photos").order_by("-date_creation"))
+            depuis = {
+                "total": recents.count(),
+                "objets": [{"id": a.pk, "titre": a.titre, "ville": a.ville, "prix_jour": a.prix_jour,
+                            "photo": a.photos.all()[0].image.url if a.photos.all() else None} for a in recents[:4]],
+            }
+        ville = (user.city or "").strip()
+        nouveaux = 0
+        if ville:
+            nouveaux = (Annonce.objects.filter(active=True, ville__iexact=ville,
+                                               date_creation__gte=timezone.now() - timedelta(days=7))
+                        .exclude(proprietaire=user).count())
+        return Response({
+            "prenom": user.first_name,
+            "demandes_recues": Reservation.objects.filter(annonce__proprietaire=user, statut=Reservation.Statut.EN_ATTENTE).count(),
+            "demandes_envoyees": Reservation.objects.filter(locataire=user, statut=Reservation.Statut.EN_ATTENTE).count(),
+            "messages_non_lus": unread_total(user),
+            "prochaine_location": None if prochaine is None else {
+                "reservation_id": prochaine.pk,
+                "annonce_id": prochaine.annonce_id,
+                "titre": prochaine.annonce.titre,
+                "date_debut": prochaine.date_debut.isoformat(),
+                "date_fin": prochaine.date_fin.isoformat(),
+                "dans_jours": max(0, (prochaine.date_debut - aujourdhui).days),
+                "en_cours": prochaine.date_debut <= aujourdhui,
+                "role": "locataire" if prochaine.locataire_id == user.pk else "proprietaire",
+            },
+            "ville": ville,
+            "nouveaux_pres": nouveaux,
+            "depuis_derniere_visite": depuis,
+        })
+
+
+# ---- Tableau de bord du profil : chiffres, gains par mois, profil complet, badges ----
+
+BADGES = [
+    # code, titre, description — le texte est traduit côté navigateur
+    ("premiere_location", "Première location", "Votre première location, empruntée ou prêtée."),
+    ("cinq_locations", "5 locations", "Cinq locations réussies, empruntées ou prêtées."),
+    ("verifie", "Vérifié", "Adresse email confirmée."),
+    ("proprietaire", "Propriétaire", "Au moins un objet proposé à la location."),
+    ("repond_vite", "Répond vite", "Répond aux demandes en moins de 24 h."),
+    ("bien_note", "Bien noté", "Une note moyenne d'au moins 4,5 sur 5."),
+]
+
+
+class TableauView(APIView):
+    """GET /api/users/me/tableau/ — le tableau de bord de la page profil."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        from statistics import median
+
+        from django.db.models import Avg, Count, Sum
+
+        from GestionDesAvis.models import Avis, StatutAvis
+        from reservations.models import Annonce, Reservation
+
+        user = request.user
+        reussies = [Reservation.Statut.ACCEPTEE, Reservation.Statut.TERMINEE]
+        empruntees = Reservation.objects.filter(locataire=user, statut__in=reussies).count()
+        pretees_qs = Reservation.objects.filter(annonce__proprietaire=user, statut__in=reussies)
+        pretees = pretees_qs.count()
+        gains = pretees_qs.aggregate(s=Sum("prix_total"))["s"] or 0
+        annonces = Annonce.objects.filter(proprietaire=user, active=True).count()
+
+        ids_annonces = list(Annonce.objects.filter(proprietaire=user).values_list("pk", flat=True))
+        avis = Avis.objects.filter(annonce_id__in=ids_annonces, statut=StatutAvis.PUBLIE).aggregate(m=Avg("note"), n=Count("pk"))
+        note = round(avis["m"], 1) if avis["m"] is not None else None
+
+        # gains des 6 derniers mois (mois du début de la location)
+        aujourdhui = timezone.localdate()
+        mois = []
+        a, m = aujourdhui.year, aujourdhui.month
+        for _ in range(6):
+            mois.append((a, m))
+            a, m = (a - 1, 12) if m == 1 else (a, m - 1)
+        mois.reverse()
+        gains_mois = []
+        for a, m in mois:
+            total = pretees_qs.filter(date_debut__year=a, date_debut__month=m).aggregate(s=Sum("prix_total"))["s"] or 0
+            gains_mois.append({"mois": f"{a:04d}-{m:02d}", "total": float(total)})
+
+        # temps de réponse : entre la demande et la décision (acceptée ou refusée)
+        decisions = Reservation.objects.filter(
+            annonce__proprietaire=user,
+            statut__in=[Reservation.Statut.ACCEPTEE, Reservation.Statut.REFUSEE, Reservation.Statut.TERMINEE],
+        ).values_list("date_creation", "date_modification")
+        delais = [(fin - debut).total_seconds() / 3600 for debut, fin in decisions if fin and debut]
+        repond_vite = len(delais) >= 3 and median(delais) < 24
+
+        etapes = [
+            {"cle": "photo", "fait": bool(user.avatar), "libelle": "Ajouter une photo de profil"},
+            {"cle": "bio", "fait": bool((user.bio or "").strip()), "libelle": "Écrire une présentation"},
+            {"cle": "telephone", "fait": bool((user.phone or "").strip()), "libelle": "Ajouter un téléphone"},
+            {"cle": "ville", "fait": bool((user.city or "").strip()), "libelle": "Indiquer sa ville"},
+            {"cle": "email", "fait": user.email_verified, "libelle": "Confirmer son email"},
+            {"cle": "preferences", "fait": bool(user.pref_categories or user.pref_ville or user.pref_budget_max),
+             "libelle": "Choisir ses préférences"},
+        ]
+        obtenus = {
+            "premiere_location": empruntees + pretees >= 1,
+            "cinq_locations": empruntees + pretees >= 5,
+            "verifie": user.email_verified,
+            "proprietaire": annonces >= 1,
+            "repond_vite": repond_vite,
+            "bien_note": note is not None and avis["n"] >= 3 and note >= 4.5,
+        }
+        progression = {"cinq_locations": min(empruntees + pretees, 5) / 5}
+        return Response({
+            "empruntees": empruntees,
+            "pretees": pretees,
+            "gains": float(gains),
+            "annonces": annonces,
+            "note": note,
+            "nb_avis": avis["n"],
+            "gains_mois": gains_mois,
+            "completion": round(100 * sum(e["fait"] for e in etapes) / len(etapes)),
+            "etapes": etapes,
+            "badges": [
+                {"code": code, "titre": titre, "description": desc, "obtenu": obtenus[code],
+                 "progression": 1.0 if obtenus[code] else progression.get(code, 0.0)}
+                for code, titre, desc in BADGES
+            ],
+        })

@@ -145,3 +145,62 @@ class Reservation(models.Model):
             and self.statut == self.Statut.ACCEPTEE
             and self.date_debut <= date.today()
         )
+
+
+class Favori(models.Model):
+    """Objet mis de côté par un membre (cœur sur l'annonce)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="favoris")
+    annonce = models.ForeignKey(Annonce, on_delete=models.CASCADE, related_name="favoris")
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "annonce"], name="favori_unique")]
+        ordering = ["-date_creation"]
+
+
+class Alerte(models.Model):
+    """« Préviens-moi quand une tente arrive à Sousse à moins de 30 DT » : email à chaque nouvelle annonce qui correspond."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="alertes")
+    recherche = models.CharField("mots recherchés", max_length=80, blank=True)
+    ville = models.CharField(max_length=80, blank=True)
+    prix_max = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True)
+    active = models.BooleanField(default=True)
+    nb_envois = models.PositiveIntegerField(default=0)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date_creation"]
+
+    def correspond(self, annonce):
+        if annonce.proprietaire_id == self.user_id or not annonce.active:
+            return False
+        if self.ville and self.ville.strip().casefold() not in (annonce.ville or "").casefold():
+            return False
+        if self.prix_max is not None and annonce.prix_jour > self.prix_max:
+            return False
+        if self.categorie_id and annonce.categorie_id != self.categorie_id:
+            return False
+        texte = f"{annonce.titre} {annonce.description}".casefold()
+        mots = [m for m in self.recherche.casefold().split() if len(m) >= 3]
+        return all(m in texte for m in mots)
+
+
+class PhotoEtat(models.Model):
+    """Photo de l'état de l'objet au départ et au retour : en cas de désaccord sur la caution, chacun a sa preuve."""
+
+    class Moment(models.TextChoices):
+        DEPART = "DEPART", "Au départ"
+        RETOUR = "RETOUR", "Au retour"
+
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name="photos_etat")
+    auteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    moment = models.CharField(max_length=6, choices=Moment.choices)
+    image = models.ImageField(upload_to="etats/")
+    note = models.CharField(max_length=200, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["date_creation"]
