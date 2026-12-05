@@ -2,8 +2,9 @@ import { useState } from 'react'
 
 const hhmm = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
-/** Une bulle du fil de discussion. Ses propres messages peuvent être modifiés (US39) ou supprimés (US40). */
-export default function MessageBubble({ message, mine, onEdit, onDelete }) {
+/** Une bulle du fil de discussion. Ses propres messages peuvent être modifiés (US39) ou supprimés (US40).
+ *  US41 : `id` pour le défilement depuis les résultats de recherche, `highlighted` pour la surbrillance. */
+export default function MessageBubble({ message, mine, highlighted, onEdit, onDelete }) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState(message.body)
   const [busy, setBusy] = useState(false)
@@ -19,7 +20,7 @@ export default function MessageBubble({ message, mine, onEdit, onDelete }) {
   }
 
   return (
-    <div className={`bubble-row ${mine ? 'mine' : ''}`}>
+    <div id={`msg-${message.id}`} className={`bubble-row ${mine ? 'mine' : ''} ${highlighted ? 'hit' : ''}`}>
       {editing ? (
         <div className="edit-box">
           <textarea className="input" rows={3} value={text} maxLength={2000} autoFocus onChange={(e) => setText(e.target.value)}

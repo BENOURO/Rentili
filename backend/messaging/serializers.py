@@ -34,10 +34,11 @@ class ConversationSerializer(serializers.ModelSerializer):
     other = serializers.SerializerMethodField()
     last_message = serializers.SerializerMethodField()
     unread_count = serializers.SerializerMethodField()
+    match = serializers.SerializerMethodField()
 
     class Meta:
         model = Conversation
-        fields = ["id", "listing_id", "listing_title", "other", "last_message", "unread_count", "updated_at"]
+        fields = ["id", "listing_id", "listing_title", "other", "last_message", "unread_count", "match", "updated_at"]
 
     def get_other(self, obj):
         return PublicUserSerializer(obj.other_for(self.context["request"].user), context=self.context).data
@@ -51,3 +52,11 @@ class ConversationSerializer(serializers.ModelSerializer):
             return obj.unread
         user = self.context["request"].user
         return obj.messages.filter(read_at__isnull=True, deleted_at__isnull=True).exclude(sender=user).count()
+
+    def get_match(self, obj):
+        """US41 : dernier message qui correspond à la recherche (None hors recherche)."""
+        q = self.context.get("q")
+        if not q:
+            return None
+        found = obj.messages.filter(deleted_at__isnull=True, body__icontains=q).last()
+        return MessageSerializer(found).data if found else None

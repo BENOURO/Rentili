@@ -46,6 +46,23 @@
 
 .contact-box { margin-top: 12px; }
 
+/* Recherche (US41) */
+.chat-search { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 1; }
+mark { background: var(--amber-soft); color: inherit; border-radius: 3px; padding: 0 2px; font-weight: 700; }
+.mine .bubble mark { background: rgba(255, 255, 255, .28); color: #fff; }
+
+.thread-search { padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--card); }
+.thread-search .row { flex-wrap: nowrap; }
+.search-results { margin-top: 8px; max-height: 210px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+.search-count { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sand); }
+.search-count:last-child { border-bottom: 0; }
+.search-hit { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 9px 12px; background: var(--card); border: 0; border-bottom: 1px solid var(--line); font: inherit; color: var(--ink); cursor: pointer; }
+.search-hit:last-child { border-bottom: 0; }
+.search-hit:hover { background: var(--sand); }
+
+.bubble-row.hit .bubble { outline: 3px solid var(--amber); outline-offset: 2px; animation: hit-pulse 2.5s ease-out; }
+@keyframes hit-pulse { 0% { outline-color: var(--terra); } 100% { outline-color: transparent; } }
+
 @media (max-width: 760px) {
   .chat { grid-template-columns: 1fr; height: calc(100vh - 170px); }
   .chat.has-active .chat-list, .chat:not(.has-active) .chat-thread { display: none; }

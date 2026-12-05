@@ -1,4 +1,4 @@
-"""Tests de la messagerie (US37 à US40) : API REST, diffusion temps réel et WebSocket.
+"""Tests de la messagerie (US37 à US41) : API REST, diffusion temps réel et WebSocket.
 
 Les fixtures `api`, `auth` (connecté en tant que `member`), `member` et `other` viennent du conftest.py racine.
 """
@@ -303,6 +303,7 @@ def test_outsider_cannot_see_or_touch_a_conversation(auth_third, member, other):
 @pytest.mark.parametrize("method,path", [
     ("get", "/conversations/"), ("post", "/conversations/"), ("get", "/conversations/1/"),
     ("get", "/conversations/1/messages/"), ("post", "/conversations/1/messages/"), ("post", "/conversations/1/read/"),
+    ("get", "/conversations/1/search/"),
     ("patch", "/messages/1/"), ("delete", "/messages/1/"), ("get", "/unread-count/"),
 ])
 def test_every_endpoint_requires_a_token(api, db, method, path):
@@ -368,6 +369,74 @@ def test_deleting_twice_is_harmless_and_broadcast_once(auth, member, other, laye
     with django_capture_on_commit_callbacks(execute=True):
         assert auth.delete(one(msg)).status_code == 204
     assert Message.objects.get(pk=msg.pk).deleted_at == first and len(layer.sent) == sent
+
+
+# ---------- US41 : rechercher ----------
+def inbox_ids(client, q):
+    return [c["id"] for c in client.get(INBOX, {"q": q}).data["results"]]
+
+
+def test_inbox_search_by_listing_title(auth, member, other):
+    a = make_conversation(member, other, 1)  # « Perceuse Bosch »
+    Conversation.objects.create(starter=member, recipient=other, listing_id=2, listing_title="Tente")
+    assert inbox_ids(auth, "perceuse") == [a.pk]
+
+
+def test_inbox_search_by_other_member_name_only(auth, member, other):
+    conv = make_conversation(member, other)
+    assert inbox_ids(auth, "rami") == [conv.pk]
+    assert inbox_ids(auth, "olfa") == []  # mon propre nom ne compte pas
+
+
+def test_inbox_search_in_message_content_returns_snippet(auth, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, other, "Rendez-vous samedi à Tunis")
+    make_message(conv, member, "D'accord")
+    r = auth.get(INBOX, {"q": "samedi"})
+    assert r.data["count"] == 1 and r.data["results"][0]["match"]["body"] == "Rendez-vous samedi à Tunis"
+    assert auth.get(INBOX).data["results"][0]["match"] is None  # hors recherche
+
+
+def test_inbox_search_ignores_deleted_messages_and_other_peoples_conversations(auth, member, other, third):
+    conv = make_conversation(member, other)
+    gone = make_message(conv, other, "mot-secret")
+    gone.body, gone.deleted_at = "", timezone.now()
+    gone.save()
+    foreign = make_conversation(other, third, 2)
+    make_message(foreign, third, "mot-secret")
+    assert inbox_ids(auth, "mot-secret") == []
+
+
+def test_inbox_search_keeps_correct_unread_count(auth, member, other):
+    conv = make_conversation(member, other)
+    for text in ("clé 1", "clé 2", "autre"):
+        make_message(conv, other, text)
+    assert auth.get(INBOX, {"q": "clé"}).data["results"][0]["unread_count"] == 3  # pas de doublons de jointure
+
+
+def test_thread_search(auth, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, other, "La perceuse est libre")
+    make_message(conv, member, "Super, merci")
+    make_message(conv, other, "Apportez la PERCEUSE à 10h")
+    gone = make_message(conv, other, "perceuse supprimée")
+    gone.body, gone.deleted_at = "", timezone.now()
+    gone.save()
+    r = auth.get(f"{BASE}/conversations/{conv.pk}/search/", {"q": "perceuse"})
+    assert r.status_code == 200 and r.data["count"] == 2
+    assert [m["body"] for m in r.data["results"]] == ["Apportez la PERCEUSE à 10h", "La perceuse est libre"]
+
+
+def test_thread_search_needs_two_characters(auth, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, other, "abc")
+    assert auth.get(f"{BASE}/conversations/{conv.pk}/search/", {"q": "a"}).data == {"count": 0, "results": []}
+
+
+def test_outsider_cannot_search_a_conversation(auth_third, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, member, "bonjour")
+    assert auth_third.get(f"{BASE}/conversations/{conv.pk}/search/", {"q": "bonjour"}).status_code == 404
 
 
 # ---------- diffusion en temps réel (services) ----------
