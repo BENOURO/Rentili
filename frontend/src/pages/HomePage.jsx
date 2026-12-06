@@ -30,22 +30,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <div className="wrap">
-        <section className="section">
-          <h2>Ce que couvre ce module</h2>
-          <div className="steps">
-            <div className="step"><b>US01–02</b><h3>Inscription et connexion</h3><p className="muted">Compte par email, mot de passe haché, connexion et déconnexion.</p></div>
-            <div className="step"><b>US03–04</b><h3>Mon profil</h3><p className="muted">Consulter et modifier ses informations : nom, ville, téléphone, présentation, photo.</p></div>
-            <div className="step"><b>US05–06</b><h3>Confiance et contrôle</h3><p className="muted">Profil public sans données privées, et suppression du compte avec anonymisation.</p></div>
-          </div>
-        </section>
-        {members.results.length > 0 && (
-          <section className="section" style={{ paddingBottom: 60 }}>
-            <div className="row between"><h2>Nouveaux membres</h2><Link to="/membres" className="muted">Tout voir →</Link></div>
-            <div className="member-grid">{members.results.slice(0, 6).map((m) => <MemberCard key={m.id} member={m} />)}</div>
-          </section>
-        )}
-      </div>
+      
     </>
   )
 }

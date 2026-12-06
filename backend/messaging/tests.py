@@ -1,4 +1,4 @@
-"""Tests de la messagerie (US37 à US41) : API REST, diffusion temps réel et WebSocket.
+"""Tests de la messagerie (US37 à US42) : API REST, diffusion temps réel et WebSocket.
 
 Les fixtures `api`, `auth` (connecté en tant que `member`), `member` et `other` viennent du conftest.py racine.
 """
@@ -437,6 +437,103 @@ def test_outsider_cannot_search_a_conversation(auth_third, member, other):
     conv = make_conversation(member, other)
     make_message(conv, member, "bonjour")
     assert auth_third.get(f"{BASE}/conversations/{conv.pk}/search/", {"q": "bonjour"}).status_code == 404
+
+
+# ---------- US42 : onglets, tri par priorité, relance ----------
+def tab_ids(client, tab, **extra):
+    return [c["id"] for c in client.get(INBOX, {"filter": tab, **extra}).data["results"]]
+
+
+@pytest.fixture
+def mailbox(member, other, third):
+    """Trois conversations de `member` : à répondre (non lue), sans réponse (j'ai écrit en dernier), vide."""
+    to_answer = make_conversation(member, other, 1)
+    make_message(to_answer, other, "Vous l'avez toujours ?")
+    waiting = make_conversation(member, third, 2)
+    seen = make_message(waiting, third, "Bonjour")
+    Message.objects.filter(pk=seen.pk).update(read_at=timezone.now())  # déjà lu : seule « to_answer » est non lue
+    make_message(waiting, member, "Oui, quand voulez-vous passer ?")
+    empty = make_conversation(member, third, 3)
+    return to_answer, waiting, empty
+
+
+def test_tab_unread(auth, mailbox):
+    to_answer, _, _ = mailbox
+    assert tab_ids(auth, "unread") == [to_answer.pk]
+
+
+def test_tab_to_answer_means_last_message_comes_from_the_other_member(auth, mailbox):
+    to_answer, _, _ = mailbox
+    assert tab_ids(auth, "to_answer") == [to_answer.pk]  # ni « waiting », ni la conversation vide
+
+
+def test_tab_waiting_means_i_wrote_last(auth, mailbox):
+    _, waiting, _ = mailbox
+    assert tab_ids(auth, "waiting") == [waiting.pk]
+
+
+def test_tabs_are_relative_to_the_viewer(auth_other, mailbox):
+    to_answer, _, _ = mailbox
+    assert tab_ids(auth_other, "waiting") == [to_answer.pk]  # pour Rami, c'est lui qui attend
+    assert tab_ids(auth_other, "to_answer") == []
+
+
+def test_unknown_tab_is_ignored(auth, mailbox):
+    assert len(tab_ids(auth, "n-importe-quoi")) == 3
+
+
+def test_tab_and_search_combine(auth, mailbox):
+    to_answer, waiting, _ = mailbox
+    assert tab_ids(auth, "waiting", q="Perceuse") == [waiting.pk]  # titre de l'annonce commun aux trois
+    assert tab_ids(auth, "to_answer", q="toujours") == [to_answer.pk]
+    assert tab_ids(auth, "waiting", q="toujours") == []
+
+
+def test_tab_keeps_correct_unread_count(auth, member, other):
+    conv = make_conversation(member, other)
+    for text in ("a", "b", "c"):
+        make_message(conv, other, text)
+    assert auth.get(INBOX, {"filter": "to_answer"}).data["results"][0]["unread_count"] == 3
+
+
+def test_inbox_puts_unread_conversations_first(auth, member, other, third):
+    read_recent = make_conversation(member, third, 2)
+    make_message(read_recent, member, "dernier mot de moi")  # rien à lire
+    unread_old = make_conversation(member, other, 1)
+    make_message(unread_old, other, "Non lu mais ancien")
+    now = timezone.now()
+    Conversation.objects.filter(pk=unread_old.pk).update(updated_at=now - timedelta(days=5))
+    Conversation.objects.filter(pk=read_recent.pk).update(updated_at=now)
+    assert [c["id"] for c in auth.get(INBOX).data["results"]] == [unread_old.pk, read_recent.pk]
+    auth.post(f"{BASE}/conversations/{unread_old.pk}/read/")  # une fois lue, retour à l'ordre chronologique
+    assert [c["id"] for c in auth.get(INBOX).data["results"]] == [read_recent.pk, unread_old.pk]
+
+
+def test_needs_reply_flag(auth, member, other):
+    conv = make_conversation(member, other)
+    assert auth.get(INBOX).data["results"][0]["needs_reply"] is False  # conversation vide
+    make_message(conv, other, "Bonjour")
+    assert auth.get(INBOX).data["results"][0]["needs_reply"] is True
+    make_message(conv, member, "Salut")
+    assert auth.get(INBOX).data["results"][0]["needs_reply"] is False
+
+
+def test_stale_flag_after_two_days_without_answer(auth, member, other):
+    conv = make_conversation(member, other)
+    msg = make_message(conv, member, "Toujours disponible ?")
+    assert auth.get(INBOX).data["results"][0]["stale"] is False  # trop récent
+    Message.objects.filter(pk=msg.pk).update(created_at=timezone.now() - timedelta(days=3))
+    r = auth.get(INBOX).data["results"][0]
+    assert r["stale"] is True and r["needs_reply"] is False
+    make_message(conv, other, "Oui !")  # il a répondu : plus de relance
+    assert auth.get(INBOX).data["results"][0]["stale"] is False
+
+
+def test_stale_is_never_set_for_the_other_member_message(auth, member, other):
+    conv = make_conversation(member, other)
+    msg = make_message(conv, other, "Ancien message")
+    Message.objects.filter(pk=msg.pk).update(created_at=timezone.now() - timedelta(days=10))
+    assert auth.get(INBOX).data["results"][0]["stale"] is False  # c'est à moi de répondre, pas de relance
 
 
 # ---------- diffusion en temps réel (services) ----------

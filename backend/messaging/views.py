@@ -1,6 +1,6 @@
-"""API REST de la messagerie (US37 à US41)."""
+"""API REST de la messagerie (US37 à US42)."""
 
-from django.db.models import Count, Exists, OuterRef, Q
+from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, Subquery, Value, When
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.pagination import PageNumberPagination
@@ -13,11 +13,18 @@ from .serializers import BodySerializer, ConversationSerializer, MessageSerializ
 
 PAGE = 50
 SEARCH_LIMIT = 50
+INBOX_FILTERS = {"unread", "to_answer", "waiting"}  # US42
 
 
 def search_term(request):
     """Terme de recherche (?q=…), nettoyé et limité à 100 caractères."""
     return request.query_params.get("q", "").strip()[:100]
+
+
+def inbox_filter(request):
+    """US42 : onglet demandé (?filter=unread|to_answer|waiting) ; toute autre valeur est ignorée."""
+    value = request.query_params.get("filter", "")
+    return value if value in INBOX_FILTERS else ""
 
 
 class InboxPagination(PageNumberPagination):
@@ -29,7 +36,8 @@ def user_conversations(user):
 
 
 class ConversationListCreateView(generics.ListCreateAPIView):
-    """GET /api/messaging/conversations/ — boîte de réception (US38), filtrable avec ?q=… (US41).
+    """GET /api/messaging/conversations/ — boîte de réception (US38), filtrable avec ?q=… (US41)
+    et ?filter=unread|to_answer|waiting (US42), non lus en premier.
     POST — US37 : envoie un message à propos d'une annonce (crée la conversation si besoin)."""
 
     serializer_class = ConversationSerializer
@@ -49,7 +57,19 @@ class ConversationListCreateView(generics.ListCreateAPIView):
                 | Exists(in_messages)
             )
         unread = Count("messages", filter=Q(messages__read_at__isnull=True, messages__deleted_at__isnull=True) & ~Q(messages__sender_id=user.pk))
-        return qs.annotate(unread=unread).order_by("-updated_at", "-pk")
+        # Auteur du dernier message (sous-requête) : sert aux onglets « À répondre » et « Sans réponse » (US42).
+        last = Message.objects.filter(conversation=OuterRef("pk")).order_by("-created_at", "-pk")
+        qs = qs.annotate(unread=unread, last_sender=Subquery(last.values("sender_id")[:1]))
+        tab = inbox_filter(self.request)
+        if tab == "unread":
+            qs = qs.filter(unread__gt=0)
+        elif tab == "to_answer":  # le dernier mot vient de l'autre membre : c'est à moi de répondre
+            qs = qs.filter(last_sender__isnull=False).exclude(last_sender=user.pk)
+        elif tab == "waiting":  # j'ai écrit en dernier : j'attends sa réponse
+            qs = qs.filter(last_sender=user.pk)
+        # Tri par priorité : conversations avec des messages non lus d'abord, puis les plus récentes.
+        priority = Case(When(unread__gt=0, then=Value(1)), default=Value(0), output_field=IntegerField())
+        return qs.annotate(priority=priority).order_by("-priority", "-updated_at", "-pk")
 
     def get_serializer_context(self):
         return {**super().get_serializer_context(), "q": search_term(self.request)}
