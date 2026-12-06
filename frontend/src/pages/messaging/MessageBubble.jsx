@@ -3,8 +3,9 @@ import SignalerButton from '../../avance/SignalerButton'
 
 const hhmm = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
-/** Une bulle du fil de discussion. Ses propres messages peuvent être modifiés (US39) ou supprimés (US40). */
-export default function MessageBubble({ message, mine, onEdit, onDelete, nouveau = false }) {
+/** Une bulle du fil de discussion. Ses propres messages peuvent être modifiés (US39) ou supprimés (US40).
+ *  US41 : `id` pour le défilement depuis les résultats de recherche, `highlighted` pour la surbrillance. */
+export default function MessageBubble({ message, mine, highlighted, onEdit, onDelete, nouveau = false }) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState(message.body)
   const [busy, setBusy] = useState(false)
@@ -20,7 +21,7 @@ export default function MessageBubble({ message, mine, onEdit, onDelete, nouveau
   }
 
   return (
-    <div className={`bubble-row ${mine ? 'mine' : ''}${nouveau ? ' nouveau' : ''}`}>
+    <div id={`msg-${message.id}`} className={`bubble-row ${mine ? 'mine' : ''} ${highlighted ? 'hit' : ''}${nouveau ? ' nouveau' : ''}`}>
       {editing ? (
         <div className="edit-box">
           <textarea className="input" rows={3} value={text} maxLength={2000} autoFocus onChange={(e) => setText(e.target.value)}
