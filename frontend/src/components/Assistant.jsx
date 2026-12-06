@@ -146,7 +146,7 @@ function phraseAccueil(r, origine, t) {
 export default function Assistant() {
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const present = !CACHE_SUR.includes(pathname)
+  const present = Boolean(user) && !CACHE_SUR.includes(pathname) // Zven n'apparaît qu'une fois connecté
   const [memo] = useState(lire)
   const [ouvert, setOuvert] = useState(false)
   const [survol, setSurvol] = useState(false)
