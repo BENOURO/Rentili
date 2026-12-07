@@ -29,6 +29,9 @@ const TAILLE = 76 // diamètre de la bulle de Zven
 const ECART = { x: 64, y: 56 } // où il flotte par rapport au curseur
 const PROCHE = 140 // la souris s'approche : il s'arrête pour qu'on puisse le cliquer
 const REPOS_MS = 3500 // souris immobile : il rentre dans son coin
+// Zven reste dans son coin (il flotte sur place) : quand il suivait le curseur, il cachait le contenu de la page.
+// Passer à true pour retrouver ce comportement.
+const SUIT_LE_CURSEUR = false
 const DEPART = ['Je cherche une tente', 'Je veux la sono samedi', 'Comment marche la caution ?']
 
 /** Le premier message de Zven, adapté à la page. */
@@ -79,7 +82,7 @@ function useFlotte(docke, present) {
       avant = now
       const distance = Math.hypot(souris.x - (pos[0] + TAILLE / 2), souris.y - (pos[1] + TAILLE / 2))
       let cible
-      if (dockeRef.current || souris.t === 0 || now - souris.t > REPOS_MS) cible = coin()
+      if (!SUIT_LE_CURSEUR || dockeRef.current || souris.t === 0 || now - souris.t > REPOS_MS) cible = coin()
       else if (distance < PROCHE) cible = [pos[0], pos[1]] // on vient le chercher : il attend
       else {
         // à côté du curseur, du côté où il y a de la place, sans sortir de l'écran ni passer sous la barre du haut

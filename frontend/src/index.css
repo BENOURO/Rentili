@@ -77,6 +77,11 @@ p { margin: 0 0 1em; }
 .btn.danger:hover:not(:disabled) { background: var(--red-soft); }
 .btn.sm { padding: 6px 12px; font-size: .85rem; border-radius: 9px; background: var(--terra-2); } /* petit texte : terracotta foncé, contraste 6:1 */
 .btn.sm:hover { background: #8f3a1a; }
+/* les petits boutons secondaires gardent leur style (sinon « Annuler » ressemble à l'action principale) */
+.btn.ghost.sm { background: var(--card); color: var(--ink); }
+.btn.ghost.sm:hover { background: var(--sand-2); }
+.btn.danger.sm { background: var(--card); color: var(--red); }
+.btn.danger.sm:hover:not(:disabled) { background: var(--red-soft); }
 .btn.block { width: 100%; }
 .input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--champ); font: inherit; color: var(--ink); }
 .input:focus { outline: 2px solid rgba(196, 85, 43, .35); border-color: var(--terra); }

@@ -27,27 +27,111 @@
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; flex-wrap: wrap; }
 .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font: 600 .95rem var(--sans); color: var(--muted); cursor: pointer; }
 .tabs button.on { color: var(--ink); border-bottom-color: var(--terra); }
-.filtres { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-.filtres button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 12px; font: 500 .85rem var(--sans); cursor: pointer; }
+.filtres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.filtres button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--card); border-radius: 99px;
+  padding: 6px 14px; font: 500 .86rem var(--sans); color: var(--ink-2); cursor: pointer; transition: border-color .15s, background .15s; }
+.filtres button:hover { border-color: var(--ink-2); }
 .filtres button.on { background: var(--plein); color: var(--sur-plein); border-color: var(--plein); }
+.filtres button:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.filtre-n { font-size: .78rem; font-weight: 700; opacity: .6; }
+.filtre-point { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.filtre-point.st-attente { background: var(--amber); }
+.filtre-point.st-acceptee { background: var(--olive); }
+.filtre-point.st-refusee { background: var(--red); }
+.filtre-point.st-annulee { background: var(--muted); }
+.filtre-point.st-terminee { background: var(--ink-2); }
 
-.resa-list { display: grid; gap: 12px; }
-.resa { display: grid; gap: 10px; }
-.resa-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; flex-wrap: wrap; }
-.resa-head h3 { margin: 0; }
-.resa-objet { display: flex; gap: 14px; align-items: center; min-width: 0; }
-.resa-photo { flex: none; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; background: var(--sand-2); }
-.resa-photo img { width: 100%; height: 100%; object-fit: cover; }
-.resa-meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: .9rem; color: var(--ink-2); }
+/* Onglets « Mes demandes » / « Demandes reçues » : deux grandes cases avec leur explication */
+.resa-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.resa-onglets button { display: grid; gap: 3px; text-align: start; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.resa-onglets button:hover { border-color: var(--ink-2); }
+.resa-onglets button.on { border-color: var(--terra); box-shadow: 0 0 0 1px var(--terra), var(--shadow); }
+.resa-onglets button:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.resa-onglet-titre { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; }
+.resa-onglet-aide { color: var(--muted); font-size: .84rem; }
+.resa-compte { font-size: .78rem; font-weight: 700; color: var(--muted); background: var(--sand-2); border-radius: 99px; padding: 1px 8px; }
+.resa-pastille { margin-inline-start: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; background: var(--terra); color: #fff;
+  display: inline-grid; place-items: center; font-size: .76rem; font-weight: 800; }
+@media (max-width: 560px) {
+  .resa-onglets { gap: 8px; }
+  .resa-onglets button { padding: 10px 12px; }
+  .resa-onglet-titre { font-size: .92rem; gap: 6px; }
+  .resa-onglet-aide { display: none; }
+}
+
+/* Bandeau « à traiter » pour le propriétaire */
+.resa-a-traiter { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; padding: 12px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dca8; font-size: .92rem; }
+.resa-a-traiter > span:nth-child(2) { flex: 1 1 260px; }
+.resa-a-traiter-point { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); flex: none; box-shadow: 0 0 0 4px rgba(185, 128, 15, .18); }
+
+.resa-section + .resa-section { margin-top: 30px; }
+.resa-section-titre { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 700 .78rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.resa-section-titre span { font-size: .74rem; background: var(--sand-2); color: var(--ink-2); border-radius: 99px; padding: 1px 8px; letter-spacing: 0; }
+
+.resa-vide { display: grid; justify-items: center; gap: 4px; padding: 48px 20px; }
+.resa-vide p { margin: 0 0 14px; max-width: 420px; }
+.resa-vide-ico { width: 52px; height: 52px; margin-bottom: 8px; fill: none; stroke: var(--terra); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* La carte d'une réservation */
+/* Les réservations côte à côte : 3 par ligne sur grand écran, 2 sur portable, 1 sur téléphone */
+.resa-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; align-items: stretch; }
+.resa { display: flex; flex-direction: column; gap: 12px; padding: 0 18px 18px; transition: box-shadow .2s, transform .2s; }
+.resa:hover { transform: translateY(-2px); }
+.resa:hover { box-shadow: var(--shadow); }
+.resa.passee .resa-photo img { filter: grayscale(.35); opacity: .85; }
+.resa.passee h3 a { color: var(--ink-2); }
+.resa-corps { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.resa-visuel { position: relative; margin: 0 -18px; height: 210px; }
+.resa-visuel .statut { position: absolute; top: 12px; inset-inline-start: 12px; box-shadow: 0 2px 8px rgba(29, 36, 51, .18); }
+.resa-photo { display: block; width: 100%; height: 100%; overflow: hidden; background: var(--sand-2); }
+.resa-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.resa-photo:hover img { transform: scale(1.05); }
+.resa-photo-vide { width: 100%; height: 100%; display: grid; place-items: center; font: 600 3.4rem var(--serif); color: var(--terra-texte);
+  background: linear-gradient(135deg, var(--terra-soft), var(--sand-2)); }
+.resa-infos { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.resa-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.resa-titre { margin: 0; font-size: 1.2rem; }
+.resa-titre a { text-decoration: none; }
+.resa-titre a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.resa-membre { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.resa-membre a { font-weight: 600; text-decoration: none; }
+.resa-membre a:hover { text-decoration: underline; }
+.avatar.xs { width: 24px; height: 24px; font-size: .62rem; }
+.resa-meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 18px; flex-wrap: wrap; margin-top: 4px; font-size: .92rem; color: var(--ink-2); }
 .resa-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.resa-dates { font-weight: 500; color: var(--ink); }
+.resa-dates .muted { white-space: nowrap; }
+.resa-meta { flex-direction: column; align-items: stretch; gap: 10px; }
+.resa-prix { justify-content: space-between; align-items: baseline !important; padding-top: 10px; border-top: 1px dashed var(--line); }
+.resa-prix b { font-size: 1.2rem; color: var(--ink); }
+.resa-prix .muted { display: inline-flex; align-items: center; gap: 4px; }
 .resa-ico { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--terra-texte); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.resa-note { background: var(--sand); border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
+.resa-prochaine { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: .9rem; font-weight: 500; }
+.resa-prochaine.action { background: var(--terra-soft); color: var(--terra-texte); }
+.resa-prochaine.attente { background: var(--amber-soft); color: var(--ink-2); }
+.resa-prochaine.neutre { background: var(--sand); color: var(--muted); }
+.resa-note { background: var(--sand); border-radius: 10px; padding: 9px 12px; font-size: .9rem; }
+.resa-note-titre { display: block; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.resa-message { font-style: italic; }
+.resa-message .resa-note-titre { font-style: normal; }
 .resa-note.refus { background: var(--red-soft); color: var(--red); }
-.resa-actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+.resa-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 12px; margin-top: auto; }
+.resa .tampon { top: 228px; inset-inline-end: 18px; }
+.resa .suivi { flex-basis: 100%; }
 .resa-form { display: grid; gap: 10px; background: var(--sand); border-radius: 10px; padding: 12px; }
 .resa-form .field { margin: 0; }
+@media (max-width: 560px) {
+  .resa { padding: 0 14px 14px; }
+  .resa-visuel { margin: 0 -14px; height: 180px; }
+  .resa .tampon { top: 194px; bottom: auto; }
+  .resa-actions { justify-content: stretch; }
+  .resa-actions .btn { flex: 1 1 auto; min-height: 40px; }
+}
 
-.statut { display: inline-block; border-radius: 99px; padding: 3px 11px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.statut { display: inline-flex; align-items: center; gap: 6px; flex: none; border-radius: 99px; padding: 3px 11px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.statut::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .st-attente { background: var(--amber-soft); color: var(--amber); }
 .st-acceptee { background: var(--vert-soft); color: var(--olive); }
 .st-refusee { background: var(--red-soft); color: var(--red); }

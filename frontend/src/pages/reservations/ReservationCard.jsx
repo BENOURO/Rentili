@@ -7,6 +7,7 @@ import Field from '../../components/Field'
 import { useToast } from '../../components/Toast'
 import { dt, periode } from './format'
 import StatutBadge from './StatutBadge'
+import Avatar from '../../components/Avatar'
 import PhotosEtat from './PhotosEtat'
 import { CompteRebours, SuiviResa, Tampon } from './SuiviResa'
 import { reagirMascotte } from '../../components/evenements'
@@ -22,6 +23,18 @@ function Ico({ d, rect = false }) {
       <path d={d} />
     </svg>
   )
+}
+
+/** Une phrase qui dit tout de suite ce qui se passe ensuite, et qui doit agir. */
+function prochaineEtape(resa, proprio) {
+  switch (resa.statut) {
+    case 'EN_ATTENTE':
+      return proprio
+        ? { ton: 'action', texte: 'Ce membre attend votre réponse : acceptez ou refusez la demande.' }
+        : { ton: 'attente', texte: 'Demande envoyée. Le propriétaire doit encore l\'accepter.' }
+    default:
+      return null
+  }
 }
 
 export default function ReservationCard({ resa, onChange }) {
@@ -70,40 +83,56 @@ export default function ReservationCard({ resa, onChange }) {
 
   const erreurGlobale = errors.detail || errors.non_field_errors?.join(' ')
 
+  const membre = proprio ? resa.locataire : resa.annonce.proprietaire
+  const passee = ['ANNULEE', 'REFUSEE', 'TERMINEE'].includes(resa.statut)
+  const prochaine = prochaineEtape(resa, proprio)
+
   return (
-    <article className="card resa">
+    <article className={`card resa resa-${resa.statut.toLowerCase()}${passee ? ' passee' : ''}`}>
       <Tampon resa={resa} proprio={proprio} />
-      <div className="resa-head">
-        <div className="resa-objet">
-          {resa.annonce.photos?.[0] && (
-            <Link to={`/annonces/${resa.annonce.id}`} className="resa-photo" tabIndex={-1} aria-hidden="true">
-              <img src={resa.annonce.photos[0].image} alt="" loading="lazy" />
-            </Link>
-          )}
-          <div>
-          <h3><Link to={`/annonces/${resa.annonce.id}`}>{resa.annonce.titre}</Link></h3>
-          <span className="muted small">
-            {proprio ? <>Demandé par <Link to={`/membres/${resa.locataire.id}`}>{resa.locataire.display_name}</Link></>
-              : <>Propriétaire : <Link to={`/membres/${resa.annonce.proprietaire.id}`}>{resa.annonce.proprietaire.display_name}</Link></>}
-            {' · '}réservation n° {resa.id}
-          </span>
+      <div className="resa-corps">
+        <div className="resa-visuel">
+          <Link to={`/annonces/${resa.annonce.id}`} className="resa-photo" tabIndex={-1} aria-hidden="true">
+            {resa.annonce.photos?.[0]
+              ? <img src={resa.annonce.photos[0].image} alt="" loading="lazy" />
+              : <span className="resa-photo-vide">{resa.annonce.titre.charAt(0)}</span>}
+          </Link>
+          <StatutBadge statut={resa.statut} />
+        </div>
+
+        <div className="resa-infos">
+          <h3 className="resa-titre"><Link to={`/annonces/${resa.annonce.id}`}>{resa.annonce.titre}</Link></h3>
+          <div className="resa-membre">
+            <Avatar user={membre} size="xs" />
+            <span className="small">
+              <span className="muted">{proprio ? 'Demandé par' : 'Propriétaire :'}</span>{' '}
+              <Link to={`/membres/${membre.id}`}>{membre.display_name}</Link>
+            </span>
+            <span className="muted small resa-num">· n° {resa.id}</span>
+          </div>
+
+          <div className="resa-meta">
+            <span className="resa-dates"><Ico d="M3 10h18M8 3v4M16 3v4" rect /> {periode(resa.date_debut, resa.date_fin)} <span className="muted">· {resa.nb_jours} j</span></span>
+            <span className="resa-prix">
+              <b>{dt(resa.prix_total)}</b>
+              <span className="muted small"><Ico d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /> caution {dt(resa.caution)}</span>
+            </span>
           </div>
         </div>
-        <StatutBadge statut={resa.statut} />
       </div>
 
-      <div className="resa-meta">
-        <span><Ico d="M3 10h18M8 3v4M16 3v4" rect /> {periode(resa.date_debut, resa.date_fin)} ({resa.nb_jours} j)</span>
-        <span><Ico d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.7 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" /> <b>{dt(resa.prix_total)}</b></span>
-        <span><Ico d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /> caution {dt(resa.caution)}</span>
-      </div>
 
       <div className="resa-suivi">
         <SuiviResa resa={resa} />
         <CompteRebours resa={resa} />
       </div>
 
-      {resa.message && <div className="resa-note">« {resa.message} »</div>}
+      {resa.message && (
+        <div className="resa-note resa-message">
+          <span className="resa-note-titre">{proprio ? 'Message du locataire' : 'Votre message'}</span>
+          « {resa.message} »
+        </div>
+      )}
       {resa.statut === 'REFUSEE' && resa.motif_refus && <div className="resa-note refus">Motif du refus : {resa.motif_refus}</div>}
       {resa.statut === 'TERMINEE' && !proprio && (
         <div className="resa-note">
@@ -162,6 +191,7 @@ export default function ReservationCard({ resa, onChange }) {
         </div>
       )}
 
+      {mode === null && prochaine && <p className={`resa-prochaine ${prochaine.ton}`}>{prochaine.texte}</p>}
       {mode === null && (a.accepter || a.refuser || a.modifier || a.annuler || a.terminer) && (
         <div className="resa-actions">
           {a.accepter && <button className="btn sm" disabled={busy} onClick={(e) => run('accepter/', { ok: 'Demande acceptée.', fete: true }, e)}>Accepter</button>}
