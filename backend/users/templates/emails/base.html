@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{ sujet }}</title>
+<style>
+  /* Les clients qui lisent les styles : téléphone et mode sombre. Le reste est écrit sur chaque élément. */
+  @media (max-width: 620px) {
+    .carte { border-radius: 14px !important; }
+    .pad { padding-left: 24px !important; padding-right: 24px !important; }
+    .titre { font-size: 24px !important; line-height: 30px !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .fond { background: #141826 !important; }
+    .carte { background: #1F2536 !important; }
+    .texte, .titre { color: #F1EFEA !important; }
+    .doux { color: #B9BECC !important; }
+    .encadre { background: #2A3146 !important; }
+  }
+  a.bouton:hover { background: #A8441F !important; }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#F1EADD;-webkit-text-size-adjust:100%;">
+<!-- Texte d'aperçu : la phrase grise affichée à côté du sujet dans la boîte de réception -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{{ apercu }}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" class="fond" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1EADD;">
+  <tr><td align="center" style="padding:28px 10px;">
+
+    <!-- En-tête : logo et nom -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
+      <tr><td style="padding:0 8px 18px 8px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="vertical-align:middle;"><img src="cid:logo" width="36" height="36" alt="" style="display:block;border:0;"></td>
+          <td class="titre" style="vertical-align:middle;padding-left:10px;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;color:#1D2433;">rentili</td>
+        </tr></table>
+      </td></tr>
+    </table>
+
+    <!-- Carte -->
+    <table role="presentation" class="carte" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#FFFFFF;border-radius:20px;">
+      <tr><td align="center" style="padding:36px 40px 4px 40px;" class="pad">
+        <img src="cid:kirby" width="140" alt="Kirby, la mascotte de RENTILI" style="display:block;border:0;width:140px;height:auto;">
+      </td></tr>
+      <tr><td class="pad" style="padding:16px 40px 8px 40px;font-family:Arial,Helvetica,sans-serif;">
+        <h1 class="titre" style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:bold;color:#1D2433;text-align:center;">{{ titre }}</h1>
+        <p class="texte" style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#3D4659;">Bonjour {{ prenom }},</p>
+        {% for para in paragraphes %}<p class="texte" style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#3D4659;">{{ para }}</p>{% endfor %}
+      </td></tr>
+
+      {% if bouton_lien %}
+      <!-- Bouton (une table : c'est ce qu'Outlook affiche correctement) -->
+      <tr><td align="center" class="pad" style="padding:10px 40px 6px 40px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td align="center" bgcolor="#C4552B" style="border-radius:12px;background:#C4552B;">
+            <a class="bouton" href="{{ bouton_lien }}" target="_blank" style="display:inline-block;padding:15px 30px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:12px;background:#C4552B;">{{ bouton_texte }}</a>
+          </td>
+        </tr></table>
+      </td></tr>
+      {% endif %}
+
+      {% if note %}
+      <tr><td align="center" class="pad" style="padding:12px 40px 4px 40px;font-family:Arial,Helvetica,sans-serif;">
+        <p class="doux" style="margin:0;font-size:14px;line-height:20px;color:#6B7180;">{{ note }}</p>
+      </td></tr>
+      {% endif %}
+
+      {% if liste %}
+      <tr><td class="pad" style="padding:18px 40px 4px 40px;font-family:Arial,Helvetica,sans-serif;">
+        <table role="presentation" class="encadre" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F8F4EC;border-radius:14px;">
+          {% for titre_item, texte_item in liste %}
+          <tr><td style="padding:{% if forloop.first %}18px{% else %}6px{% endif %} 20px {% if forloop.last %}18px{% else %}6px{% endif %} 20px;font-size:15px;line-height:22px;color:#3D4659;" class="texte">
+            <span style="color:#C4552B;font-weight:bold;">&#10003;</span>&nbsp; <strong style="color:#1D2433;" class="texte">{{ titre_item }}</strong> — {{ texte_item }}
+          </td></tr>
+          {% endfor %}
+        </table>
+      </td></tr>
+      {% endif %}
+
+      {% if bouton_lien and secours %}
+      <!-- Lien de secours si le bouton ne marche pas -->
+      <tr><td class="pad" style="padding:22px 40px 0 40px;font-family:Arial,Helvetica,sans-serif;">
+        <p class="doux" style="margin:0 0 6px 0;font-size:13px;line-height:19px;color:#6B7180;">Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :</p>
+        <p style="margin:0;font-size:12px;line-height:18px;word-break:break-all;"><a href="{{ bouton_lien }}" style="color:#A8441F;">{{ bouton_lien }}</a></p>
+      </td></tr>
+      {% endif %}
+
+      <tr><td class="pad" style="padding:26px 40px 34px 40px;font-family:Arial,Helvetica,sans-serif;">
+        <p class="texte" style="margin:0;font-size:15px;line-height:23px;color:#3D4659;">À très vite,<br><strong style="color:#1D2433;" class="texte">L'équipe RENTILI</strong></p>
+      </td></tr>
+    </table>
+
+    <!-- Pied de page -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
+      <tr><td align="center" style="padding:22px 24px 0 24px;font-family:Arial,Helvetica,sans-serif;">
+        <p class="doux" style="margin:0 0 6px 0;font-size:12px;line-height:18px;color:#6B7180;">{{ pied }}</p>
+        <p class="doux" style="margin:0;font-size:12px;line-height:18px;color:#6B7180;">RENTILI · Location d'objets entre particuliers en Tunisie</p>
+      </td></tr>
+    </table>
+
+  </td></tr>
+</table>
+</body>
+</html>

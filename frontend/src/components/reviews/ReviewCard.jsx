@@ -1,4 +1,6 @@
 import StarRating from './StarRating'
+import SignalerButton from '../../avance/SignalerButton'
+import { SentimentBadge } from '../../avance/SentimentResume'
 
 export default function ReviewCard({ review, canManage, onEdit, onDelete }) {
   const initials = review.owner.split(' ').map((name) => name[0]).join('').slice(0, 2)
@@ -14,8 +16,13 @@ export default function ReviewCard({ review, canManage, onEdit, onDelete }) {
         <StarRating rating={review.rating} />
       </div>
       <p className="pre review-comment">{review.comment}</p>
+      <div className="row" style={{ gap: 6, marginBottom: 8 }}>
+        <SentimentBadge value={review.sentiment} />
+        {review.statut === 'EN_ATTENTE' && <span className="pill warn" title="Visible seulement par vous">En attente de modération</span>}
+      </div>
       <div className="review-card-foot">
         <span className="small muted">{review.date}</span>
+        {!canManage && <SignalerButton type="AVIS" id={review.id} />}
         {canManage && (
           <div className="row">
             <button className="btn ghost sm" type="button" onClick={() => onEdit(review)}>Modifier</button>

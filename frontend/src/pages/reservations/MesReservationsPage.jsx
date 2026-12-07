@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SqLignes } from '../../components/Squelettes'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import { STATUTS } from './format'
@@ -45,7 +46,7 @@ export default function MesReservationsPage() {
           <button key={k} className={statut === k ? 'on' : ''} onClick={() => choisir(vue, k)}>{s.label}</button>
         ))}
       </div>
-      {list === null ? <p className="muted">Chargement…</p>
+      {list === null ? <SqLignes />
         : list.length === 0 ? <div className="empty"><h3>{statut ? 'Aucune réservation avec ce statut' : VUES[vue].vide}</h3></div>
         : <div className="resa-list">{list.map((r) => <ReservationCard key={r.id} resa={r} onChange={remplacer} />)}</div>}
     </div>

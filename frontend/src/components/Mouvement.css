@@ -1,0 +1,25 @@
+/* Curseur personnalisé (Mouvement.jsx). Seulement avec une souris : sur tactile, rien ne change. */
+html.curseur-perso, html.curseur-perso * { cursor: none !important; }
+html.curseur-perso input, html.curseur-perso textarea, html.curseur-perso select,
+html.curseur-perso [contenteditable="true"] { cursor: text !important; }
+
+.curseur-point, .curseur-anneau {
+  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+  opacity: 0; transition: opacity .2s; will-change: transform;
+  mix-blend-mode: difference; /* toujours visible, sur fond clair comme sur la vidéo rouge */
+}
+.curseur-point.visible, .curseur-anneau.visible { opacity: 1; }
+.curseur-point span, .curseur-anneau span { position: absolute; display: block; border-radius: 50%; }
+
+.curseur-point span { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; transition: transform .2s; }
+.curseur-point.texte span { transform: scale(0); }
+
+.curseur-anneau span {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid #fff;
+  transition: width .25s cubic-bezier(.22, 1, .36, 1), height .25s cubic-bezier(.22, 1, .36, 1),
+    margin .25s cubic-bezier(.22, 1, .36, 1), background-color .25s, opacity .2s;
+}
+.curseur-anneau.lien span { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: #fff; }
+.curseur-anneau.presse span { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+.curseur-anneau.lien.presse span { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.curseur-anneau.texte span { opacity: 0; }

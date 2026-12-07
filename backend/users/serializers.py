@@ -10,12 +10,16 @@ class PrivateUserSerializer(serializers.ModelSerializer):
 
     display_name = serializers.CharField(read_only=True)
     initials = serializers.CharField(read_only=True)
+    compte_google = serializers.SerializerMethodField()
+
+    def get_compte_google(self, user):
+        return bool(user.google_sub)
 
     class Meta:
         model = User
         fields = ["id", "email", "first_name", "last_name", "phone", "city", "bio", "avatar",
-                  "display_name", "initials", "date_joined", "is_staff"]
-        read_only_fields = ["id", "email", "date_joined", "is_staff"]
+                  "display_name", "initials", "date_joined", "is_staff", "email_verified", "compte_google"]
+        read_only_fields = ["id", "email", "date_joined", "is_staff", "email_verified"]
         extra_kwargs = {"first_name": {"required": True, "allow_blank": False},
                         "last_name": {"required": True, "allow_blank": False}}
 
@@ -25,10 +29,11 @@ class PublicUserSerializer(serializers.ModelSerializer):
 
     display_name = serializers.CharField(read_only=True)
     initials = serializers.CharField(read_only=True)
+    verifie = serializers.BooleanField(source="email_verified", read_only=True)  # badge « Vérifié »
 
     class Meta:
         model = User
-        fields = ["id", "first_name", "display_name", "initials", "city", "bio", "avatar", "date_joined"]
+        fields = ["id", "first_name", "display_name", "initials", "city", "bio", "avatar", "date_joined", "verifie"]
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -71,3 +76,37 @@ class EmailTokenObtainSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
         data["user"] = PrivateUserSerializer(self.user, context=self.context).data
         return data
+
+
+class PreferencesSerializer(serializers.ModelSerializer):
+    """US11 — préférences de location (catégories, ville, budget), utilisées par les recommandations."""
+
+    pref_categories = serializers.ListField(child=serializers.CharField(max_length=60), required=False, max_length=10)
+
+    class Meta:
+        model = User
+        fields = ["pref_categories", "pref_ville", "pref_budget_max"]
+
+    def validate_pref_categories(self, value):
+        from reservations.models import Categorie
+
+        connues = set(Categorie.objects.values_list("nom", flat=True))
+        inconnues = [v for v in value if v not in connues]
+        if inconnues:
+            raise serializers.ValidationError(f"Catégorie inconnue : {', '.join(inconnues)}")
+        return list(dict.fromkeys(value))
+
+    def validate_pref_budget_max(self, value):
+        if value is not None and value <= 0:
+            raise serializers.ValidationError("Le budget doit être positif.")
+        return value
+
+
+class MotDePasseOublieSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class ReinitialisationSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    password = serializers.CharField(write_only=True)

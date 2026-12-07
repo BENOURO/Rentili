@@ -5,9 +5,24 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Avis
+from .models import Avis, StatutAvis
 from .serializers import AvisSerializer
+from ia import fraude, sentiment
 from reservations.models import Reservation
+
+
+def analyser(avis, auteur):
+    """US19 + US35 — sentiment et score de fraude calculés à chaque création ou modification.
+    Un avis suspect n'est pas publié : il attend la décision d'un administrateur (US34)."""
+    analyse = sentiment.analyser(avis.commentaire, avis.note)
+    risque = fraude.evaluer(avis.commentaire, avis.note, auteur, analyse["sentiment"], exclure_pk=avis.pk)
+    avis.sentiment = analyse["sentiment"]
+    avis.scoreFraude = risque["score"]
+    avis.raisonsFraude = risque["raisons"]
+    if avis.statut in (StatutAvis.EN_ATTENTE, StatutAvis.PUBLIE):
+        avis.statut = StatutAvis.EN_ATTENTE if risque["score"] >= fraude.SEUIL_SUSPECT else StatutAvis.PUBLIE
+    avis.save(update_fields=["sentiment", "scoreFraude", "raisonsFraude", "statut"])
+    return avis
 
 
 @api_view(["GET"])
@@ -52,8 +67,22 @@ def avis_detail(request, pk):
     return supprimer_avis(request, pk)
 
 
+def avis_visibles(user):
+    """Le public voit les avis publiés ; l'auteur voit aussi les siens en attente ; l'administrateur voit tout."""
+    if user and user.is_authenticated and user.is_staff:
+        return Avis.objects.all()
+    qs = Avis.objects.filter(statut=StatutAvis.PUBLIE)
+    if user and user.is_authenticated:
+        qs = qs | Avis.objects.filter(utilisateur_id=user.pk, statut=StatutAvis.EN_ATTENTE)
+    return qs
+
+
 def lister_avis(request):
-    serializer = AvisSerializer(Avis.objects.all(), many=True)
+    qs = avis_visibles(request.user)
+    annonce = request.query_params.get("annonce_id", "")
+    if annonce.isdigit():
+        qs = qs.filter(annonce_id=int(annonce))
+    serializer = AvisSerializer(qs.order_by("-dateAvis"), many=True)
     return Response(serializer.data)
 
 
@@ -79,13 +108,13 @@ def creer_avis(request):
         raise PermissionDenied("Vous avez déjà donné un avis pour cette réservation.")
     serializer = AvisSerializer(data=data)
     if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        avis = analyser(serializer.save(), request.user)
+        return Response(AvisSerializer(avis).data, status=status.HTTP_201_CREATED)
     return Response({"errors": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
 
 def consulter_avis(request, pk):
-    avis = get_object_or_404(Avis, pk=pk)
+    avis = get_object_or_404(avis_visibles(request.user), pk=pk)
     return Response(AvisSerializer(avis).data)
 
 
@@ -101,8 +130,8 @@ def modifier_avis(request, pk):
         partial=request.method == "PATCH",
     )
     if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data)
+        avis = analyser(serializer.save(), request.user)
+        return Response(AvisSerializer(avis).data)
     return Response({"errors": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
 

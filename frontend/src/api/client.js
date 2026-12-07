@@ -51,7 +51,28 @@ async function refreshAccess() {
   return refreshing
 }
 
-export async function api(path, { method = 'GET', body, retry = true } = {}) {
+let compteur = 0
+/** Prévient les boutons (retourBoutons.js) qu'une écriture commence ou se termine : sablier, ✓ ou secousse. */
+function signaler(detail) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('rentili:api', { detail }))
+}
+
+export async function api(path, options = {}) {
+  const ecriture = (options.method || 'GET') !== 'GET' && options.retry !== false
+  if (!ecriture) return appeler(path, options)
+  const id = ++compteur
+  signaler({ phase: 'debut', id })
+  try {
+    const data = await appeler(path, options)
+    signaler({ phase: 'fin', id, ok: true })
+    return data
+  } catch (err) {
+    signaler({ phase: 'fin', id, ok: false })
+    throw err
+  }
+}
+
+async function appeler(path, { method = 'GET', body, retry = true } = {}) {
   const isForm = body instanceof FormData
   const headers = {}
   if (body && !isForm) headers['Content-Type'] = 'application/json'
@@ -60,7 +81,7 @@ export async function api(path, { method = 'GET', body, retry = true } = {}) {
   const res = await fetch(`/api${path}`, { method, headers, body: isForm ? body : body ? JSON.stringify(body) : undefined })
 
   if (res.status === 401 && retry && !path.startsWith('/auth/') && (await refreshAccess())) {
-    return api(path, { method, body, retry: false })
+    return appeler(path, { method, body, retry: false })
   }
   const text = await res.text()
   const data = text ? JSON.parse(text) : null

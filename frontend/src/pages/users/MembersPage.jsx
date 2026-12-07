@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SqLignes } from '../../components/Squelettes'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import MemberCard from './MemberCard'
@@ -21,7 +22,7 @@ export default function MembersPage() {
       <div className="page-head">
         <div><h1>Membres</h1><p className="muted" style={{ margin: 0 }}>Consultez le profil public d'un membre avant de louer ou de prêter un objet.</p></div>
       </div>
-      {data === null ? <p className="muted">Chargement…</p>
+      {data === null ? <SqLignes n={6} />
         : data.results.length === 0 ? <div className="empty"><h3>Aucun membre pour le moment</h3></div>
         : (
           <>

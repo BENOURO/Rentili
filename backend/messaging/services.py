@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from ia import moderation
 from users.models import User
 
 from .models import Conversation, Message
@@ -31,6 +32,11 @@ def _broadcast(conversation, event, **data):
             send(group, {"type": "chat.event", "payload": payload})
 
     transaction.on_commit(push)
+
+
+def signaler_ecriture(conversation, user):
+    """Diffuse « untel écrit… » aux participants (le navigateur de l'auteur l'ignore)."""
+    _broadcast(conversation, "typing", user=user.pk)
 
 
 def _ensure_other_is_active(conversation, sender):
@@ -58,9 +64,19 @@ def start_conversation(sender, recipient_id, listing_id, listing_title, body):
     return conversation, send_message(conversation, sender, body)
 
 
+def moderer(body):
+    """US43 — refuse les insultes ; masque téléphones, emails, liens ; signale les tentatives hors plateforme."""
+    analyse = moderation.analyser(body)
+    if analyse["bloque"]:
+        raise ValidationError({"body": [analyse["raison"]], "moderation": "refuse"})
+    return analyse
+
+
 def send_message(conversation, sender, body):
     _ensure_other_is_active(conversation, sender)
-    message = Message.objects.create(conversation=conversation, sender=sender, body=body)
+    analyse = moderer(body)
+    message = Message.objects.create(conversation=conversation, sender=sender, body=analyse["texte"],
+                                     signale=analyse["signale"], motifs_moderation=analyse["motifs"])
     Conversation.objects.filter(pk=conversation.pk).update(updated_at=message.created_at)
     _broadcast(conversation, "message.created", message=dict(MessageSerializer(message).data))
     return message
@@ -90,8 +106,11 @@ def edit_message(message, user, body):
         raise PermissionDenied("Vous ne pouvez modifier que vos propres messages.")
     if message.is_deleted:
         raise ValidationError({"detail": ["Ce message a été supprimé."]})
-    message.body, message.edited_at = body, timezone.now()
-    message.save(update_fields=["body", "edited_at"])
+    analyse = moderer(body)
+    message.body, message.edited_at = analyse["texte"], timezone.now()
+    message.signale = message.signale or analyse["signale"]
+    message.motifs_moderation = sorted(set(message.motifs_moderation) | set(analyse["motifs"]))
+    message.save(update_fields=["body", "edited_at", "signale", "motifs_moderation"])
     _broadcast(message.conversation, "message.updated", message=dict(MessageSerializer(message).data))
     return message
 
@@ -104,3 +123,13 @@ def delete_message(message, user):
         message.save(update_fields=["body", "deleted_at"])
         _broadcast(message.conversation, "message.deleted", message=dict(MessageSerializer(message).data))
     return message
+
+# ---------- US42 : recherche ----------
+def search(user, query):
+    """Messages (non supprimés) des conversations de `user` contenant `query`, du plus récent au plus ancien."""
+    return (
+        Message.objects.filter(Q(conversation__starter=user) | Q(conversation__recipient=user),
+                               deleted_at__isnull=True, body__icontains=query)
+        .select_related("conversation", "conversation__starter", "conversation__recipient")
+        .order_by("-created_at")[:50]
+    )

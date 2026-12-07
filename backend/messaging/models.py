@@ -43,6 +43,9 @@ class Message(models.Model):
     edited_at = models.DateTimeField(null=True, blank=True)   # US39
     deleted_at = models.DateTimeField(null=True, blank=True)  # US40 : suppression logique, le texte est effacé
     read_at = models.DateTimeField(null=True, blank=True)     # US38 : lu par le destinataire
+    # US43 : modération automatique (coordonnées masquées, paiement hors plateforme…)
+    signale = models.BooleanField(default=False, db_index=True)
+    motifs_moderation = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["created_at", "id"]

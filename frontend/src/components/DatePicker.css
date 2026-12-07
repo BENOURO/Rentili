@@ -1,0 +1,45 @@
+/* Calendrier de choix de période (DatePicker.jsx) */
+.dp { position: relative; }
+.dp-label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+.dp-champ {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer;
+  font: inherit; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dp-champ svg { flex: none; color: var(--terra); }
+.dp-champ.vide { color: var(--muted); }
+.dp-champ.actif { border-color: var(--terra); box-shadow: 0 0 0 3px var(--terra-soft); }
+
+.dp-pop {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% - 6px); min-width: 280px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(29, 36, 51, .16); padding: 14px;
+}
+.dp-tete { display: flex; align-items: center; justify-content: space-between; }
+.dp-mois { font-weight: 700; text-transform: capitalize; }
+.dp-nav {
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card);
+  font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink);
+}
+.dp-nav:hover:not(:disabled) { background: var(--sand); }
+.dp-nav:disabled { opacity: .35; cursor: default; }
+.dp-consigne { margin: 6px 0 8px; font-size: .85rem; color: var(--muted); }
+
+.dp-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.dp-jsem { text-align: center; font-size: .72rem; font-weight: 600; color: var(--muted); padding: 4px 0; text-transform: capitalize; }
+.dp-jour {
+  height: 38px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: .92rem;
+  color: var(--ink); cursor: pointer; position: relative;
+}
+.dp-jour:hover:not(:disabled) { background: var(--sand-2); }
+.dp-jour:disabled { color: var(--muted); opacity: .55; cursor: not-allowed; }
+.dp-jour.auj { font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--terra); }
+.dp-jour.pris { text-decoration: line-through; background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(179, 53, 43, .09) 4px 6px); }
+.dp-jour.dans { background: var(--terra-soft); border-radius: 0; }
+.dp-jour.debut, .dp-jour.fin, .dp-jour.debut:hover, .dp-jour.fin:hover { background: var(--terra); color: #fff; font-weight: 700; }
+.dp-jour:focus-visible, .dp-nav:focus-visible, .dp-champ:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.dp-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+.dp-legende i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
+.dp-legende .l-auj { box-shadow: inset 0 0 0 1.5px var(--terra); }
+.dp-legende .l-pris { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(179, 53, 43, .3) 3px 5px); }
+.dp-effacer { margin-left: auto; border: 0; background: none; color: var(--terra-texte); font: inherit; font-weight: 600; cursor: pointer; padding: 6px 0; }

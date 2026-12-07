@@ -5,11 +5,13 @@ Les annonces et réservations existantes sont supprimées.
 """
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 
+from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from reservations.models import Annonce, Categorie, Reservation
+from reservations.models import Annonce, Categorie, Photo, Reservation
 from users.models import User
 
 ANNONCES = [
@@ -21,6 +23,10 @@ ANNONCES = [
     ("omar@rentili.tn", "Tondeuse électrique", "Jardin", "Nabeul", "20", "120", "Bac de ramassage 40 L."),
     ("salma@rentili.tn", "Poussette tout-terrain", "Puériculture", "Monastir", "10", "80", "Pliable d'une main, habillage pluie inclus."),
 ]
+
+# une photo par annonce, dans le même ordre que ANNONCES (fichiers versionnés dans reservations/seed_photos)
+PHOTOS = ["perceuse.jpg", "tente.jpg", "appareil.jpg", "sono.jpg", "tondeuse.jpg", "poussette.jpg"]
+DOSSIER_PHOTOS = Path(__file__).resolve().parents[2] / "seed_photos"
 
 J = lambda n: date.today() + timedelta(days=n)  # noqa: E731
 S = Reservation.Statut
@@ -60,6 +66,11 @@ class Command(BaseCommand):
             )
             for email, titre, cat, ville, prix, caution, desc in ANNONCES
         ]
+        for annonce, nom in zip(annonces, PHOTOS):
+            chemin = DOSSIER_PHOTOS / nom
+            if chemin.exists():
+                with chemin.open("rb") as f:
+                    Photo.objects.create(annonce=annonce, image=File(f, name=nom), ordre=0)
         for i, email, debut, fin, statut, texte in RESERVATIONS:
             a = annonces[i]
             Reservation.objects.create(

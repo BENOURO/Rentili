@@ -1,0 +1,79 @@
+/* Scène « sono » : section haute, plan collant de la hauteur de l'écran */
+.sono { position: relative; height: calc(var(--n) * 110vh); }
+
+.sono-scene {
+  --fond: #C4552B; --encre: #FFE7A8;
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: var(--fond); color: var(--encre);
+  font-family: "Manrope", system-ui, sans-serif;
+  isolation: isolate;
+}
+
+/* lumière douce + grain pour éviter l'aplat numérique */
+.sono-grain {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 50% 45%, rgba(255,255,255,.16), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, rgba(0,0,0,.28), transparent 60%);
+}
+.sono-grain::after {
+  content: ""; position: absolute; inset: -50%; opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* grands titres, derrière l'objet */
+.sono-titre {
+  --ecart: 6px;
+  position: absolute; z-index: 1; top: 50%; margin: 0;
+  width: min(62vw, 980px);
+  display: grid; transform-origin: left center;
+  font-size: clamp(52px, 9.6vw, 164px); line-height: .86; font-weight: 800;
+  letter-spacing: -0.045em; text-transform: uppercase;
+  color: var(--encre); will-change: transform, opacity;
+  translate: 0 -62%;
+}
+.sono-titre.gauche { left: clamp(20px, 5vw, 80px); }
+.sono-titre.droite { right: clamp(20px, 5vw, 80px); text-align: right; }
+.sono-titre .calque { grid-area: 1 / 1; display: block; }
+.sono-titre .calque > span { display: block; }
+.sono-titre .plein { position: relative; z-index: 1; }
+/* le double en contour, décalé : l'effet « impression en deux passes » */
+.sono-titre .contour {
+  z-index: 0; color: transparent; -webkit-text-stroke: 2px var(--encre); opacity: .45;
+  transform: translate(var(--ecart), var(--ecart));
+}
+
+.sono-toile {
+  position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0; transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sono-scene.pret .sono-toile { opacity: 1; }
+
+/* petit texte + bouton, au-dessus de tout */
+.sono-texte {
+  position: absolute; z-index: 3; bottom: clamp(28px, 8vh, 80px);
+  width: min(380px, 80vw); display: grid; gap: 12px;
+  will-change: transform, opacity;
+}
+.sono-texte.gauche { left: clamp(20px, 5vw, 80px); }
+.sono-texte.droite { right: clamp(20px, 5vw, 80px); }
+.sono-texte p { margin: 0; font-size: 17px; line-height: 26px; font-weight: 500; }
+.sono-num { font-size: 12px; font-weight: 700; letter-spacing: .14em; opacity: .7; }
+.sono-btn {
+  justify-self: start; margin-top: 6px; padding: 12px 22px; border-radius: 12px;
+  background: #C4552B; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms;
+}
+.sono-btn:hover { background: #A8441F; transform: translateY(-2px); }
+.sono-btn:focus-visible { outline: 3px solid #1D2433; outline-offset: 3px; }
+
+/* sans WebGL : on garde titres et couleurs, l'objet disparaît */
+.sono-scene.sans-3d .sono-toile { display: none; }
+
+@media (max-width: 720px) {
+  .sono { height: calc(var(--n) * 100vh); }
+  .sono-titre { width: auto; left: 20px !important; right: 20px !important; text-align: left !important;
+    top: auto; bottom: 34%; translate: 0 0; font-size: clamp(40px, 12.5vw, 64px); }
+  .sono-texte { left: 20px !important; right: 20px !important; width: auto; bottom: 28px; }
+  .sono-texte p { font-size: 15px; line-height: 22px; }
+}

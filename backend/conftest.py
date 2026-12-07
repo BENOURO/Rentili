@@ -10,6 +10,9 @@ def _isolation(settings, tmp_path):
     from django.core.cache import cache
 
     settings.MEDIA_ROOT = tmp_path
+    settings.GEMINI_API_KEY = ""  # les tests n'appellent jamais Gemini : repli local, résultats reproductibles
+    settings.GOOGLE_CLIENT_ID = "client-test.apps.googleusercontent.com"
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     cache.clear()
 
 

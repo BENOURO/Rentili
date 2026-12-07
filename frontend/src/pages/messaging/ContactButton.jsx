@@ -18,7 +18,8 @@ export default function ContactButton({ listingId, listingTitle, ownerId, label 
   const [error, setError] = useState('')
 
   if (user && user.id === ownerId) return null
-  if (!user) return <Link className="btn" to="/connexion" state={{ from: location.pathname }}>{label}</Link>
+  // bouton secondaire : sur l'annonce, l'action principale reste la demande de réservation
+  if (!user) return <Link className="btn ghost" to="/connexion" state={{ from: location.pathname }}>{label}</Link>
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -32,7 +33,7 @@ export default function ContactButton({ listingId, listingTitle, ownerId, label 
     } catch (err) { setError(err.fields.body?.[0] || err.fields.recipient?.[0] || err.message) } finally { setBusy(false) }
   }
 
-  if (!open) return <button className="btn" onClick={() => setOpen(true)}>{label}</button>
+  if (!open) return <button className="btn ghost" onClick={() => setOpen(true)}>{label}</button>
   return (
     <form className="card contact-box" onSubmit={onSubmit}>
       <label htmlFor="contact-body">Votre message à propos de « {listingTitle} »</label>

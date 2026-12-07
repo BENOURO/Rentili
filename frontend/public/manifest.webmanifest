@@ -1,0 +1,23 @@
+{
+  "name": "RENTILI — Louez tout, partout",
+  "short_name": "RENTILI",
+  "description": "Location d'objets entre particuliers en Tunisie : le prix par jour et la caution affichés avant toute demande.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F4EC",
+  "theme_color": "#C4552B",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Parcourir les objets", "url": "/annonces", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Mes réservations", "url": "/reservations", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Mes favoris", "url": "/favoris", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

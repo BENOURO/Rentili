@@ -1,0 +1,123 @@
+/* Panneau de Kirby sur la page d'inscription */
+.kirby-side { align-items: center; text-align: center; gap: 18px; justify-content: center; }
+.kirby-scene { position: relative; width: 300px; height: 290px; display: grid; place-items: center; }
+.kirby-scene svg { position: relative; z-index: 1; }
+/* Image plein cadre derrière la mascotte (prairie créée avec Limora) + voile sombre pour le texte blanc.
+   Le voile est léger en haut (le ciel reste visible derrière la mascotte) et plus dense en bas, sous le texte. */
+.kirby-side.avec-fond {
+  background:
+    linear-gradient(180deg, rgba(20, 26, 42, .30) 0%, rgba(20, 26, 42, .38) 45%, rgba(20, 26, 42, .78) 72%, rgba(20, 26, 42, .9) 100%),
+    var(--fond) center 62% / cover no-repeat,
+    var(--ink);
+}
+.kirby-side.avec-fond.sombre {
+  background:
+    linear-gradient(180deg, rgba(20, 26, 42, 0) 0%, rgba(20, 26, 42, .15) 60%, rgba(20, 26, 42, .35) 100%),
+    var(--fond) center / cover no-repeat,
+    var(--ink);
+}
+.kirby-side.vif {
+  /* l'image telle quelle, juste un peu plus éclatante, dans une carte arrondie */
+  background: var(--fond) center 38% / cover no-repeat, #5BA4E6;
+  margin: 16px 0 16px 16px; border-radius: 28px;
+  box-shadow: 0 20px 50px rgba(29, 36, 51, .18);
+  justify-content: center; padding-bottom: 20%;
+}
+.kirby-side.vif .kirby-scene { width: 360px; height: 340px; }
+.kirby-side.vif .kirby-halo {
+  width: 380px; height: 380px; margin: -190px 0 0 -190px;
+  background: radial-gradient(circle, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .28) 40%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(22px);
+}
+.kirby-side.vif .kirby-ombre { display: none; } /* il flotte dans le ciel */
+.kirby-side.vif .kirby-bulle {
+  font-size: .92rem; font-weight: 600; padding: 10px 16px; min-height: 0; max-width: 300px;
+  box-shadow: 0 8px 24px rgba(20, 60, 30, .18);
+}
+.kirby-side.avec-fond .kirby-texte p { color: #e6e9f0; }
+.kirby-side.avec-fond .kirby-texte { text-shadow: 0 1px 12px rgba(10, 14, 26, .45); }
+
+/* Halo : la couleur d'accent à faible opacité, en dégradé radial flouté (aucun bord net) */
+.kirby-halo {
+  position: absolute; left: 50%; top: 46%; width: 300px; height: 300px; margin: -150px 0 0 -150px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(196, 85, 43, .5) 0%, rgba(196, 85, 43, .24) 40%, rgba(196, 85, 43, 0) 70%);
+  filter: blur(18px);
+  animation: kirby-respire 5.5s ease-in-out infinite;
+}
+@keyframes kirby-respire {
+  0%, 100% { opacity: .6; transform: scale(.92); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+/* réussite : un éclat plus lumineux pendant un instant, puis le halo se calme */
+.kirby-halo.eclat { animation: kirby-eclat 1.6s ease-out 1 forwards; }
+@keyframes kirby-eclat {
+  0% { opacity: .7; transform: scale(1); }
+  25% { opacity: 1; transform: scale(1.3); filter: blur(14px) brightness(1.8); }
+  100% { opacity: .75; transform: scale(1.08); filter: blur(18px) brightness(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kirby-halo { animation: none; opacity: .75; }
+  .kirby-halo.eclat { animation: none; opacity: 1; filter: blur(16px) brightness(1.5); }
+}
+.kirby-ombre {
+  position: absolute; bottom: 6px; left: 50%; width: 150px; height: 18px; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .35), transparent 70%);
+}
+.kirby-bulle {
+  position: relative; margin: 0; max-width: 340px; min-height: 48px; padding: 12px 18px;
+  background: #fff; color: #1d2433; border-radius: 16px; font-size: .98rem; line-height: 1.45; font-weight: 500;
+}
+.kirby-bulle::before {
+  content: ""; position: absolute; top: -8px; left: 50%; width: 16px; height: 16px; margin-left: -8px;
+  background: #fff; transform: rotate(45deg); border-radius: 3px;
+}
+.kirby-texte { max-width: 440px; margin-top: 18px; }
+.kirby-texte h2 { color: #fff; font-size: 1.7rem; }
+
+/* Petit Kirby au-dessus du formulaire quand le panneau gauche est masqué (téléphone) */
+.kirby-mini { display: none; align-items: center; gap: 12px; margin-bottom: 14px; }
+.kirby-mini p { margin: 0; font-size: .92rem; color: var(--ink-2); }
+@media (max-width: 860px) { .kirby-mini { display: flex; } }
+
+/* Champ mot de passe avec bouton Afficher */
+.mdp { position: relative; }
+.mdp .input { padding-right: 84px; }
+.mdp-voir {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; color: var(--terra-texte); font: inherit; font-size: .85rem; font-weight: 600;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+.mdp-voir:hover { background: var(--terra-soft); }
+.mdp-voir:focus-visible { outline: 2px solid var(--ink); }
+
+/* Comptes de démo cliquables (connexion) */
+.demo-pick { border: 0; background: none; padding: 2px 0; font: inherit; cursor: pointer; }
+.demo-pick:hover code { background: var(--terra-soft); }
+.demo-pick:focus-visible { outline: 2px solid var(--ink); border-radius: 4px; }
+
+/* ---- mode sombre : ciel de lune et d'étoiles derrière la mascotte ---- */
+.kirby-side.vif.nuit { background: var(--fond) center 42% / cover no-repeat, #0d1b33; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
+/* la lune du tableau se place juste derrière la mascotte : halo blanc-bleuté, comme un clair de lune */
+.kirby-side.nuit .kirby-halo { background: radial-gradient(circle, rgba(232, 240, 255, .55) 0%, rgba(190, 210, 255, .2) 42%, rgba(190, 210, 255, 0) 70%); }
+/* quelques étoiles qui scintillent doucement par-dessus la peinture */
+.kirby-etoiles { position: absolute; inset: 0; pointer-events: none; z-index: 0; border-radius: inherit;
+  background:
+    radial-gradient(1.6px 1.6px at 14% 22%, #fff 60%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 78% 16%, #fff 60%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 86% 58%, #fff 60%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 22% 70%, #fff 60%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 62% 84%, #fff 60%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 40% 10%, #fff 60%, transparent 100%);
+  animation: kirby-scintille 3.2s ease-in-out infinite alternate; }
+.kirby-etoiles::after { content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(1.4px 1.4px at 30% 34%, #fff 60%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 70% 30%, #fff 60%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 10% 48%, #fff 60%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 90% 82%, #fff 60%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 52% 62%, #fff 60%, transparent 100%);
+  animation: kirby-scintille 2.4s ease-in-out .9s infinite alternate-reverse; }
+@keyframes kirby-scintille { from { opacity: .25; } to { opacity: 1; } }
+.kirby-side.nuit .kirby-scene, .kirby-side.nuit .kirby-bulle { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .kirby-etoiles, .kirby-etoiles::after { animation: none; opacity: .8; } }

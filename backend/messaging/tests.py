@@ -1,4 +1,4 @@
-"""Tests de la messagerie (US37 à US40) : API REST, diffusion temps réel et WebSocket.
+"""Tests de la messagerie (US37 à US42) : API REST, diffusion temps réel et WebSocket.
 
 Les fixtures `api`, `auth` (connecté en tant que `member`), `member` et `other` viennent du conftest.py racine.
 """
@@ -303,6 +303,7 @@ def test_outsider_cannot_see_or_touch_a_conversation(auth_third, member, other):
 @pytest.mark.parametrize("method,path", [
     ("get", "/conversations/"), ("post", "/conversations/"), ("get", "/conversations/1/"),
     ("get", "/conversations/1/messages/"), ("post", "/conversations/1/messages/"), ("post", "/conversations/1/read/"),
+    ("get", "/conversations/1/search/"),
     ("patch", "/messages/1/"), ("delete", "/messages/1/"), ("get", "/unread-count/"),
 ])
 def test_every_endpoint_requires_a_token(api, db, method, path):
@@ -368,6 +369,171 @@ def test_deleting_twice_is_harmless_and_broadcast_once(auth, member, other, laye
     with django_capture_on_commit_callbacks(execute=True):
         assert auth.delete(one(msg)).status_code == 204
     assert Message.objects.get(pk=msg.pk).deleted_at == first and len(layer.sent) == sent
+
+
+# ---------- US41 : rechercher ----------
+def inbox_ids(client, q):
+    return [c["id"] for c in client.get(INBOX, {"q": q}).data["results"]]
+
+
+def test_inbox_search_by_listing_title(auth, member, other):
+    a = make_conversation(member, other, 1)  # « Perceuse Bosch »
+    Conversation.objects.create(starter=member, recipient=other, listing_id=2, listing_title="Tente")
+    assert inbox_ids(auth, "perceuse") == [a.pk]
+
+
+def test_inbox_search_by_other_member_name_only(auth, member, other):
+    conv = make_conversation(member, other)
+    assert inbox_ids(auth, "rami") == [conv.pk]
+    assert inbox_ids(auth, "olfa") == []  # mon propre nom ne compte pas
+
+
+def test_inbox_search_in_message_content_returns_snippet(auth, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, other, "Rendez-vous samedi à Tunis")
+    make_message(conv, member, "D'accord")
+    r = auth.get(INBOX, {"q": "samedi"})
+    assert r.data["count"] == 1 and r.data["results"][0]["match"]["body"] == "Rendez-vous samedi à Tunis"
+    assert auth.get(INBOX).data["results"][0]["match"] is None  # hors recherche
+
+
+def test_inbox_search_ignores_deleted_messages_and_other_peoples_conversations(auth, member, other, third):
+    conv = make_conversation(member, other)
+    gone = make_message(conv, other, "mot-secret")
+    gone.body, gone.deleted_at = "", timezone.now()
+    gone.save()
+    foreign = make_conversation(other, third, 2)
+    make_message(foreign, third, "mot-secret")
+    assert inbox_ids(auth, "mot-secret") == []
+
+
+def test_inbox_search_keeps_correct_unread_count(auth, member, other):
+    conv = make_conversation(member, other)
+    for text in ("clé 1", "clé 2", "autre"):
+        make_message(conv, other, text)
+    assert auth.get(INBOX, {"q": "clé"}).data["results"][0]["unread_count"] == 3  # pas de doublons de jointure
+
+
+def test_thread_search(auth, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, other, "La perceuse est libre")
+    make_message(conv, member, "Super, merci")
+    make_message(conv, other, "Apportez la PERCEUSE à 10h")
+    gone = make_message(conv, other, "perceuse supprimée")
+    gone.body, gone.deleted_at = "", timezone.now()
+    gone.save()
+    r = auth.get(f"{BASE}/conversations/{conv.pk}/search/", {"q": "perceuse"})
+    assert r.status_code == 200 and r.data["count"] == 2
+    assert [m["body"] for m in r.data["results"]] == ["Apportez la PERCEUSE à 10h", "La perceuse est libre"]
+
+
+def test_thread_search_needs_two_characters(auth, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, other, "abc")
+    assert auth.get(f"{BASE}/conversations/{conv.pk}/search/", {"q": "a"}).data == {"count": 0, "results": []}
+
+
+def test_outsider_cannot_search_a_conversation(auth_third, member, other):
+    conv = make_conversation(member, other)
+    make_message(conv, member, "bonjour")
+    assert auth_third.get(f"{BASE}/conversations/{conv.pk}/search/", {"q": "bonjour"}).status_code == 404
+
+
+# ---------- US42 : onglets, tri par priorité, relance ----------
+def tab_ids(client, tab, **extra):
+    return [c["id"] for c in client.get(INBOX, {"filter": tab, **extra}).data["results"]]
+
+
+@pytest.fixture
+def mailbox(member, other, third):
+    """Trois conversations de `member` : à répondre (non lue), sans réponse (j'ai écrit en dernier), vide."""
+    to_answer = make_conversation(member, other, 1)
+    make_message(to_answer, other, "Vous l'avez toujours ?")
+    waiting = make_conversation(member, third, 2)
+    seen = make_message(waiting, third, "Bonjour")
+    Message.objects.filter(pk=seen.pk).update(read_at=timezone.now())  # déjà lu : seule « to_answer » est non lue
+    make_message(waiting, member, "Oui, quand voulez-vous passer ?")
+    empty = make_conversation(member, third, 3)
+    return to_answer, waiting, empty
+
+
+def test_tab_unread(auth, mailbox):
+    to_answer, _, _ = mailbox
+    assert tab_ids(auth, "unread") == [to_answer.pk]
+
+
+def test_tab_to_answer_means_last_message_comes_from_the_other_member(auth, mailbox):
+    to_answer, _, _ = mailbox
+    assert tab_ids(auth, "to_answer") == [to_answer.pk]  # ni « waiting », ni la conversation vide
+
+
+def test_tab_waiting_means_i_wrote_last(auth, mailbox):
+    _, waiting, _ = mailbox
+    assert tab_ids(auth, "waiting") == [waiting.pk]
+
+
+def test_tabs_are_relative_to_the_viewer(auth_other, mailbox):
+    to_answer, _, _ = mailbox
+    assert tab_ids(auth_other, "waiting") == [to_answer.pk]  # pour Rami, c'est lui qui attend
+    assert tab_ids(auth_other, "to_answer") == []
+
+
+def test_unknown_tab_is_ignored(auth, mailbox):
+    assert len(tab_ids(auth, "n-importe-quoi")) == 3
+
+
+def test_tab_and_search_combine(auth, mailbox):
+    to_answer, waiting, _ = mailbox
+    assert tab_ids(auth, "waiting", q="Perceuse") == [waiting.pk]  # titre de l'annonce commun aux trois
+    assert tab_ids(auth, "to_answer", q="toujours") == [to_answer.pk]
+    assert tab_ids(auth, "waiting", q="toujours") == []
+
+
+def test_tab_keeps_correct_unread_count(auth, member, other):
+    conv = make_conversation(member, other)
+    for text in ("a", "b", "c"):
+        make_message(conv, other, text)
+    assert auth.get(INBOX, {"filter": "to_answer"}).data["results"][0]["unread_count"] == 3
+
+
+def test_inbox_puts_unread_conversations_first(auth, member, other, third):
+    read_recent = make_conversation(member, third, 2)
+    make_message(read_recent, member, "dernier mot de moi")  # rien à lire
+    unread_old = make_conversation(member, other, 1)
+    make_message(unread_old, other, "Non lu mais ancien")
+    now = timezone.now()
+    Conversation.objects.filter(pk=unread_old.pk).update(updated_at=now - timedelta(days=5))
+    Conversation.objects.filter(pk=read_recent.pk).update(updated_at=now)
+    assert [c["id"] for c in auth.get(INBOX).data["results"]] == [unread_old.pk, read_recent.pk]
+    auth.post(f"{BASE}/conversations/{unread_old.pk}/read/")  # une fois lue, retour à l'ordre chronologique
+    assert [c["id"] for c in auth.get(INBOX).data["results"]] == [read_recent.pk, unread_old.pk]
+
+
+def test_needs_reply_flag(auth, member, other):
+    conv = make_conversation(member, other)
+    assert auth.get(INBOX).data["results"][0]["needs_reply"] is False  # conversation vide
+    make_message(conv, other, "Bonjour")
+    assert auth.get(INBOX).data["results"][0]["needs_reply"] is True
+    make_message(conv, member, "Salut")
+    assert auth.get(INBOX).data["results"][0]["needs_reply"] is False
+
+
+def test_stale_flag_after_two_days_without_answer(auth, member, other):
+    conv = make_conversation(member, other)
+    msg = make_message(conv, member, "Toujours disponible ?")
+    assert auth.get(INBOX).data["results"][0]["stale"] is False  # trop récent
+    Message.objects.filter(pk=msg.pk).update(created_at=timezone.now() - timedelta(days=3))
+    r = auth.get(INBOX).data["results"][0]
+    assert r["stale"] is True and r["needs_reply"] is False
+    make_message(conv, other, "Oui !")  # il a répondu : plus de relance
+    assert auth.get(INBOX).data["results"][0]["stale"] is False
+
+
+def test_stale_is_never_set_for_the_other_member_message(auth, member, other):
+    conv = make_conversation(member, other)
+    msg = make_message(conv, other, "Ancien message")
+    Message.objects.filter(pk=msg.pk).update(created_at=timezone.now() - timedelta(days=10))
+    assert auth.get(INBOX).data["results"][0]["stale"] is False  # c'est à moi de répondre, pas de relance
 
 
 # ---------- diffusion en temps réel (services) ----------

@@ -9,6 +9,8 @@ function mapAvis(avis) {
     item: avis.annonce_titre ?? `Annonce ${avis.annonce_id}`,
     owner: avis.proprietaire_name ?? `Propriétaire ${avis.annonce_id}`,
     rating: avis.note,
+    sentiment: avis.sentiment,
+    statut: avis.statut,
     comment: avis.commentaire,
     date: new Intl.DateTimeFormat('fr-FR', {
       day: 'numeric',
@@ -19,9 +21,8 @@ function mapAvis(avis) {
 }
 
 export async function getAvis() {
-  const response = await fetch('/api/avis/')
-  if (!response.ok) throw new Error('Impossible de charger les avis')
-  const data = await response.json()
+  // avec le jeton quand on est connecté : l'auteur voit aussi ses avis en attente de modération
+  const data = await api('/avis/')
   return data.map(mapAvis)
 }
 

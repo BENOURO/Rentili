@@ -1,0 +1,38 @@
+/* Menu rapide Ctrl+K */
+.palette-fond { position: fixed; inset: 0; z-index: 1000; display: grid; justify-items: center; align-items: start; padding: 12vh 16px 16px;
+  background: rgba(16, 20, 30, .42); backdrop-filter: blur(3px); animation: pal-fond .18s ease; }
+.palette { width: min(620px, 100%); max-height: 70vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0, 0, 0, .3);
+  animation: pal-entre .25s cubic-bezier(.3, 1.4, .5, 1); }
+.palette-champ { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.palette-champ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.palette-champ input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 500 1.05rem var(--sans); }
+.palette kbd { display: inline-block; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--sand);
+  font: 600 .72rem var(--sans); color: var(--muted); }
+.palette-liste { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+.palette-groupe { display: block; padding: 10px 10px 4px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.palette-liste button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent;
+  color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.palette-liste button[aria-selected="true"] { background: var(--terra-soft); }
+.palette-liste img, .palette-ico { width: 34px; height: 34px; flex: none; border-radius: 8px; object-fit: cover; }
+.palette-ico { display: grid; place-items: center; background: var(--sand-2); }
+.palette-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--terra-texte); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.palette-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.palette-texte b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-texte small { color: var(--muted); font-size: .8rem; }
+.palette-entree { color: var(--muted); opacity: 0; }
+.palette-liste button[aria-selected="true"] .palette-entree { opacity: 1; }
+.palette-vide { padding: 22px; text-align: center; color: var(--muted); }
+.palette-pied { margin: 0; padding: 9px 14px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+@keyframes pal-fond { from { opacity: 0; } }
+@keyframes pal-entre { from { transform: translateY(-14px) scale(.97); opacity: 0; } }
+
+/* bouton du menu */
+.palette-bouton { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; flex: none; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--card); color: var(--muted); font: 500 .82rem var(--sans); cursor: pointer; }
+.palette-bouton:hover { background: var(--sand-2); color: var(--ink); }
+.palette-bouton svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.palette-bouton kbd { font: 600 .7rem var(--sans); padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--sand); }
+@media (max-width: 1100px) { .palette-bouton kbd { display: none; } }
+@media (max-width: 640px) { .palette-bouton { display: none; } .palette-fond { padding-top: 8vh; } }
+@media (prefers-reduced-motion: reduce) { .palette-fond, .palette { animation: none; } }
