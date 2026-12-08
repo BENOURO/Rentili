@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import PasPourAdmin from './components/PasPourAdmin'
 import FavorisPage from './pages/reservations/FavorisPage'
 import AlertesPage from './pages/reservations/AlertesPage'
 import HomePage from './pages/HomePage'
@@ -33,12 +34,14 @@ import PrevisionDemande from './pages/admin/PrevisionDemande'
 import './App.css'
 
 const privatePage = (page) => <ProtectedRoute>{page}</ProtectedRoute>
+// pages des membres : l'administrateur n'y a pas accès (il est renvoyé vers /administration)
+const membre = (page) => <PasPourAdmin>{page}</PasPourAdmin>
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
+        <Route index element={membre(<HomePage />)} />
 
         {/* Module « Gestion des utilisateurs » */}
         <Route path="connexion" element={<LoginPage />} />
@@ -52,21 +55,21 @@ export default function App() {
         <Route path="mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="reinitialiser/:uid/:token" element={<ResetPasswordPage />} />
         <Route path="verifier-email/:token" element={<VerifyEmailPage />} />
-        <Route path="profil/preferences" element={privatePage(<PreferencesPage />)} />
-        <Route path="favoris" element={privatePage(<FavorisPage />)} />
-        <Route path="alertes" element={privatePage(<AlertesPage />)} />
+        <Route path="profil/preferences" element={membre(privatePage(<PreferencesPage />))} />
+        <Route path="favoris" element={membre(privatePage(<FavorisPage />))} />
+        <Route path="alertes" element={membre(privatePage(<AlertesPage />))} />
         {/* Module « Messagerie » */}
-        <Route path="messages" element={privatePage(<MessagesPage />)} />
-        <Route path="messages/:id" element={privatePage(<MessagesPage />)} />
+        <Route path="messages" element={membre(privatePage(<MessagesPage />))} />
+        <Route path="messages/:id" element={membre(privatePage(<MessagesPage />))} />
         {/* Module « Gestion des avis » */}
         <Route path="avis" element={<AvisPage />} />
         {/* Modules « Gestion des annonces » et « Gestion des réservations » */}
-        <Route path="annonces" element={<AnnoncesPage />} />
-        <Route path="annonces/publier" element={privatePage(<AnnonceFormPage />)} />
-        <Route path="annonces/:id/modifier" element={privatePage(<AnnonceFormPage mode="edit" />)} />
-        <Route path="annonces/:id" element={<AnnoncePage />} />
+        <Route path="annonces" element={membre(<AnnoncesPage />)} />
+        <Route path="annonces/publier" element={membre(privatePage(<AnnonceFormPage />))} />
+        <Route path="annonces/:id/modifier" element={membre(privatePage(<AnnonceFormPage mode="edit" />))} />
+        <Route path="annonces/:id" element={membre(<AnnoncePage />)} />
         <Route path="annonces/:id/statistiques" element={privatePage(<StatistiquesAnnoncePage />)} />
-        <Route path="mes-statistiques" element={privatePage(<MesStatistiquesPage />)} />
+        <Route path="mes-statistiques" element={membre(privatePage(<MesStatistiquesPage />))} />
         {/* Espace administrateur (comptes staff) */}
         <Route path="administration" element={<AdminPage />}>
           <Route index element={<Dashboard />} />
@@ -77,7 +80,7 @@ export default function App() {
           <Route path="annonces" element={<StatistiquesAnnonces />} />
           <Route path="prevision" element={<PrevisionDemande />} />
         </Route>
-        <Route path="reservations" element={privatePage(<MesReservationsPage />)} />
+        <Route path="reservations" element={membre(privatePage(<MesReservationsPage />))} />
 
         {/* Les autres modules ajoutent leurs routes ici (annonces, réservations, avis, messagerie). */}
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -70,15 +70,19 @@ function UserMenu() {
           <div className="menu-head"><b>{user.first_name} {user.last_name}</b><div className="muted small">{user.email}</div></div>
           <hr />
           <Link to="/profil">{t('Mon profil')}</Link>
-          <Link to="/reservations">{t('Mes réservations')}</Link>
-          <Link to="/favoris">{t('Mes favoris')}</Link>
-          <Link to="/alertes">{t('Mes alertes')}</Link>
-          <Link to="/annonces?mine=true">{t('Mes annonces')}</Link>
-          <Link to="/mes-statistiques">{t('Statistiques de mes annonces')}</Link>
-          <Link to="/messages">{t('Messages')}</Link>
-          <Link to="/avis">{t('Mes avis')}</Link>
+          {!user.is_staff && (
+            <>
+              <Link to="/reservations">{t('Mes réservations')}</Link>
+              <Link to="/favoris">{t('Mes favoris')}</Link>
+              <Link to="/alertes">{t('Mes alertes')}</Link>
+              <Link to="/annonces?mine=true">{t('Mes annonces')}</Link>
+              <Link to="/mes-statistiques">{t('Statistiques de mes annonces')}</Link>
+              <Link to="/messages">{t('Messages')}</Link>
+              <Link to="/avis">{t('Mes avis')}</Link>
+            </>
+          )}
           <Link to="/profil/modifier">{t('Modifier mon profil')}</Link>
-          <Link to="/profil/preferences">{t('Mes préférences')}</Link>
+          {!user.is_staff && <Link to="/profil/preferences">{t('Mes préférences')}</Link>}
           {user.is_staff && <Link to="/administration">{t('Espace administrateur')}</Link>}
           {installable && <button onClick={() => installer()}>{t("Installer l'application")}</button>}
           <hr />
@@ -92,13 +96,14 @@ function UserMenu() {
 /** Liens du menu, communs à la barre (ordinateur) et au panneau ☰ (téléphone). */
 function Liens({ user, unread }) {
   const t = useT()
+  const membre = !user?.is_staff // l'administrateur ne voit ni les objets, ni les réservations, ni les messages
   return (
     <>
-      <NavLink to="/annonces">{t('Objets')}</NavLink>
-      {user && <NavLink to="/reservations">{t('Réservations')}</NavLink>}
+      {membre && <NavLink to="/annonces">{t('Objets')}</NavLink>}
+      {user && membre && <NavLink to="/reservations">{t('Réservations')}</NavLink>}
       {user && <NavLink to="/membres">{t('Membres')}</NavLink>}
       {user && <NavLink to="/avis">{t('Avis')}</NavLink>}
-      {user && <NavLink to="/messages">{t('Messages')}{unread > 0 && <span className="badge">{unread}</span>}</NavLink>}
+      {user && membre && <NavLink to="/messages">{t('Messages')}{unread > 0 && <span className="badge">{unread}</span>}</NavLink>}
       {user?.is_staff && <NavLink to="/administration">{t('Admin')}</NavLink>}
     </>
   )
@@ -133,7 +138,7 @@ export default function Layout() {
             <button type="button" className="palette-bouton" onClick={ouvrirPalette} aria-label={t('Menu rapide (Ctrl+K)')} title={t('Menu rapide (Ctrl+K)')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg><kbd>Ctrl K</kbd>
             </button>
-            {user && <Cloche />}
+            {user && !user.is_staff && <Cloche />}
             <LangueBouton />
             <ThemeBouton />
             {/* téléphone : les liens passent dans un panneau */}

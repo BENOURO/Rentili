@@ -8,22 +8,22 @@ import { basculerSon, useSon } from './son'
 import { basculerTheme, useTheme } from './theme'
 import './Palette.css'
 
-/** Les pages et actions proposées. `prive` : seulement une fois connecté. `mots` : autres mots qui la retrouvent. */
+/** Les pages et actions proposées. `prive` : seulement une fois connecté. `membre` : cachée à l'administrateur. `mots` : autres mots qui la retrouvent. */
 const PAGES = [
-  { to: '/', titre: 'Accueil', mots: 'home accueil maison', ico: 'M3 11l9-7 9 7M5 10v10h14V10' },
-  { to: '/annonces', titre: 'Objets', mots: 'objets annonces catalogue louer items', ico: 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10' },
-  { to: '/annonces/publier', titre: 'Publier une annonce', mots: 'publier proposer ajouter objet post', prive: true, ico: 'M12 5v14M5 12h14' },
-  { to: '/reservations', titre: 'Mes réservations', mots: 'reservations locations demandes bookings', prive: true, ico: 'M3 10h18M8 3v4M16 3v4M5 5h14v16H5z' },
-  { to: '/reservations?vue=recues', titre: 'Demandes reçues', mots: 'demandes recues proprietaire requests', prive: true, ico: 'M4 4h16v12H5l-1 4zM8 9h8M8 12h5' },
-  { to: '/messages', titre: 'Messages', mots: 'messages discussions chat conversations', prive: true, ico: 'M4 5h16v11H8l-4 4z' },
-  { to: '/favoris', titre: 'Mes favoris', mots: 'favoris coeur aimes favourites', prive: true, ico: 'M12 20s-7-4.4-8.8-8.8C2 8 4 5 7 5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3 0 5 3 3.8 6.2C19 15.6 12 20 12 20z' },
-  { to: '/alertes', titre: 'Mes alertes', mots: 'alertes notifications recherche alerts', prive: true, ico: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a1.9 1.9 0 0 0 3.4 0' },
+  { to: '/', membre: true, titre: 'Accueil', mots: 'home accueil maison', ico: 'M3 11l9-7 9 7M5 10v10h14V10' },
+  { to: '/annonces', membre: true, titre: 'Objets', mots: 'objets annonces catalogue louer items', ico: 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10' },
+  { to: '/annonces/publier', membre: true, titre: 'Publier une annonce', mots: 'publier proposer ajouter objet post', prive: true, ico: 'M12 5v14M5 12h14' },
+  { to: '/reservations', membre: true, titre: 'Mes réservations', mots: 'reservations locations demandes bookings', prive: true, ico: 'M3 10h18M8 3v4M16 3v4M5 5h14v16H5z' },
+  { to: '/reservations?vue=recues', membre: true, titre: 'Demandes reçues', mots: 'demandes recues proprietaire requests', prive: true, ico: 'M4 4h16v12H5l-1 4zM8 9h8M8 12h5' },
+  { to: '/messages', membre: true, titre: 'Messages', mots: 'messages discussions chat conversations', prive: true, ico: 'M4 5h16v11H8l-4 4z' },
+  { to: '/favoris', membre: true, titre: 'Mes favoris', mots: 'favoris coeur aimes favourites', prive: true, ico: 'M12 20s-7-4.4-8.8-8.8C2 8 4 5 7 5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3 0 5 3 3.8 6.2C19 15.6 12 20 12 20z' },
+  { to: '/alertes', membre: true, titre: 'Mes alertes', mots: 'alertes notifications recherche alerts', prive: true, ico: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a1.9 1.9 0 0 0 3.4 0' },
   { to: '/profil', titre: 'Mon profil', mots: 'profil compte badges gains profile', prive: true, ico: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
   { to: '/profil/modifier', titre: 'Modifier mon profil', mots: 'modifier photo bio telephone edit', prive: true, ico: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4' },
-  { to: '/profil/preferences', titre: 'Mes préférences de location', mots: 'preferences budget ville categories', prive: true, ico: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4' },
+  { to: '/profil/preferences', membre: true, titre: 'Mes préférences de location', mots: 'preferences budget ville categories', prive: true, ico: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4' },
   { to: '/membres', titre: 'Membres', mots: 'membres utilisateurs communaute members', prive: true, ico: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6' },
   { to: '/avis', titre: 'Avis', mots: 'avis notes reviews etoiles', prive: true, ico: 'M12 2l2.9 6.9L22 9.6l-5.5 4.8L18 22l-6-3.6L6 22l1.5-7.6L2 9.6l7.1-.7z' },
-  { to: '/mes-statistiques', titre: 'Mes statistiques', mots: 'statistiques vues stats chiffres', prive: true, ico: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+  { to: '/mes-statistiques', membre: true, titre: 'Mes statistiques', mots: 'statistiques vues stats chiffres', prive: true, ico: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { to: '/connexion', titre: 'Connexion', mots: 'connexion login se connecter', public: true, ico: 'M10 17l5-5-5-5M15 12H3M15 3h6v18h-6' },
   { to: '/inscription', titre: "S'inscrire", mots: 'inscription creer compte register', public: true, ico: 'M15 19a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M16 11h6' },
 ]
@@ -83,7 +83,7 @@ function Fenetre({ fermer }) {
   const resultats = useMemo(() => {
     const mot = sansAccents(q.trim())
     const correspond = (texte) => !mot || mot.split(/\s+/).every((m) => sansAccents(texte).includes(m))
-    const pages = PAGES.filter((p) => (user ? !p.public : !p.prive))
+    const pages = PAGES.filter((p) => (user ? !p.public : !p.prive)).filter((p) => !(user?.is_staff && p.membre))
       .filter((p) => correspond(`${t(p.titre)} ${p.titre} ${p.mots}`))
       .map((p) => ({ cle: `p${p.to}`, groupe: t('Pages'), titre: t(p.titre), ico: p.ico, faire: () => navigate(p.to) }))
     const autresLangues = LANGUES.filter((l) => l.code !== langue)
@@ -92,7 +92,7 @@ function Fenetre({ fermer }) {
       { cle: 'son', titre: son ? t('Couper les sons') : t('Activer les sons'), mots: 'son sound audio muet', ico: 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7', faire: basculerSon },
       ...autresLangues.map((l) => ({ cle: `l${l.code}`, titre: t('Langue : {nom}', { nom: l.nom || l.code }), mots: `langue language ${l.code} ${l.nom || ''}`, ico: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', faire: () => changerLangue(l.code) })),
     ].filter((a) => correspond(`${a.titre} ${a.mots}`)).map((a) => ({ ...a, groupe: t('Actions') }))
-    const trouves = q.trim().length >= 2 ? objets.map((o) => ({
+    const trouves = q.trim().length >= 2 && !user?.is_staff ? objets.map((o) => ({
       cle: `o${o.id}`, groupe: t('Objets'), titre: o.titre, detail: `${o.ville} · ${Number(o.prix_jour)} DT ${t('/ jour')}`,
       photo: o.photos?.[0]?.image, faire: () => navigate(`/annonces/${o.id}`),
     })) : []
