@@ -1,0 +1,65 @@
+/* US09 — Page « Utilisateurs » de l'espace administrateur */
+.utilisateurs-tete { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.utilisateurs-tete h1 { margin-bottom: 4px; }
+.utilisateurs-tete p { margin: 0; }
+
+.utilisateurs-outils { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.utilisateurs-recherche { position: relative; flex: 1 1 260px; max-width: 360px; }
+.utilisateurs-recherche svg { position: absolute; left: 13px; top: 50%; translate: 0 -50%; width: 17px; height: 17px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.utilisateurs-recherche .input { padding-left: 38px; width: 100%; }
+.utilisateurs-outils .filtres { margin: 0; }
+
+.utilisateurs-carte { padding: 0; overflow: hidden; }
+.utilisateurs-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.utilisateurs-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em;
+  padding: 14px 16px; background: var(--sand); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.utilisateurs-table td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.utilisateurs-table tbody tr { transition: background .15s; }
+.utilisateurs-table tbody tr:hover { background: var(--sand); }
+.utilisateurs-table tbody tr:last-child td { border-bottom: 0; }
+.utilisateurs-table tr.desactive .membre-nom, .utilisateurs-table tr.desactive .avatar { opacity: .55; }
+.utilisateurs-table .col-actions { text-align: right; }
+
+.membre { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+.membre .avatar { width: 40px; height: 40px; font-size: .85rem; }
+.membre .avatar.admin { background: var(--terra); }
+.membre-nom { font-weight: 600; text-decoration: none; }
+.membre-nom:hover { text-decoration: underline; }
+.membre-sous { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.date-ligne { white-space: nowrap; }
+.date-sous { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+
+.activite { display: flex; gap: 6px; flex-wrap: wrap; }
+.compteur { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 9px; border-radius: 8px; background: var(--sand-2); font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
+.compteur b { color: var(--ink); font-size: .9rem; }
+.compteur.vide { opacity: .6; }
+.compteur.alerte { background: var(--red-soft); color: var(--red); }
+.compteur.alerte b { color: var(--red); }
+
+.etats { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.etat-point { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.etat-point::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.etat-point.ok { color: var(--olive); }
+.etat-point.ko { color: var(--red); }
+
+.actions { display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+.actions .btn.sm { padding: 6px 11px; font-size: .8rem; white-space: nowrap; }
+.vous { font-size: .8rem; color: var(--muted); font-style: italic; }
+
+.utilisateurs-pied { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--sand); }
+.utilisateurs-pied .boutons { display: flex; gap: 8px; }
+.utilisateurs-vide { text-align: center; padding: 48px 20px; color: var(--muted); }
+
+/* téléphone : chaque compte devient une carte */
+@media (max-width: 760px) {
+  .utilisateurs-table thead { display: none; }
+  .utilisateurs-table, .utilisateurs-table tbody, .utilisateurs-table tr, .utilisateurs-table td { display: block; width: 100%; }
+  .utilisateurs-table tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .utilisateurs-table td { border: 0; padding: 4px 0; }
+  .utilisateurs-table td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 2px; }
+  .utilisateurs-table .col-actions { text-align: left; padding-top: 10px; }
+  .actions { flex-wrap: wrap; }
+}
+
+.utilisateurs-table .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

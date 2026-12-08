@@ -21,9 +21,8 @@ export default function Signalements() {
 
   async function decider(s, action) {
     if (action === 'desactiver' && !window.confirm('Désactiver ce compte ? Il ne pourra plus se connecter et ses annonces seront retirées.')) return
-    const note = action === 'rejeter' ? window.prompt('Note (facultative) : pourquoi le contenu est conforme ?') ?? '' : ''
     try {
-      if (action === 'rejeter') await api(`/administration/signalements/${s.id}/rejeter/`, { method: 'POST', body: { note } })
+      if (action === 'rejeter') await api(`/administration/signalements/${s.id}/rejeter/`, { method: 'POST', body: { note: '' } })
       else await api(`/administration/signalements/${s.id}/traiter/`, { method: 'POST', body: { action } })
       notify(action === 'rejeter' ? 'Signalement rejeté.' : 'Décision appliquée.'); charger()
     } catch (err) { notify(err.fields.detail || err.fields.action?.[0] || err.message, 'error') }
