@@ -50,6 +50,7 @@ export const styleCouleur = (couleur) => {
 /** Les objets détourés livrés avec le site (public/objets). Une photo de démonstration porte le même nom de fichier. */
 const DETOURES = ['appareil', 'perceuse', 'poussette', 'sono', 'tente', 'tondeuse']
 export function objetDetoure(photo) {
-  const nom = String(photo || '').split('/').pop().split('.')[0]
+  // Django ajoute sept caractères quand le nom existe déjà : tente_upIWwwR.jpg
+  const nom = String(photo || '').split('/').pop().split('.')[0].replace(/_[A-Za-z0-9]{7}$/, '')
   return DETOURES.includes(nom) ? `/objets/${nom}.webp` : null
 }

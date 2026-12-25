@@ -14,6 +14,7 @@ import './Entree.css'
   sur un vrai objet du catalogue, avec son prix ; on frappe encore, un autre objet. En défilant, on passe la porte.
   La scène 3D est dans rue3d.js. Sans WebGL, la même porte est dessinée en SVG. Animations réduites : image fixe.
 */
+const ETROIT = '(max-width: 899px), (max-aspect-ratio: 13/10)' // même règle que dans Entree.css
 const nombre = (v) => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 })
 
 function phraseCatalogue(a, t) {
@@ -85,24 +86,40 @@ export default function Entree({ apercu }) {
       const r = sec.getBoundingClientRect(), total = r.height - stage.clientHeight
       return total > 10 ? Math.min(1, Math.max(0, -r.top / total)) : 0
     }
+    let etroit = false
+    /** Mesure le texte, puis cadre la scène à côté. */
+    const placer = () => {
+      const m = mot.current, l = stage.clientWidth || 1
+      if (!m || !j.rue) return
+      etroit = window.matchMedia(ETROIT).matches
+      const debut = document.documentElement.dir === 'rtl' ? l - m.offsetLeft - m.offsetWidth : m.offsetLeft
+      const [titre, ...reste] = m.children
+      const lignes = document.createRange(); lignes.selectNodeContents(titre) // la ligne la plus longue, pas la boîte
+      const echelle = m.getBoundingClientRect().width / m.offsetWidth || 1
+      const fin = (largeur) => (debut + largeur + 22) / l
+      const unite = j.rue.cadrer({
+        etroit, titre: fin(lignes.getBoundingClientRect().width / echelle), colonne: fin(Math.max(...reste.map((e) => e.offsetWidth))),
+        bas: (m.offsetTop + m.offsetHeight) / (stage.clientHeight || 1),
+      })
+      sec.toggleAttribute('data-petite', unite < 76) // petite porte : l'étiquette ne garde que le prix, pour ne pas cacher l'objet
+    }
     const poserTextes = (p) => {
       const m = mot.current
       if (m) {
-        const etroit = stage.clientWidth < 900
         m.style.opacity = Math.max(0, 1 - p * 3.4)
         m.style.transform = etroit ? `translateY(${-p * 40}vh)` : `translateX(${(document.documentElement.dir === 'rtl' ? 1 : -1) * p * 70}vw) scale(${1 + p * 0.5})`
         m.style.visibility = p > 0.3 ? 'hidden' : 'visible'
       }
       if (!j.rue) return
-      const poser = (el, x, y, z, montre) => {
+      const poser = (el, x, y, z, montre, plusBas = Infinity) => {
         if (!el) return
         const [px, py] = j.rue.projeter(x, y, z)
-        el.style.transform = `translate(${px}px, ${py}px)`
+        el.style.transform = `translate(${px}px, ${Math.min(py, plusBas)}px)`
         el.style.opacity = montre
         el.style.visibility = montre < 0.02 ? 'hidden' : 'visible'
       }
       poser(etiquette.current, 0, 3.24, -0.1, Math.min(1, Math.max(0, j.ouvre * 2.2 - 1)) * Math.max(0, 1 - p * 5))
-      poser(bouton.current, 0, 0.13, 0.66, Math.max(0, 1 - p * 6))
+      poser(bouton.current, 0, 0.13, 0.66, Math.max(0, 1 - p * 6), stage.clientHeight - 54) // jamais coupé par le bas de l'écran
     }
     const dessiner = (t) => {
       j.rue.rendre({ p: lisse, ouvre: j.ouvre, mx: souris.cx, my: souris.cy, t })
@@ -146,8 +163,9 @@ export default function Entree({ apercu }) {
     import('./rue3d').then(({ construireRue }) => construireRue(canvas, { nuit: j.nuit })).then((rue) => {
       if (fini) { rue.detruire(); return }
       j.rue = rue
-      ro = new ResizeObserver(() => { rue.cadrer(); if (reduit) dessiner(null) })
-      ro.observe(canvas)
+      placer()
+      ro = new ResizeObserver(() => { placer(); if (reduit) dessiner(null) })
+      ro.observe(canvas); ro.observe(mot.current) // la fenêtre, puis le texte (police chargée, autre langue)
       lisse = reduit ? 0 : avancee()
       dessiner(reduit ? null : performance.now())
       setMode('pret')

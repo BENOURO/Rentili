@@ -118,6 +118,8 @@ main:focus { outline: none; }
 @keyframes vt-entree { from { opacity: 0; transform: translateY(14px); } }
 ::view-transition-group(*) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 ::view-transition-group(menu-principal) { z-index: 10; }
+@media (max-width: 374px) { .nav-outils .outil { padding-inline: 8px; } .nav-outils .btn { padding-inline: 12px; } .nav.en-haut.sur-mur .nav-outils { margin-inline-end: 0; } }
+@media (max-width: 340px) { .logo-texte { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .nav-marque, .logo-cle, .menu-panel, .langue-menu, .cloche-panneau, .cloche-bouton.agite svg { transition: none; animation: none; }

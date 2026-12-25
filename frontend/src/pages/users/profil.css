@@ -55,7 +55,7 @@
 .badge-p b { margin-top: 12px; font-weight: 600; } .badge-p small { color: var(--brume); font-size: .88rem; }
 .badge-panneau { display: block; width: 100%; max-width: 172px; aspect-ratio: 1; border-radius: 50% 50% 10px 10px; background: var(--ombre); box-shadow: inset 0 0 0 1.5px var(--trait); }
 .badge-panneau svg { width: 100%; height: 100%; } .badge-panneau .clou { stroke: var(--trait); stroke-width: 3.6; } .badge-panneau .clou.gros { stroke-width: 9; } .badge-panneau .clou-reflet { display: none; }
-.badge-p.obtenu .badge-panneau { background: linear-gradient(160deg, var(--porte-clair) -30%, transparent 46%), var(--porte); box-shadow: 0 0 0 6px var(--pierre); margin: 6px 6px 0; max-width: 160px; }
+.badge-p.obtenu .badge-panneau { background: linear-gradient(160deg, var(--porte-clair) -30%, transparent 46%), var(--porte); box-shadow: 0 0 0 6px var(--pierre); margin: 6px 6px 0; width: calc(100% - 12px); max-width: 160px; }
 .badge-p.obtenu .clou { stroke: #0d1438; } .badge-p.obtenu .clou-reflet { display: block; stroke-width: 1; }
 .badge-p.obtenu small { color: var(--feuille); font-weight: 500; } [data-theme="dark"] .badge-p.obtenu small { color: #6fe0b1; }
 .badge-jauge { width: 100%; max-width: 172px; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--ombre-2); } .badge-jauge span { display: block; height: 100%; border-radius: inherit; background: var(--bleu); }
@@ -73,6 +73,6 @@
   .profil-mot { padding-bottom: 34px; } .profil-mot h1 { font-size: 2.3rem; } .profil-mot > p { font-size: .95rem; } .profil-mot .row { margin-top: 14px; gap: 8px; } .profil-mot .btn { min-height: 42px; padding: 8px 18px; font-size: .92rem; }
   .chez-lui .avatar { font-size: 1.7rem; } .ciel .astre { width: 54px; height: 54px; top: 20px !important; }
   .profil .kpi b { font-size: 2.6rem; } .anneau { width: 124px; height: 124px; } .anneau b { font-size: 2.3rem; }
-  .badges-profil { grid-template-columns: repeat(2, 1fr); }
+  .badges-profil { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .astre, .courbe-aire, .courbe-ligne, .badge-p.nouveau .badge-panneau { animation: none !important; } .courbe-ligne { stroke-dashoffset: 0; } .anneau circle, .membre-seuil .avatar { transition: none; } }

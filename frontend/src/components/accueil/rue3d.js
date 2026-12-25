@@ -173,9 +173,9 @@ export async function construireRue(canvas, { nuit = false } = {}) {
   /* ---- le seuil et la rue ---- */
   const seuil = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.13, 0.72), matCadre)
   seuil.position.set(0, 0.065, 0.3); seuil.castShadow = seuil.receiveShadow = true
-  const matRue = new THREE.MeshStandardMaterial({ map: texture(paves(), { repete: [5, 1.6], couleur: true }), roughness: 0.95 })
-  const rue = new THREE.Mesh(new THREE.PlaneGeometry(36, 9), matRue)
-  rue.rotation.x = -Math.PI / 2; rue.position.set(-2, 0, 4.5); rue.receiveShadow = true
+  const matRue = new THREE.MeshStandardMaterial({ map: texture(paves(), { repete: [5, 3.2], couleur: true }), roughness: 0.95 })
+  const rue = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), matRue) // jusque sous la caméra, même quand elle recule
+  rue.rotation.x = -Math.PI / 2; rue.position.set(-2, 0, 9); rue.receiveShadow = true
   scene.add(seuil, rue)
 
   /* ---- derrière la porte ---- */
@@ -350,6 +350,12 @@ export async function construireRue(canvas, { nuit = false } = {}) {
   rameau(-8.4, 5.4, -4.6, 3.3, 34); rameau(-7.6, 5.8, -3.1, 4.4, 38); rameau(-8.2, 4.2, -5.9, 1.5, 28); rameau(-5.6, 5.9, -1.6, 4.9, 32); rameau(-6.4, 5.2, -4, 2, 30); rameau(-3.4, 5.9, -0.6, 4.1, 26)
   scene.add(arbre)
 
+  // fenêtre presque carrée : on voit plus loin à droite, la bougainvillée continue le long du mur au lieu de flotter
+  const dejaLa = branches.length
+  branche([[8.9, 5.75, 0.2], [7.3, 5.4, 0.36], [5.9, 5.6, 0.42], [4.6, 5.3, 0.42], [3.4, 5.5, 0.3]], 460, 0.4)
+  branche([[8.4, 5.6, 0.2], [7, 5, 0.36], [5.8, 4.75, 0.42], [4.9, 4.1, 0.42], [4.4, 3.2, 0.4]], 380, 0.38)
+  const auLoin = branches.slice(dejaLa)
+
   /* ---- jour / nuit ---- */
   let nuitActuelle = nuit
   const appliquerNuit = (n) => {
@@ -383,10 +389,11 @@ export async function construireRue(canvas, { nuit = false } = {}) {
       objet.scale.set(l, h, 1); objet.position.set(0, 0.13 + h / 2, -1.45)
       ombreObjet.visible = true; ombreObjet.scale.set(l * 1.35, 0.7, 1); ombreObjet.position.set(0, 0.14, -1.42)
     } else {
-      const L = 2.7, H = 3.9 // la photo couvre l'ouverture, recadrée sans être déformée
+      const L = 2.7, H = 4.2 // la photo couvre l'ouverture jusqu'au seuil, recadrée sans être déformée
       if (prop > L / H) { t.repeat.set(L / H / prop, 1); t.offset.set((1 - L / H / prop) / 2, 0) } else { t.repeat.set(1, prop / (L / H)); t.offset.set(0, (1 - prop / (L / H)) / 2) }
-      objet.scale.set(L, H, 1); objet.position.set(0, 1.75, -1.2); ombreObjet.visible = false
+      objet.scale.set(L, H, 1); objet.position.set(0, 1.6, -1.2); ombreObjet.visible = false
     }
+    solDedans.visible = !!detoure
     if (document.documentElement.dir === 'rtl') objet.scale.x *= -1 // la photo, elle, ne doit pas être en miroir
     matObjet.map = t; matObjet.needsUpdate = true; objet.visible = true
   }
@@ -397,16 +404,26 @@ export async function construireRue(canvas, { nuit = false } = {}) {
   const miroir = document.documentElement.dir === 'rtl'
   const sens = miroir ? 1 : -1
   if (miroir) scene.scale.x = -1
-  const cadrer = () => {
+  let place = { etroit: false, titre: 0, colonne: 0, bas: 0.42 }
+  /**
+   * `etroit` : le texte est au-dessus de la porte (téléphone, fenêtre carrée) et finit à `bas`, en part de la hauteur : la porte
+   * (5,75 avec son toit) prend la place qui reste. Sinon `titre` et `colonne` disent où finit le texte, en part de la largeur :
+   * on recule jusqu'à ce que la lanterne (5,24 du bord) et les carreaux (4,62) soient à côté, jamais dessous.
+   */
+  const cadrer = (nouvelle) => {
+    if (nouvelle) place = nouvelle
     const l = canvas.clientWidth || 1, h = canvas.clientHeight || 1
     vue.l = l; vue.h = h
     rendu.setPixelRatio(finesse); rendu.setSize(l, h, false)
     camera.aspect = l / h; camera.updateProjectionMatrix()
-    const etroit = l / h < 0.95
-    const hauteur = etroit ? 10.3 : 5.55 // hauteur de mur visible
+    const { etroit } = place
+    const largeur = Math.max(5.55 * camera.aspect, 4.62 / (1 - Math.min(0.6, place.colonne)), 5.24 / (1 - Math.min(0.6, place.titre)))
+    const hauteur = etroit ? Math.min(12.5, Math.max(6.6, 5.75 / Math.max(0.1, 0.985 - place.bas))) : largeur / camera.aspect // mur visible
     vue.z = hauteur / 2 / Math.tan((camera.fov * Math.PI) / 360)
     vue.x = etroit ? 0 : sens * Math.min(3, (hauteur * camera.aspect) / 2 - 2.62)
     vue.y = hauteur / 2 - (etroit ? 0.55 : 0.42)
+    auLoin.forEach((b) => { b.visible = (hauteur * camera.aspect) / 2 - Math.abs(vue.x) > 3.2 })
+    return h / hauteur // pixels pour une unité de mur : la taille de la porte à l'écran
   }
   cadrer()
 
