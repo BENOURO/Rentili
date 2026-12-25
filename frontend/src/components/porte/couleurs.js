@@ -7,7 +7,7 @@ export const PORTES = {
   ocre: { fond: '#f0ab1f', nuit: '#c98608', clair: '#ffcb5c', encre: '#14225c' },
   vert: { fond: '#11835a', nuit: '#0a6243', clair: '#35a97e', encre: '#ffffff' },
   grenat: { fond: '#a8234f', nuit: '#7d143a', clair: '#cf4c78', encre: '#ffffff' },
-  turquoise: { fond: '#0b8fa3', nuit: '#066b7b', clair: '#3bb7c9', encre: '#ffffff' },
+  turquoise: { fond: '#087e90', nuit: '#055e6c', clair: '#2fa9bb', encre: '#ffffff' },
   violet: { fond: '#6741b8', nuit: '#4a2c8d', clair: '#8f6ddb', encre: '#ffffff' },
   bois: { fond: '#a9602c', nuit: '#7d431a', clair: '#cd8850', encre: '#ffffff' },
 }

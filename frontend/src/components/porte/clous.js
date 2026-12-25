@@ -204,9 +204,14 @@ export function tracesGrand(l, h) {
     ...planter(cercle(b, cy, R * 0.44, 0.5 * Math.PI, 1.5 * Math.PI), false, u),
   ].filter(([x]) => x < b - u * 0.6)
   for (const [x, y] of [[0.24, 0.13], [0.24, 0.87]]) {
-    const m = MOTIFS.rosace(0, 0, 10)
-    const k = Math.min(b * 0.13, h * 0.09)
-    pts.push(...planter(m.fins.slice(0, 40).map(([a, c]) => [b * x + (a * k) / 10, h * y + (c * k) / 10]), true, u * 0.9))
+    const k = u / 5.8 // même écart entre les clous que sur le reste de la porte
+    pts.push(...MOTIFS.rosace(0, 0, 30).fins.map(([a, c]) => [b * x + a * k, h * y + c * k]))
   }
   return { g: trace(pts), d: trace(pts.map(([x, y]) => [b - x, y])), clou: u * 0.62 }
+}
+
+/** Un motif seul, en tracé SVG centré en (x, y) : les badges du profil, le livre d'or. */
+export function traceMotif(nom, x, y, r) {
+  const m = (MOTIFS[nom] || MOTIFS.etoile)(x, y, r)
+  return { fins: trace(m.fins), gros: trace(m.gros) }
 }

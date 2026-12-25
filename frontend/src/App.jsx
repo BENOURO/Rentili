@@ -31,7 +31,6 @@ import MessagesSignales from './pages/admin/MessagesSignales'
 import Utilisateurs from './pages/admin/Utilisateurs'
 import StatistiquesAnnonces from './pages/admin/StatistiquesAnnonces'
 import PrevisionDemande from './pages/admin/PrevisionDemande'
-import './App.css'
 
 const privatePage = (page) => <ProtectedRoute>{page}</ProtectedRoute>
 // pages des membres : l'administrateur n'y a pas accès (il est renvoyé vers /administration)

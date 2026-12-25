@@ -2,12 +2,12 @@ import { traces } from './clous'
 import { styleCouleur } from './couleurs'
 import './Porte.css'
 
-/** Un battant : le bois peint, ses planches, ses clous. `cote` : 'g' ou 'd'. */
-function Battant({ cote, graine, heurtoir }) {
+/** Un battant : le bois peint, ses planches, ses clous. `cote` : 'g' ou 'd'. `coupe` : la porte est moins haute, on garde le haut du dessin. */
+export function Battant({ cote, graine, heurtoir, coupe = false }) {
   const t = traces(graine)[cote]
   return (
     <span className={`battant ${cote}`} aria-hidden="true">
-      <svg viewBox="0 0 100 330" preserveAspectRatio="none">
+      <svg viewBox="0 0 100 330" preserveAspectRatio={coupe ? 'xMidYMin slice' : 'none'}>
         <path className="battant-planches" d="M33.5 0V330M66.5 0V330" />
         <path className="clou" d={t.fins} />
         <path className="clou-reflet" d={t.fins} transform="translate(-.55 -.65)" />

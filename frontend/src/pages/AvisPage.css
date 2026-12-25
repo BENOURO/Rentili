@@ -1,0 +1,32 @@
+/* Le livre d'or : de grandes citations, la note en étoiles à huit branches */
+.livre-tete { background: var(--lampe); color: #14225c; }
+.livre-tete .wrap { display: grid; grid-template-columns: 1fr auto; gap: 30px 60px; align-items: end; padding-top: clamp(44px, 6vw, 84px); padding-bottom: clamp(38px, 5vw, 64px); }
+.livre-tete h1 { max-width: 9em; font-size: clamp(2.9rem, 1.8rem + 4.4vw, 5.6rem); }
+.livre-tete p { max-width: 36em; margin-bottom: 0; font-size: 1.1rem; } .livre-tete .btn { margin-top: 22px; background: #14225c; } .livre-tete .btn:hover:not(:disabled) { background: #0b5fd0; }
+.livre-note { display: grid; justify-items: end; gap: 7px; text-align: end; }
+.livre-note b { font: 400 clamp(5.6rem, 11vw, 10rem)/.78 var(--affiche); font-variant-numeric: tabular-nums; }
+.livre-note .stars { --etoile: #14225c; --etoile-vide: rgba(20, 34, 92, .22); font-size: 1.7rem; }
+
+.livre-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 44px; }
+.livre-outils .input { max-width: 400px; } .livre-outils .filtres { margin: 0; }
+.livre-objet { margin-bottom: 26px; } .livre-objet h2 { margin: 0; }
+.livre { columns: 2; column-gap: clamp(32px, 5vw, 76px); }
+.avis { break-inside: avoid; padding: 0 0 34px; margin-bottom: 34px; border-bottom: 1.5px solid var(--trait); }
+.avis blockquote { margin: 13px 0 18px; font-size: clamp(1.15rem, 1rem + .5vw, 1.4rem); line-height: 1.5; text-wrap: pretty; }
+.avis footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; }
+.avis footer b { display: block; font-weight: 600; } .avis footer .muted { font-size: .92rem; }
+.avis-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; } .avis-actions .report { margin: 0; }
+
+.stars { --etoile: #e8a00c; --etoile-vide: var(--ombre-2); display: inline-flex; gap: .16em; font-size: 1.3rem; }
+[data-theme="dark"] .stars { --etoile: #ffcf52; }
+.star { display: block; padding: 0; border: 0; background: none; color: var(--etoile-vide); font-size: inherit; line-height: 0; }
+.star.active { color: var(--etoile); }
+.star svg { width: 1em; height: 1em; fill: currentColor; }
+.stars.grandes { font-size: 2.6rem; }
+.stars.grandes .star { cursor: pointer; transition: transform .25s var(--ressort), color .1s; } .stars.grandes .star:hover { transform: rotate(22.5deg) scale(1.12); }
+
+.livre-ecrire { padding: clamp(48px, 6vw, 84px) 0; background: var(--ombre); }
+.livre-ecrire h2 { font-size: 2.4rem; }
+
+@media (max-width: 860px) { .livre { columns: 1; } }
+@media (max-width: 640px) { .livre-tete .wrap { grid-template-columns: 1fr; } .livre-note { justify-items: start; text-align: start; } .livre-outils .input { max-width: none; } }

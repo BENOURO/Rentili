@@ -3,7 +3,7 @@
   1. la porte : deux grands battants cloutés se referment sur l'écran, la clé tourne dans la serrure,
      et ils s'ouvrent sur la page suivante ;
   2. le bandeau de bienvenue (composant Bienvenue.jsx ; fichier nommé « arrivee » pour ne pas se confondre avec lui sous Windows) : « Bonsoir Yasmine » + ce qui attend, chiffres qui défilent ;
-  3. Zven arrive avec une phrase utile (Assistant.jsx).
+  3. Zven dit ce qu'il sait faire (Assistant.jsx).
   Le bandeau et Zven ne se montrent qu'une fois par connexion (drapeaux dans sessionStorage).
 */
 import { api } from '../api/client'
@@ -100,6 +100,7 @@ function envolerInitiales(initiales) {
   bulle.className = 'envol-initiales'
   bulle.textContent = initiales
   bulle.setAttribute('aria-hidden', 'true')
+  bulle.style.background = getComputedStyle(cible).backgroundColor // la couleur de sa porte
   document.body.appendChild(bulle)
   const dx = r.left + r.width / 2 - innerWidth / 2
   const dy = r.top + r.height / 2 - innerHeight / 2

@@ -3,12 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import Cloudee, { CLOUDEE_LIBRARY } from '../../components/Cloudee'
 import Field from '../../components/Field'
-import KirbyAside from '../../components/KirbyAside'
+import AuthCote from '../../components/AuthCote'
 import { useT } from '../../i18n'
 import { annoncerBienvenue, passerLaPorte } from '../../components/arrivee'
 import MotDePasse from '../../components/MotDePasse'
 import useMascotte from '../../components/useMascotte'
-import fondAuth from '../../assets/fond-inscription.webp'
 import GoogleButton from '../../avance/GoogleButton'
 
 const EMAIL_OK = /^\S+@\S+\.\S+$/
@@ -16,13 +15,6 @@ const DETOURNE = [-0.95, 0.25] // tête tournée à l'opposé du formulaire
 const HEUREUX = 'happy-drawn' // le visage dessiné de Cloudee
 
 /** US02 — Se connecter, avec Cloudee (le cousin de Kirby) qui réagit à chaque interaction. */
-// la porte s'ouvre depuis la mascotte (grande à côté du formulaire, ou petite sur téléphone)
-function depuisMascotte() {
-  const el = [...document.querySelectorAll('.kirby-scene, .kirby-mini')].find((e) => e.offsetParent !== null)
-  const r = el?.getBoundingClientRect()
-  return r ? [r.left + r.width / 2, r.top + r.height / 2] : [window.innerWidth / 2, window.innerHeight / 2]
-}
-
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -54,7 +46,7 @@ export default function LoginPage() {
       // la mascotte fait la fête, le formulaire s'efface, puis la porte s'ouvre sur la page suivante
       annoncerBienvenue('connexion')
       setSortie(true)
-      window.setTimeout(() => { const [x, y] = depuisMascotte(); passerLaPorte(x, y, () => navigate(from, { replace: true }), { initiales: user.initials }) }, 750)
+      window.setTimeout(() => passerLaPorte(() => navigate(from, { replace: true }), { initiales: user.initials }), 750)
     } catch (err) {
       setError(err.message)
       const n = echecs + 1
@@ -99,19 +91,9 @@ export default function LoginPage() {
 
   return (
     <div className={`auth${sortie ? ' sortie' : ''}`}>
-      <KirbyAside
-        ref={cloudee}
-        humeur={humeur}
-        avatar={Cloudee}
-        library={CLOUDEE_LIBRARY}
-        nom="Cloudee"
-        fond={fondAuth}
-        vif
-        titre={t('Content de vous revoir.')}
-        texte={t('Retrouvez vos annonces, vos réservations et vos messages là où vous les avez laissés.')}
-      />
+      <AuthCote ref={cloudee} humeur={humeur} avatar={Cloudee} library={CLOUDEE_LIBRARY} nom="Cloudee" mur="ocre" couleur="bleu" graine={3} />
       <div className="auth-main"><div className="box">
-        <div className="kirby-mini" aria-hidden="true">
+        <div className="auth-mini" aria-hidden="true">
           <Cloudee state={humeur.state} face={humeur.face} lookAt={humeur.lookAt} library={CLOUDEE_LIBRARY} size={72} />
           <p>{humeur.message}</p>
         </div>
@@ -126,11 +108,14 @@ export default function LoginPage() {
           <button className="btn block" disabled={busy || reussi !== null}>{busy ? t('Connexion…') : reussi !== null ? t('Connecté !') : t('Se connecter')}</button>
         </form>
         <GoogleButton redirect={from} />
-        <div className="demo-accounts"><b>{t('Comptes de démonstration')}</b> — {t('mot de passe')} <code>rentili2026</code><br />
-          {['yasmine@rentili.tn', 'karim@rentili.tn'].map((m) => (
-            <span key={m}><button type="button" className="demo-pick" onClick={() => prendreDemo(m)}><code>{m}</code></button> · </span>
-          ))}
-          admin : <button type="button" className="demo-pick" onClick={() => prendreDemo('admin@rentili.tn')}><code>admin@rentili.tn</code></button></div>
+        <div className="demo-accounts">
+          {t('Comptes de démonstration, mot de passe')} <code>rentili2026</code>
+          <div className="demo-liste">
+            {[['Yasmine', 'yasmine'], ['Karim', 'karim'], [t('Administrateur'), 'admin']].map(([nom, m]) => (
+              <button key={m} type="button" className="demo-pick" onClick={() => prendreDemo(`${m}@rentili.tn`)}>{nom}</button>
+            ))}
+          </div>
+        </div>
       </div></div>
     </div>
   )

@@ -5,6 +5,8 @@ import ReviewForm from '../components/reviews/ReviewForm'
 import ReviewHero from '../components/reviews/ReviewHero'
 import ReviewToolbar from '../components/reviews/ReviewToolbar'
 import { useAuth } from '../auth/AuthContext'
+import { useT } from '../i18n'
+import './AvisPage.css'
 import {
   createAvis,
   deleteAvis,
@@ -23,6 +25,7 @@ const emptyForm = {
 
 export default function AvisPage() {
   const { user } = useAuth()
+  const t = useT()
   const [searchParams, setSearchParams] = useSearchParams()
   const [reviews, setReviews] = useState([])
   const [search, setSearch] = useState('')
@@ -149,79 +152,52 @@ export default function AvisPage() {
     }
   }
 
+  const annonceChoisie = Number(searchParams.get('annonce'))
+  const nomAnnonce = visibleReviews[0]?.item ?? reviews.find((review) => review.annonce_id === annonceChoisie)?.item ?? t('Objet {n}', { n: annonceChoisie })
+
   return (
     <>
       <ReviewHero
         reviewCount={objectReviews.length}
         average={average}
         positiveCount={objectReviews.filter((review) => review.rating >= 4).length}
-      />
+      >
+        {(editingId || eligibleReservations.length > 0) && (
+          <button className="btn" type="button" onClick={() => {
+            if (!editingId && !form.reservation_id) {
+              const [premiere] = eligibleReservations
+              setForm((f) => ({ ...f, reservation_id: String(premiere.reservation_id), annonce_id: premiere.annonce_id }))
+            }
+            window.requestAnimationFrame(() => document.querySelector('#ajouter')?.scrollIntoView({ behavior: 'smooth' }))
+          }}>{t('Laisser un avis')}</button>
+        )}
+      </ReviewHero>
 
-      <section className="page" id="avis">
-          <div className="wrap">
-            <div className="page-head">
-              <div>
-                <p className="eyebrow">Communauté</p>
-                <h1>Les avis des locataires</h1>
-              </div>
-              <button
-                className="btn"
-                type="button"
-                onClick={() => document.querySelector('#ajouter')?.scrollIntoView({ behavior: 'smooth' })}
-                disabled={!editingId && eligibleReservations.length === 0}
-              >
-                + Ajouter un avis
-              </button>
-            </div>
+      <section className="wrap page" id="avis">
+        <ReviewToolbar search={search} filter={filter} onSearchChange={setSearch} onFilterChange={setFilter} />
 
-            <ReviewToolbar
-              search={search}
-              filter={filter}
-              onSearchChange={setSearch}
-              onFilterChange={setFilter}
-            />
-
-            {searchParams.get('annonce') && (
-              <div className="review-toolbar card">
-                <strong>
-                  Avis pour : {
-                    visibleReviews[0]?.item ??
-                    reviews.find((review) => review.annonce_id === Number(searchParams.get('annonce')))?.item ??
-                    `Objet ${searchParams.get('annonce')}`
-                  }
-                </strong>
-                <button
-                  className="btn ghost sm"
-                  type="button"
-                  onClick={() => setSearchParams({})}
-                >
-                  Voir tous les objets
-                </button>
-              </div>
-            )}
-
-            {error && <div className="alert" role="alert">{error}</div>}
-
-            {visibleReviews.length ? (
-              <div className="review-grid">
-                {visibleReviews.map((review) => (
-                  <ReviewCard
-                    key={review.id}
-                    review={review}
-                    canManage={Boolean(user && review.utilisateur_id === user.id)}
-                    onEdit={editReview}
-                    onDelete={deleteReview}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="empty">
-                <h3>Aucun avis trouvé</h3>
-                <p>Modifiez votre recherche ou ajoutez un nouvel avis.</p>
-              </div>
-            )}
+        {annonceChoisie > 0 && (
+          <div className="row livre-objet">
+            <h2>{t('Avis pour « {titre} »', { titre: nomAnnonce })}</h2>
+            <button className="btn ghost sm" type="button" onClick={() => setSearchParams({})}>{t('Voir tous les objets')}</button>
           </div>
-        </section>
+        )}
+
+        {error && <div className="alert" role="alert">{error}</div>}
+
+        {visibleReviews.length ? (
+          <div className="livre">
+            {visibleReviews.map((review) => (
+              <ReviewCard key={review.id} review={review} canManage={Boolean(user && review.utilisateur_id === user.id)} onEdit={editReview} onDelete={deleteReview} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty">
+            <h3>{t('Aucun avis trouvé')}</h3>
+            <p>{t('Essayez un autre mot, ou revenez après votre prochaine location.')}</p>
+          </div>
+        )}
+      </section>
 
       <ReviewForm
         editingId={editingId}

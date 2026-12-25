@@ -1,0 +1,53 @@
+/* Connexion, inscription, mot de passe : une porte à gauche, le formulaire à droite */
+.auth { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+.auth-cote { position: relative; display: grid; align-content: end; justify-items: center; gap: 22px; padding: 36px 24px 0; overflow: hidden; background: var(--lampe); }
+.auth-cote.mur-vert { background: #11835a; } .auth-cote.mur-rose { background: var(--bougain); }
+.auth-cote::after { content: ""; position: absolute; inset: auto 0 0; height: 26px; background: repeating-linear-gradient(90deg, #f3e8d2 0 116px, #d5c3a0 116px 119px); }
+[data-theme="dark"] .auth-cote { background: #2a2f63; } [data-theme="dark"] .auth-cote.mur-vert { background: #12463f; } [data-theme="dark"] .auth-cote.mur-rose { background: #5a1d52; }
+.auth-porte { width: min(76%, 40vh, 380px); margin-bottom: 26px; z-index: 1; --pierre: #fbe9c8; --dedans: #fff7e2; }
+.mur-vert .auth-porte { --pierre: #f3dcb0; }
+.auth-mascotte { align-self: center; justify-self: center; margin-top: 26%; width: 100%; display: grid; place-items: center; }
+.auth-mascotte svg { max-width: 92%; height: auto; }
+.auth-porte .battant { transition: transform .8s cubic-bezier(.4, 0, .1, 1); }
+.porte-ouverte .auth-porte .battant.g { transform: rotateY(76deg); } .porte-ouverte .auth-porte .battant.d { transform: rotateY(-76deg); }
+.porte-grande .auth-porte .battant.g { transform: rotateY(90deg); } .porte-grande .auth-porte .battant.d { transform: rotateY(-90deg); }
+.porte-entrouverte .auth-porte .battant.g { transform: rotateY(38deg); } .porte-entrouverte .auth-porte .battant.d { transform: rotateY(-38deg); }
+.porte-claque .auth-porte .battant.g { transform: rotateY(58deg); animation: claquer-g .55s ease-out; } .porte-claque .auth-porte .battant.d { transform: rotateY(-58deg); animation: claquer-d .55s ease-out; }
+@keyframes claquer-g { 30% { transform: rotateY(0); } 46% { transform: rotateY(9deg); } 58% { transform: rotateY(0); } }
+@keyframes claquer-d { 30% { transform: rotateY(0); } 46% { transform: rotateY(-9deg); } 58% { transform: rotateY(0); } }
+.auth-bulle { position: relative; z-index: 2; margin: 0; padding: 14px 22px; max-width: 340px; border-radius: 18px; background: #fff; color: #14225c; font-weight: 500; font-size: 1.06rem; line-height: 1.4; text-align: center; animation: surgir .4s var(--ressort); }
+.auth-bulle::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); border: 11px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translateX(-50%); }
+
+.auth-main { display: grid; align-items: center; justify-items: center; padding: 48px clamp(16px, 4vw, 40px); }
+.auth-main .box { width: 100%; max-width: 460px; }
+.auth-main h1 { font-size: clamp(2.7rem, 2rem + 2.2vw, 4rem); }
+.auth.sortie .auth-main { animation: s-effacer .5s ease-in forwards; }
+@keyframes s-effacer { to { opacity: 0; transform: translateY(-16px); } }
+.mdp { position: relative; } .mdp .input { padding-inline-end: 98px; }
+.mdp-voir { position: absolute; inset-inline-end: 6px; top: 6px; bottom: 6px; padding: 0 13px; border: 0; border-radius: 9px; background: var(--ombre); color: var(--encre-2); font: 500 .88rem var(--texte); cursor: pointer; }
+.mdp-voir:hover { background: var(--ombre-2); color: var(--encre); }
+.demo-accounts { margin-top: 30px; padding-top: 20px; border-top: 2px dashed var(--trait); font-size: .92rem; color: var(--encre-2); }
+.demo-accounts code { font: 600 .95em var(--texte); color: var(--encre); }
+.demo-liste { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.demo-pick { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--ombre); color: var(--encre); font: 500 .92rem var(--texte); cursor: pointer; }
+.demo-pick:hover { background: var(--bleu-voile); }
+
+/* la clé qu'on taille à l'inscription */
+.cle-en-cours { width: min(100%, 330px); margin: 4px 0 24px; }
+.cle-en-cours svg { display: block; width: 100%; overflow: visible; }
+.cle-en-cours :is(circle, path) { fill: none; stroke: #f0ab1f; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.cle-en-cours .dent { stroke-linecap: butt; stroke: var(--ombre-2); stroke-width: 11; transition: stroke .25s; }
+.cle-en-cours .dent.taillee { stroke: #f0ab1f; animation: tailler .45s var(--ressort); transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes tailler { from { transform: scaleY(0); } }
+.cle-en-cours.finie svg { animation: tourner-cle 1s var(--ressort); }
+@keyframes tourner-cle { 40% { transform: rotate(-7deg) scale(1.05); } }
+
+/* téléphone : la mascotte passe au-dessus du formulaire */
+.auth-mini { display: none; }
+@media (max-width: 900px) {
+  .auth { grid-template-columns: 1fr; min-height: 0; } .auth-cote { display: none; }
+  .auth-main { padding-top: 22px; }
+  .auth-mini { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding: 10px 18px 10px 10px; border-radius: 18px; background: var(--lampe-voile); }
+  .auth-mini > :first-child { flex: none; width: 72px; } .auth-mini p { margin: 0; font-weight: 500; line-height: 1.35; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-porte .battant { transition: none; animation: none !important; } .auth-bulle, .dent, .cle-en-cours svg, .auth.sortie .auth-main { animation: none !important; } }

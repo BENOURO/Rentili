@@ -14,6 +14,8 @@ import SignalerButton from '../../avance/SignalerButton'
 import CoeurFavori from '../../components/CoeurFavori'
 import BadgeVerifie from '../../components/BadgeVerifie'
 import { SqAnnonce } from '../../components/Squelettes'
+import Avatar from '../../components/Avatar'
+import { porteCategorie, styleCouleur } from '../../components/porte/couleurs'
 import { useT } from '../../i18n'
 
 /** Détail d'un objet et formulaire de demande de réservation (US21). */
@@ -24,6 +26,7 @@ export default function AnnoncePage() {
   const navigate = useNavigate()
   const t = useT()
   const [annonce, setAnnonce] = useState(undefined)
+  const [vue, setVue] = useState(0) // la photo affichée en grand
 
   const charger = useCallback(() => api(`/reservations/annonces/${id}/`).then(setAnnonce).catch(() => setAnnonce(null)), [id])
   useEffect(() => { charger() }, [charger])
@@ -44,37 +47,63 @@ export default function AnnoncePage() {
 
   const proprietaire = user?.id === annonce.proprietaire.id
 
+  const photos = annonce.photos || []
+  const grande = photos[Math.min(vue, photos.length - 1)]
+  const { proprietaire: hote } = annonce
+
   return (
-    <div className="wrap page">
-      <p className="small"><Link className="muted" to="/annonces">← {t('Tous les objets')}</Link></p>
+    <div className="wrap page page-objet" style={styleCouleur(porteCategorie(annonce.categorie?.nom).couleur)}>
       <div className="annonce-layout">
-        <div className="card">
-          {annonce.photos?.length > 0 && <div className="detail-photos">{annonce.photos.map((p, k) => <img key={p.id} src={p.image} alt={annonce.titre} style={k === 0 ? { viewTransitionName: `photo-annonce-${annonce.id}` } : undefined} />)}</div>}
-          {annonce.categorie && <span className="tag">{t(annonce.categorie.nom)}</span>}
-          <div className="titre-annonce"><h1 style={{ marginTop: 10 }}>{annonce.titre}</h1><CoeurFavori annonce={annonce} grand /></div>
-          <p className="muted">{annonce.ville} · {t('proposé par')} {user ? <Link to={`/membres/${annonce.proprietaire.id}`}>{annonce.proprietaire.display_name}</Link> : annonce.proprietaire.display_name}{annonce.proprietaire.verifie && <> <BadgeVerifie /></>}
-            {annonce.libre_aujourdhui && <> · <span className="dispo-auj">{t("Disponible aujourd'hui")}</span></>}</p>
-          <div className="facts">
-            <div className="fact"><span className="muted small">{t('Prix')}</span><b>{dt(annonce.prix_jour)}</b><span className="muted small">{t('par jour')}</span></div>
-            <div className="fact"><span className="muted small">{t('Caution')}</span><b>{dt(annonce.caution)}</b><span className="muted small">{t('rendue au retour')}</span></div>
-            <div className="fact"><span className="muted small">{t('Ville')}</span><b>{annonce.ville || '—'}</b></div>
+        <div className="annonce-vue">
+          {/* la photo dans l'embrasure, sur un mur de la couleur de sa catégorie */}
+          <div className="vitrine">
+            <Link className="vitrine-retour" to="/annonces">{t('Tous les objets')}</Link>
+            <div className="vitrine-arche">
+              {grande ? <img key={grande.id} src={grande.image} alt={annonce.titre} style={vue === 0 ? { viewTransitionName: `photo-annonce-${annonce.id}` } : undefined} /> : <span className="vitrine-vide">{annonce.titre[0]}</span>}
+            </div>
+            <CoeurFavori annonce={annonce} grand />
           </div>
-          {annonce.description && <p className="pre">{annonce.description}</p>}
-          <h3>{t('Disponibilités')}</h3>
-          <Calendrier annonce={annonce} proprietaire={proprietaire} onChange={charger} />
-          <SentimentResume resume={annonce.avis_resume} />
-          {annonce.avis_resume?.total > 0 && <p className="small"><Link to={`/avis?annonce=${annonce.id}`}>{t('Lire les avis')}</Link></p>}
-          <div style={{ marginTop: 20 }}>
-            <ContactButton listingId={annonce.id} listingTitle={annonce.titre} ownerId={annonce.proprietaire.id} />
+          {photos.length > 1 && (
+            <div className="vitrine-vignettes" role="group" aria-label={t('Photos')}>
+              {photos.map((p, k) => <button key={p.id} type="button" aria-pressed={k === vue} aria-label={t('Photo {n}', { n: k + 1 })} onClick={() => setVue(k)}><img src={p.image} alt="" /></button>)}
+            </div>
+          )}
+        </div>
+
+        <div className="annonce-cote">
+          {annonce.categorie && <Link className="annonce-categorie" to={`/annonces?categorie=${annonce.categorie.id}`}>{t(annonce.categorie.nom)}</Link>}
+          <h1>{annonce.titre}</h1>
+          <div className="annonce-hote">
+            <Avatar user={hote} />
+            <span>
+              {t('Chez')} {user ? <Link to={`/membres/${hote.id}`}>{hote.display_name}</Link> : <b>{hote.display_name}</b>}{hote.verifie && <> <BadgeVerifie /></>}
+              <small>{annonce.ville}{annonce.libre_aujourdhui && <span className="seuil-etat libre">{t("Libre aujourd'hui")}</span>}</small>
+            </span>
           </div>
-          {!proprietaire && <SignalerButton type="ANNONCE" id={annonce.id} label={t('Signaler cette annonce')} />}
-          {proprietaire && <div className="resa-actions" style={{ marginTop: 16 }}>
+          <div className="annonce-prix">
+            <span className="prix">{dt(annonce.prix_jour)} <small>{t('par jour')}</small></span>
+            <span>{t('Caution de {m}, rendue au retour', { m: dt(annonce.caution) })}</span>
+          </div>
+          <ReservationForm annonce={annonce} />
+          <div className="annonce-contact"><ContactButton listingId={annonce.id} listingTitle={annonce.titre} ownerId={hote.id} /></div>
+          {proprietaire && <div className="resa-actions">
             <Link className="btn ghost" to={`/annonces/${annonce.id}/modifier`}>{t('Modifier')}</Link>
             <Link className="btn ghost" to={`/annonces/${annonce.id}/statistiques`}>{t('Statistiques ({n} vues)', { n: annonce.vues })}</Link>
             <button className="btn danger" onClick={supprimer}>{t('Supprimer / archiver')}</button>
           </div>}
         </div>
-        <ReservationForm annonce={annonce} />
+
+        <div className="annonce-details">
+          {annonce.description && <section><h2>{t("L'objet")}</h2><p className="pre">{annonce.description}</p></section>}
+          <section><h2>{t('Disponibilités')}</h2><Calendrier annonce={annonce} proprietaire={proprietaire} onChange={charger} /></section>
+          {annonce.avis_resume?.total > 0 && (
+            <section>
+              <SentimentResume resume={annonce.avis_resume} />
+              <p><Link to={`/avis?annonce=${annonce.id}`}>{t('Lire les avis')}</Link></p>
+            </section>
+          )}
+          {!proprietaire && <SignalerButton type="ANNONCE" id={annonce.id} label={t('Signaler cette annonce')} />}
+        </div>
       </div>
     </div>
   )

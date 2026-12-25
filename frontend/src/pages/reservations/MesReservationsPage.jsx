@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import { useT } from '../../i18n'
 import { STATUTS } from './format'
 import ReservationCard from './ReservationCard'
+import Porte from '../../components/porte/Porte'
 import './reservations.css'
 
 const VUES = {
@@ -85,12 +86,13 @@ export default function MesReservationsPage() {
           const n = listes[k]?.length
           return (
             <button key={k} role="tab" aria-selected={vue === k} className={vue === k ? 'on' : ''} onClick={() => choisir(k)}>
-              <span className="resa-onglet-titre">
+              <Porte couleur={k === 'recues' ? 'ocre' : 'bleu'} graine={k === 'recues' ? 5 : 17} ouverte={vue === k} />
+              <span className="resa-onglet-mot"><span className="resa-onglet-titre">
                 {t(v.titre)}
                 {n != null && <span className="resa-compte">{n}</span>}
                 {k === 'recues' && aTraiter > 0 && <span className="resa-pastille" title={t('{n} à traiter', { n: aTraiter })}>{aTraiter}</span>}
               </span>
-              <span className="resa-onglet-aide">{t(v.aide)}</span>
+              <span className="resa-onglet-aide">{t(v.aide)}</span></span>
             </button>
           )
         })}
@@ -101,7 +103,6 @@ export default function MesReservationsPage() {
           <span className="resa-a-traiter-point" aria-hidden="true" />
           <span>
             <b>{aTraiter > 1 ? t('{n} demandes attendent votre réponse', { n: aTraiter }) : t('1 demande attend votre réponse')}</b>
-            <span className="muted"> — {t('acceptez ou refusez-les rapidement pour ne pas faire attendre les membres.')}</span>
           </span>
           <button type="button" className="btn sm" onClick={() => choisir('recues', 'EN_ATTENTE')}>{t('Voir les demandes')}</button>
         </div>

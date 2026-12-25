@@ -93,7 +93,7 @@ function Fenetre({ fermer }) {
       ...autresLangues.map((l) => ({ cle: `l${l.code}`, titre: t('Langue : {nom}', { nom: l.nom || l.code }), mots: `langue language ${l.code} ${l.nom || ''}`, ico: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', faire: () => changerLangue(l.code) })),
     ].filter((a) => correspond(`${a.titre} ${a.mots}`)).map((a) => ({ ...a, groupe: t('Actions') }))
     const trouves = q.trim().length >= 2 && !user?.is_staff ? objets.map((o) => ({
-      cle: `o${o.id}`, groupe: t('Objets'), titre: o.titre, detail: `${o.ville} · ${Number(o.prix_jour)} DT ${t('/ jour')}`,
+      cle: `o${o.id}`, groupe: t('Objets'), titre: o.titre, detail: `${o.ville}, ${Number(o.prix_jour)} DT ${t('/ jour')}`,
       photo: o.photos?.[0]?.image, faire: () => navigate(`/annonces/${o.id}`),
     })) : []
     return [...trouves, ...pages, ...actions]
@@ -140,7 +140,7 @@ function Fenetre({ fermer }) {
             )
           })}
         </ul>
-        <p className="palette-pied"><kbd>↑</kbd><kbd>↓</kbd> {t('choisir')} · <kbd>↵</kbd> {t('ouvrir')} · <kbd>Ctrl</kbd>+<kbd>K</kbd> {t('à tout moment')}</p>
+        <p className="palette-pied"><kbd>↑</kbd><kbd>↓</kbd> {t('choisir')} <kbd>↵</kbd> {t('ouvrir')} <kbd>Ctrl</kbd>+<kbd>K</kbd> {t('à tout moment')}</p>
       </div>
     </div>
   )

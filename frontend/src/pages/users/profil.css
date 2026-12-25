@@ -1,117 +1,78 @@
-/* ---- Profil : bannière qui suit l'heure, chiffres, anneau, courbe des gains, badges ---- */
+/* Les membres derrière leur porte, le profil « ma porte », les pages de compte */
+.member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 44px clamp(18px, 3vw, 40px); }
+.membre-porte { display: block; text-decoration: none; }
+.membre-seuil { position: relative; display: block; }
+.membre-seuil .porte { --dedans: #ffdf94; }
+.membre-seuil .avatar { position: absolute; left: 50%; top: 47%; width: 46%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); font: 400 clamp(1.4rem, 2.2vw, 2rem)/1 var(--affiche); padding-top: .1em; box-shadow: 0 0 0 5px var(--pierre), 0 6px 16px rgba(10, 18, 60, .4); transition: transform .5s var(--ressort); }
+.membre-seuil .avatar:has(img) { padding: 0; }
+.membre-porte:is(:hover, :focus-visible) .battant.g { transform: rotateY(74deg); }
+.membre-porte:is(:hover, :focus-visible) .battant.d { transform: rotateY(-74deg); }
+.membre-porte:is(:hover, :focus-visible) .avatar { transform: translate(-50%, -50%) scale(1.16); } /* il vient sur le pas de la porte */
+.membre-texte { display: grid; gap: 1px; margin-top: 14px; line-height: 1.4; }
+.membre-texte b { font-weight: 600; font-size: 1.08rem; } .membre-texte span:not(.verifie):not(.sr-only) { color: var(--encre-2); font-size: .95rem; } .membre-texte small { color: var(--brume); font-size: .84rem; }
 
-.profil-banniere { position: relative; overflow: hidden; display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
-  padding: 26px 28px; border-radius: 20px; margin-bottom: 22px; color: #2a1d14; isolation: isolate;
-  transition: background 1.2s ease, color .6s; }
-.profil-banniere > * { position: relative; z-index: 1; }
-.profil-banniere .salut { margin: 0 0 2px; font-weight: 600; font-size: .92rem; opacity: .85; }
-.profil-banniere h1 { color: inherit; }
-.profil-banniere .btn.ghost { background: rgba(255, 255, 255, .72); border-color: rgba(255, 255, 255, .5); color: #2a1d14; backdrop-filter: blur(6px); }
-.profil-banniere .btn.ghost:hover { background: #fff; }
-.profil-banniere .ciel { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.profil-banniere .astre { position: absolute; width: 74px; height: 74px; border-radius: 50%; inset-inline-end: 160px; top: 18px; }
-.profil-banniere .etoiles { position: absolute; inset: 0; opacity: 0; }
+/* ---- L'en-tête d'un profil : une façade sous le ciel du moment ---- */
+.profil-tete { position: relative; overflow: hidden; background: var(--ciel, #cfe5fb); }
+.profil-tete > .wrap { position: relative; display: grid; grid-template-columns: 236px 1fr; gap: clamp(28px, 5vw, 72px); align-items: end; padding-top: 52px; }
+.profil-tete::after { content: ""; position: absolute; inset: auto 0 0; height: 16px; background: var(--pierre); }
+.profil-porte { width: 100%; margin-bottom: 16px; z-index: 1; cursor: pointer; --dedans: #ffe9b8; }
+.chez-lui { display: grid; place-items: center; width: 100%; height: 100%; padding-top: 22%; }
+.chez-lui .avatar { width: 62%; height: auto; aspect-ratio: 1; font: 400 3.2rem/1 var(--affiche); padding-top: .1em; } .chez-lui .avatar:has(img) { padding: 0; }
+.profil-mot { position: relative; z-index: 1; padding-bottom: 58px; color: var(--sur-ciel, #14225c); }
+.profil-mot > p { margin: 0; font-size: 1.12rem; }
+.profil-mot h1 { margin: .08em 0 .12em; font-size: clamp(2.8rem, 1.8rem + 4vw, 5.4rem); }
+.profil-lieu { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; }
+.profil-mot .row { margin-top: 24px; }
+.profil-mot .verifie { color: inherit; font-size: 1rem; }
+.ciel .astre { position: absolute; inset-inline-end: 12%; top: 46px; width: 96px; height: 96px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 0 26px rgba(255, 243, 196, .3), 0 0 0 58px rgba(255, 243, 196, .16); }
+.moment-matin { --ciel: #ffd9a3; } .moment-matin .astre { top: 150px; animation: lever 2.4s var(--glisse) both; }
+.moment-jour { --ciel: #bfdefb; }
+.moment-soir { --ciel: #e8687e; --sur-ciel: #fff; } .moment-soir .astre { top: 170px; background: #ffd06b; box-shadow: 0 0 0 26px rgba(255, 208, 107, .3), 0 0 0 58px rgba(255, 208, 107, .15); animation: coucher 2.4s var(--glisse) both; }
+.moment-nuit { --ciel: #0b1440; --sur-ciel: #fff; }
+.moment-nuit .astre { background: transparent; box-shadow: inset -20px -8px 0 0 #f4f0dc; }
+.moment-nuit .ciel { position: absolute; inset: 0; background-image: radial-gradient(1.6px 1.6px at 12% 20%, #fff, transparent), radial-gradient(1.2px 1.2px at 31% 58%, #fff, transparent), radial-gradient(1.8px 1.8px at 46% 24%, #fff, transparent), radial-gradient(1.2px 1.2px at 58% 44%, #fff, transparent), radial-gradient(1.6px 1.6px at 70% 14%, #fff, transparent), radial-gradient(1.4px 1.4px at 93% 62%, #fff, transparent), radial-gradient(1.2px 1.2px at 78% 74%, #fff, transparent); }
+@keyframes lever { from { transform: translateY(90px); opacity: 0; } } @keyframes coucher { from { transform: translateY(-80px); } }
+[data-theme="dark"] .profil-tete:not(.moment-nuit) { --ciel: #0b1440; --sur-ciel: #fff; } [data-theme="dark"] .profil-tete .astre { background: transparent; box-shadow: inset -20px -8px 0 0 #f4f0dc; }
 
-/* matin : lumière dorée, soleil qui se lève */
-.moment-matin { background: linear-gradient(120deg, #ffe3b8 0%, #ffd2a8 45%, #f9e7c9 100%); }
-.moment-matin .astre { background: radial-gradient(circle, #fff6d6 0 38%, #ffd36b 60%, rgba(255, 211, 107, 0) 72%); animation: lever 2.4s ease-out both; }
-/* journée : ciel clair */
-.moment-jour { background: linear-gradient(120deg, #dff0fb 0%, #f4f0e4 60%, #fde9d6 100%); }
-.moment-jour .astre { background: radial-gradient(circle, #fffbe8 0 34%, #ffe08a 58%, rgba(255, 224, 138, 0) 72%); animation: briller 6s ease-in-out infinite; }
-/* soir : orange et rose, soleil qui descend */
-.moment-soir { background: linear-gradient(120deg, #f7b27a 0%, #ec8a6a 48%, #b9658a 100%); color: #fff; }
-.moment-soir .astre { top: 46px; background: radial-gradient(circle, #fff1c9 0 34%, #ffb45c 58%, rgba(255, 180, 92, 0) 72%); animation: coucher 2.4s ease-out both; }
-.moment-soir .btn.ghost { color: #5a2a1c; }
-/* nuit : la peinture lune et étoiles */
-.moment-nuit { background: #10162a var(--fond-nuit) center 35% / cover; color: #fff; }
-.moment-nuit::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, rgba(10, 14, 30, .72), rgba(10, 14, 30, .25)); }
-.moment-nuit .astre { display: none; }
-.moment-nuit .etoiles { opacity: 1; z-index: 1;
-  background-image: radial-gradient(1.5px 1.5px at 12% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 52% 30%, #fff, transparent), radial-gradient(1px 1px at 68% 62%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 84% 18%, #fff, transparent), radial-gradient(1px 1px at 92% 74%, #fff, transparent);
-  animation: scintiller 3.2s ease-in-out infinite alternate; }
-.moment-nuit .btn.ghost { color: #10162a; }
+.profil h2 { margin-bottom: .35em; }
+.profil .kpi b { font-size: 3.6rem; }
+.profil-duo { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 5vw, 72px); margin: 60px 0 70px; align-items: center; }
+.profil-anneau { display: flex; align-items: center; gap: 28px; }
+.anneau { position: relative; flex: none; width: 158px; height: 158px; }
+.anneau circle { fill: var(--trait); transition: fill .2s, r .25s var(--ressort); } .anneau circle.plante { fill: var(--bleu-texte); r: 4.2px; }
+.anneau b { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; font: 400 3rem/1 var(--affiche); padding-top: .12em; } .anneau b small { font-size: .5em; }
+.etapes { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.etapes a { display: inline-flex; align-items: center; gap: 11px; min-height: 36px; text-underline-offset: 4px; }
+.etapes a::before { content: ""; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid var(--trait); }
+.profil-courbe p b { font: 400 1.8rem/1 var(--affiche); }
+.courbe { display: block; width: 100%; height: auto; overflow: visible; }
+.courbe-aire { fill: var(--bleu-voile); animation: devoiler 1.2s .3s var(--glisse) both; }
+.courbe-ligne { fill: none; stroke: var(--bleu-texte); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: tracer 1.3s .15s cubic-bezier(.5, 0, .2, 1) forwards; }
+@keyframes devoiler { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } @keyframes tracer { to { stroke-dashoffset: 0; } }
+.courbe-point circle { fill: var(--encre); } .courbe-point text { fill: var(--brume); font-size: 12px; }
+.badges-profil { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 30px 20px; margin: 26px 0 0; padding: 0; list-style: none; }
+.badge-p { display: grid; justify-items: start; gap: 2px; }
+.badge-p b { margin-top: 12px; font-weight: 600; } .badge-p small { color: var(--brume); font-size: .88rem; }
+.badge-panneau { display: block; width: 100%; max-width: 172px; aspect-ratio: 1; border-radius: 50% 50% 10px 10px; background: var(--ombre); box-shadow: inset 0 0 0 1.5px var(--trait); }
+.badge-panneau svg { width: 100%; height: 100%; } .badge-panneau .clou { stroke: var(--trait); stroke-width: 3.6; } .badge-panneau .clou.gros { stroke-width: 9; } .badge-panneau .clou-reflet { display: none; }
+.badge-p.obtenu .badge-panneau { background: linear-gradient(160deg, var(--porte-clair) -30%, transparent 46%), var(--porte); box-shadow: 0 0 0 6px var(--pierre); margin: 6px 6px 0; max-width: 160px; }
+.badge-p.obtenu .clou { stroke: #0d1438; } .badge-p.obtenu .clou-reflet { display: block; stroke-width: 1; }
+.badge-p.obtenu small { color: var(--feuille); font-weight: 500; } [data-theme="dark"] .badge-p.obtenu small { color: #6fe0b1; }
+.badge-jauge { width: 100%; max-width: 172px; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--ombre-2); } .badge-jauge span { display: block; height: 100%; border-radius: inherit; background: var(--bleu); }
+.badge-p.nouveau .badge-panneau { animation: clouer 1s var(--ressort) both; }
+@keyframes clouer { 0% { transform: scale(.4) rotate(-14deg); opacity: 0; } 55% { transform: scale(1.12) rotate(3deg); opacity: 1; } }
+.profil-infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px clamp(28px, 4vw, 60px); margin-top: 84px; }
+.profil-infos h2 { font-size: 1.6rem; }
+.profil-infos dl { margin: 0 0 14px; } .profil-infos dt { color: var(--brume); font-size: .9rem; } .profil-infos dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+.profil-liens { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 70px 0 0; color: var(--brume); max-width: none; }
 
-@keyframes lever { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes coucher { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes briller { 50% { transform: scale(1.08); filter: brightness(1.06); } }
-@keyframes scintiller { from { opacity: .45; } to { opacity: 1; } }
-
-/* chiffres qui comptent */
-.chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-.chiffre { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
-  display: flex; flex-direction: column; gap: 2px; animation: monter .55s cubic-bezier(.2, .8, .2, 1) both; min-height: 92px; }
-.chiffre:nth-child(2) { animation-delay: .08s; } .chiffre:nth-child(3) { animation-delay: .16s; } .chiffre:nth-child(4) { animation-delay: .24s; }
-.chiffre b { font: 700 1.75rem/1.1 var(--serif); font-variant-numeric: tabular-nums; }
-.chiffre span:last-child { color: var(--muted); font-size: .85rem; }
-.chiffre-ico { font-size: 1.15rem; }
-.chiffre.sq-bloc { background: linear-gradient(90deg, var(--sand-2), var(--card), var(--sand-2)); background-size: 200% 100%; animation: sq-onde 1.2s linear infinite; }
-@keyframes monter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes sq-onde { to { background-position: -200% 0; } }
-
-.profil-duo { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; margin-bottom: 18px; }
-.profil-duo .card { margin: 0; }
-
-/* anneau */
-.profil-anneau { display: flex; gap: 20px; align-items: center; }
-.anneau { position: relative; width: 120px; height: 120px; flex: none; }
-.anneau svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.anneau circle { fill: none; stroke-width: 10; stroke-linecap: round; }
-.anneau-fond { stroke: var(--sand-2); }
-.anneau-plein { stroke: var(--terra); stroke-dasharray: 100; transition: stroke-dashoffset 1.3s cubic-bezier(.3, .8, .2, 1); }
-.anneau-plein.complet { stroke: var(--olive); }
-.anneau > span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
-.anneau b { font: 700 1.5rem var(--serif); font-variant-numeric: tabular-nums; }
-.anneau small { color: var(--muted); font-size: .75rem; }
-.etapes { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .9rem; }
-.etapes li { display: flex; align-items: center; gap: 8px; }
-.etapes li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
-
-/* courbe des gains */
-.courbe { width: 100%; height: auto; margin-top: 8px; overflow: visible; }
-.courbe-ligne { fill: none; stroke: var(--terra); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 1; stroke-dashoffset: 1; animation: dessiner 1.4s .15s cubic-bezier(.5, 0, .2, 1) forwards; }
-.courbe-aire { opacity: 0; animation: apparaitre .8s 1s ease forwards; }
-.courbe-point circle { fill: var(--card); stroke: var(--terra); stroke-width: 2.5; }
-.courbe-point { opacity: 0; animation: apparaitre .35s ease forwards; }
-.courbe-point text { font-size: 10px; fill: var(--muted); text-transform: capitalize; }
-.profil-courbe.vide { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
-.ink { color: var(--ink); }
-@keyframes dessiner { to { stroke-dashoffset: 0; } }
-@keyframes apparaitre { to { opacity: 1; } }
-
-/* badges */
-.badges-profil { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-.badge-p { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
-  padding: 14px 10px 12px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); animation: monter .5s both; }
-.badge-p b { font-size: .88rem; color: inherit; }
-.badge-p small { font-size: .75rem; }
-.badge-medaille { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--sand-2); margin-bottom: 4px; }
-.badge-medaille svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.badge-p.obtenu { border-style: solid; border-color: transparent; background: var(--terra-soft); color: var(--ink); }
-.badge-p.obtenu .badge-medaille { background: linear-gradient(135deg, #f6c36a, #c4552b); color: #fff; box-shadow: 0 4px 14px rgba(196, 85, 43, .35); }
-.badge-jauge { width: 70%; height: 4px; border-radius: 4px; background: var(--sand-2); overflow: hidden; }
-.badge-jauge span { display: block; height: 100%; background: var(--terra); border-radius: inherit; }
-/* nouveau badge : il saute, puis un reflet le traverse */
-.badge-p.nouveau { animation: badge-saut .9s cubic-bezier(.3, 1.6, .4, 1) both; }
-.badge-p.nouveau::after { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 40%; transform: rotate(20deg);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent); animation: reflet 1.4s .5s ease-in-out 2; }
-@keyframes badge-saut { 0% { transform: scale(.4) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.12) rotate(3deg); opacity: 1; } 100% { transform: none; } }
-@keyframes reflet { to { inset-inline-start: 130%; } }
-
-@media (max-width: 820px) {
-  .chiffres { grid-template-columns: repeat(2, 1fr); }
-  .profil-duo { grid-template-columns: 1fr; }
-  .profil-banniere .astre { inset-inline-end: 24px; }
-}
+@media (max-width: 860px) { .profil-duo { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
-  .profil-banniere { padding: 20px; gap: 14px; }
-  .profil-banniere .grow { flex: 1 1 calc(100% - 100px); min-width: 0; }
-  .profil-banniere > .btn { width: 100%; }
-  .profil-anneau { flex-direction: column; text-align: center; }
+  .member-grid { grid-template-columns: repeat(2, 1fr); gap: 34px 22px; }
+  .profil-tete > .wrap { grid-template-columns: 118px 1fr; gap: 20px; padding-top: 30px; }
+  .profil-mot { padding-bottom: 34px; } .profil-mot h1 { font-size: 2.3rem; } .profil-mot > p { font-size: .95rem; } .profil-mot .row { margin-top: 14px; gap: 8px; } .profil-mot .btn { min-height: 42px; padding: 8px 18px; font-size: .92rem; }
+  .chez-lui .avatar { font-size: 1.7rem; } .ciel .astre { width: 54px; height: 54px; top: 20px !important; }
+  .profil .kpi b { font-size: 2.6rem; } .anneau { width: 124px; height: 124px; } .anneau b { font-size: 2.3rem; }
+  .badges-profil { grid-template-columns: repeat(2, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .profil-banniere *, .chiffre, .badge-p, .courbe-ligne, .courbe-aire, .courbe-point { animation: none !important; }
-  .courbe-ligne { stroke-dashoffset: 0; } .courbe-aire, .courbe-point { opacity: 1; }
-}
+@media (prefers-reduced-motion: reduce) { .astre, .courbe-aire, .courbe-ligne, .badge-p.nouveau .badge-panneau { animation: none !important; } .courbe-ligne { stroke-dashoffset: 0; } .anneau circle, .membre-seuil .avatar { transition: none; } }

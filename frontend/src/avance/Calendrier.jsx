@@ -2,14 +2,18 @@ import { useMemo, useState } from 'react'
 import { api } from '../api/client'
 import { useToast } from '../components/Toast'
 import { periode } from '../pages/reservations/format'
+import { useLocale, useT } from '../i18n'
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const dans = (jour, p) => jour >= p.date_debut && jour <= p.date_fin
-const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 
 /** US27 — Calendrier de disponibilité. Le propriétaire bloque une période en cliquant le premier puis le dernier jour. */
 export default function Calendrier({ annonce, proprietaire, onChange }) {
   const notify = useToast()
+  const t = useT()
+  const locale = useLocale()
+  // lundi 1er janvier 2024 : le nom court des sept jours dans la langue choisie
+  const jours = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: 'narrow' }))
   const [mois, setMois] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [sel, setSel] = useState([])
   const [motif, setMotif] = useState('')
@@ -40,7 +44,7 @@ export default function Calendrier({ annonce, proprietaire, onChange }) {
     setBusy(true)
     try {
       await api(`/reservations/annonces/${annonce.id}/indisponibilites/`, { method: 'POST', body: { date_debut: a, date_fin: b, motif } })
-      notify('Période bloquée : elle ne peut plus être réservée.')
+      notify(t('Période bloquée : elle ne peut plus être réservée.'))
       setSel([]); setMotif(''); onChange()
     } catch (err) {
       const f = err.fields
@@ -50,7 +54,7 @@ export default function Calendrier({ annonce, proprietaire, onChange }) {
 
   async function debloquer(id) {
     await api(`/reservations/annonces/${annonce.id}/indisponibilites/${id}/`, { method: 'DELETE' })
-    notify('Période débloquée.'); onChange()
+    notify(t('Période débloquée.')); onChange()
   }
 
   const changer = (n) => setMois((m) => new Date(m.getFullYear(), m.getMonth() + n, 1))
@@ -60,12 +64,12 @@ export default function Calendrier({ annonce, proprietaire, onChange }) {
     <div>
       <div className="cal">
         <div className="cal-head">
-          <button type="button" className="btn ghost sm" onClick={() => changer(-1)} disabled={premierMois} aria-label="Mois précédent">←</button>
-          <b>{mois.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</b>
-          <button type="button" className="btn ghost sm" onClick={() => changer(1)} aria-label="Mois suivant">→</button>
+          <button type="button" className="btn ghost sm" onClick={() => changer(-1)} disabled={premierMois} aria-label={t('Mois précédent')}>←</button>
+          <b>{mois.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</b>
+          <button type="button" className="btn ghost sm" onClick={() => changer(1)} aria-label={t('Mois suivant')}>→</button>
         </div>
         <div className="cal-grid">
-          {JOURS.map((j, i) => <span key={i} className="dow">{j}</span>)}
+          {jours.map((j, i) => <span key={i} className="dow">{j}</span>)}
           {cases.map((j, i) => {
             if (!j) return <span key={`v${i}`} />
             const cls = `cal-day ${etat(j)} ${selectionne(j) ? 'sel' : ''} ${j === aujourdhui ? 'today' : ''}`
@@ -76,34 +80,34 @@ export default function Calendrier({ annonce, proprietaire, onChange }) {
           })}
         </div>
         <div className="cal-legend">
-          <span><i style={{ background: 'var(--libre)' }} />Libre</span>
-          <span><i style={{ background: 'var(--red-soft)' }} />Réservé</span>
-          <span><i style={{ background: 'var(--gris-soft)' }} />Indisponible</span>
+          <span><i style={{ background: 'var(--libre)' }} />{t('Libre')}</span>
+          <span><i style={{ background: 'var(--red-soft)' }} />{t('Réservé')}</span>
+          <span><i style={{ background: 'var(--gris-soft)' }} />{t('Indisponible')}</span>
         </div>
       </div>
       {proprietaire && (
         <div className="resa-form" style={{ marginTop: 10 }}>
-          {sel.length === 0 ? <p className="small muted" style={{ margin: 0 }}>Pour bloquer des dates (réparation, usage personnel…), cliquez sur le premier puis le dernier jour.</p> : (
+          {sel.length === 0 ? <p className="small muted" style={{ margin: 0 }}>{t('Pour bloquer des dates (réparation, usage personnel…), cliquez sur le premier puis le dernier jour.')}</p> : (
             <>
-              <b className="small">Bloquer {periode(a, b)}</b>
-              <input className="input" placeholder="Motif (facultatif, visible par les locataires)" maxLength={120} value={motif} onChange={(e) => setMotif(e.target.value)} />
+              <b className="small">{t('Bloquer {p}', { p: periode(a, b) })}</b>
+              <input className="input" placeholder={t('Motif (facultatif, visible par les locataires)')} maxLength={120} value={motif} onChange={(e) => setMotif(e.target.value)} />
               <div className="row">
-                <button type="button" className="btn sm" onClick={bloquer} disabled={busy}>Bloquer ces dates</button>
-                <button type="button" className="btn ghost sm" onClick={() => setSel([])}>Annuler</button>
+                <button type="button" className="btn sm" onClick={bloquer} disabled={busy}>{t('Bloquer ces dates')}</button>
+                <button type="button" className="btn ghost sm" onClick={() => setSel([])}>{t('Annuler')}</button>
               </div>
             </>
           )}
           {annonce.periodes_bloquees.length > 0 && (
             <ul className="periodes">{annonce.periodes_bloquees.map((p) => (
               <li key={p.id} style={{ background: 'var(--gris-soft)', color: 'var(--ink-2)' }}>
-                {periode(p.date_debut, p.date_fin)}{p.motif && ` · ${p.motif}`} <button type="button" className="link-btn" onClick={() => debloquer(p.id)}>débloquer</button>
+                {periode(p.date_debut, p.date_fin)}{p.motif && ` (${p.motif})`} <button type="button" className="link-btn" onClick={() => debloquer(p.id)}>{t('débloquer')}</button>
               </li>))}
             </ul>
           )}
         </div>
       )}
       {!proprietaire && annonce.periodes_bloquees.length > 0 && (
-        <p className="small muted" style={{ marginTop: 8 }}>Indisponible : {annonce.periodes_bloquees.map((p) => periode(p.date_debut, p.date_fin) + (p.motif ? ` (${p.motif})` : '')).join(', ')}</p>
+        <p className="small muted" style={{ marginTop: 8 }}>{t('Indisponible')} : {annonce.periodes_bloquees.map((p) => periode(p.date_debut, p.date_fin) + (p.motif ? ` (${p.motif})` : '')).join(', ')}</p>
       )}
     </div>
   )

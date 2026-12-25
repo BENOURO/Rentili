@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
-import CoeurFavori from '../../components/CoeurFavori'
+import CarteAnnonce from './CarteAnnonce'
 import { chargerFavoris, favorisPrets, useFavoris } from '../../components/favoris'
 import { SqCartes } from '../../components/Squelettes'
 import { useT } from '../../i18n'
-import { dt } from './format'
 import './reservations.css'
 
 /** Mes favoris : les objets mis de côté avec le cœur. Retirer un cœur le fait disparaître de la liste. */
@@ -29,19 +28,7 @@ export default function FavorisPage() {
           </div>
         ) : (
           <div className="annonce-grid">
-            {liste.map((a) => (
-              <Link key={a.id} to={`/annonces/${a.id}`} className="card annonce-card">
-                <CoeurFavori annonce={a} />
-                {a.photos?.[0] ? <img className="annonce-cover" src={a.photos[0].image} alt="" style={{ viewTransitionName: `photo-annonce-${a.id}` }} /> : <div className="annonce-cover placeholder">RENTILI</div>}
-                <span className="annonce-etiquettes">
-                  {a.categorie && <span className="tag">{t(a.categorie.nom)}</span>}
-                  {a.libre_aujourdhui && <span className="dispo-auj">{t("Dispo aujourd'hui")}</span>}
-                </span>
-                <h3>{a.titre}</h3>
-                <span className="muted small">{a.ville} · {t('proposé par {nom}', { nom: a.proprietaire.display_name })}</span>
-                <span className="prix">{dt(a.prix_jour)} <span className="muted small">{t('/ jour')}</span></span>
-              </Link>
-            ))}
+            {liste.map((a) => <CarteAnnonce key={a.id} annonce={a} />)}
           </div>
         )}
     </div>

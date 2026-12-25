@@ -4,10 +4,10 @@
   color-scheme: dark;
   --mur: #101b4b; --ombre: #18255e; --ombre-2: #223272; --trait: #33457f;
   --encre: #eef3ff; --encre-2: #c3cff2; --brume: #9fafdc;
-  --bleu: #2673e8; --bleu-fonce: #1a5cc4; --bleu-voile: #1d3a7f; --bleu-texte: #8fbcff;
+  --bleu: #1f68da; --bleu-fonce: #1755b8; --bleu-voile: #1d3a7f; --bleu-texte: #8fbcff;
   --lampe: #ffcf52; --lampe-voile: #40386a; --lampe-texte: #ffd873;
   --bougain: #dc2a7b; --bougain-voile: #4a1f5a; --bougain-texte: #ff8dbd;
-  --feuille: #128d5e; --feuille-voile: #14494f; --tomate: #d3392d; --tomate-voile: #4a214c; --tomate-trait: #7d3560;
+  --feuille: #0f7d53; --feuille-voile: #14494f; --tomate: #d3392d; --tomate-voile: #4a214c; --tomate-trait: #7d3560;
   --pierre: #b99768; --pierre-2: #8d6f47; --pierre-voile: #2b2f5c;
   --plaque: #0a3f93; --champ: #0c1540;
   --ombre-portee: 0 1px 0 rgba(0, 0, 0, .3), 0 18px 40px -14px rgba(3, 7, 30, .75);

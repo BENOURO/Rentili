@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
+import Avatar from '../../components/Avatar'
 import { useToast } from '../../components/Toast'
 import './Utilisateurs.css'
 
@@ -57,10 +58,10 @@ export default function Utilisateurs() {
               <tr key={u.id} className={u.is_active ? '' : 'desactive'}>
                 <td data-label="Membre">
                   <div className="membre">
-                    <span className={`avatar ${u.is_staff ? 'admin' : ''}`} aria-hidden="true">{u.initials}</span>
+                    <Avatar user={u} size={u.is_staff ? 'admin' : ''} />
                     <div>
                       <Link className="membre-nom" to={`/membres/${u.id}`}>{u.first_name} {u.last_name}</Link>
-                      <div className="membre-sous">{u.email}{u.city && ` · ${u.city}`}</div>
+                      <div className="membre-sous">{u.email}{u.city && `, ${u.city}`}</div>
                     </div>
                   </div>
                 </td>

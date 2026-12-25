@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { createAvatar } from '@bible-strong/avatar-react'
 import { api } from '../api/client'
 import ZvenReservation from './ZvenReservation'
-import { bienvenueEnAttente, bienvenueVue, chargerResume, EVT_BIENVENUE } from './arrivee'
+import { bienvenueEnAttente, bienvenueVue, EVT_BIENVENUE } from './arrivee'
 import useDictee, { dicteePossible } from './useDictee'
 import { infosLangue, useLangue, useT } from '../i18n'
 import { useAuth } from '../auth/AuthContext'
@@ -25,7 +25,7 @@ const LIBRARY = bibliotheque()
 const NOM = 'Zven' // le nom affiché ; change-le ici si tu veux
 const CACHE_SUR = ['/inscription', '/connexion'] // Kirby et Cloudee sont déjà là
 const CLE = 'rentili-zven' // la discussion survit au changement de page (sessionStorage)
-const TAILLE = 76 // diamètre de la bulle de Zven
+const TAILLE = 68 // diamètre de la petite fenêtre ronde de Zven
 const ECART = { x: 64, y: 56 } // où il flotte par rapport au curseur
 const PROCHE = 140 // la souris s'approche : il s'arrête pour qu'on puisse le cliquer
 const REPOS_MS = 3500 // souris immobile : il rentre dans son coin
@@ -61,7 +61,10 @@ function useFlotte(docke, present) {
   useEffect(() => {
     const el = bouton.current
     if (!el) return undefined
-    const coin = () => [window.innerWidth - TAILLE - 22, window.innerHeight - TAILLE - 22]
+    // sur téléphone, la barre d'onglets du bas occupe 66 px : il se pose juste au-dessus
+    const onglets = () => (window.innerWidth <= 760 && document.documentElement.classList.contains('avec-onglets') ? 74 : 0)
+    const marge = () => (window.innerWidth <= 760 ? 12 : 24)
+    const coin = () => { const t = el.offsetWidth || TAILLE; return [window.innerWidth - t - marge(), window.innerHeight - t - marge() - onglets()] }
     if (!SOURIS || REDUIT) { // téléphone ou moins d'animations : il reste dans son coin
       const placer = () => { const [x, y] = coin(); el.style.transform = `translate3d(${x}px, ${y}px, 0)` }
       placer()
@@ -106,45 +109,13 @@ function useFlotte(docke, present) {
   return bouton
 }
 
-/** La phrase de Zven juste après la connexion : la chose la plus utile du moment, d'après le résumé du serveur. */
-function phraseAccueil(r, origine, t) {
-  const p = r?.prochaine_location
-  if (p && (p.en_cours || p.dans_jours <= 3)) {
-    const quand = p.en_cours ? 'en_cours' : p.dans_jours === 0 ? 'auj' : p.dans_jours === 1 ? 'demain' : 'bientot'
-    const textes = p.role === 'locataire' ? {
-      en_cours: t('Ta location de « {titre} » est en cours. Pense à la date de retour !', { titre: p.titre }),
-      auj: t("Ta location de « {titre} » commence aujourd'hui !", { titre: p.titre }),
-      demain: t('Ta location de « {titre} » commence demain.', { titre: p.titre }),
-      bientot: t('Ta location de « {titre} » commence dans {n} jours.', { titre: p.titre, n: p.dans_jours }),
-    } : {
-      en_cours: t('« {titre} » est en location en ce moment.', { titre: p.titre }),
-      auj: t("« {titre} » part en location aujourd'hui. Prépare-le !", { titre: p.titre }),
-      demain: t('« {titre} » part en location demain. Prépare-le !', { titre: p.titre }),
-      bientot: t('« {titre} » part en location dans {n} jours.', { titre: p.titre, n: p.dans_jours }),
-    }
-    return { texte: textes[quand], lien: '/reservations', bouton: t('Voir') }
-  }
-  if (r?.demandes_recues) return {
-    texte: r.demandes_recues > 1 ? t('Tu as {n} demandes à accepter ou refuser. Les gens attendent ta réponse !', { n: r.demandes_recues })
-      : t("Quelqu'un attend ta réponse pour une demande de location."),
-    lien: '/reservations?vue=recues', bouton: t('Répondre'),
-  }
-  if (r?.messages_non_lus) return {
-    texte: r.messages_non_lus > 1 ? t("{n} messages non lus t'attendent.", { n: r.messages_non_lus }) : t("Un message non lu t'attend."),
-    lien: '/messages', bouton: t('Lire'),
-  }
-  if (r?.nouveaux_pres) return {
-    texte: r.nouveaux_pres > 1 ? t('{n} nouveaux objets à {ville} cette semaine. Je te les montre ?', { n: r.nouveaux_pres, ville: r.ville })
-      : t('Un nouvel objet à {ville} cette semaine. Je te le montre ?', { ville: r.ville }),
-    lien: `/annonces?ville=${encodeURIComponent(r.ville)}`, bouton: t('Montre-moi'),
-  }
-  return {
-    texte: origine === 'inscription'
-      ? t('Bienvenue ! Dis-moi ce que tu cherches, ou essaie « Je veux la sono samedi » : je peux réserver pour toi.')
-      : t('Content de te revoir ! Je peux réserver pour toi : essaie « Je veux la sono samedi ».'),
-    chat: true, bouton: t('Essayer'),
-  }
-}
+/** Ce que Zven dit juste après la connexion : ce qu'il sait faire (ce qui attend le membre est déjà dans le bandeau de bienvenue). */
+const phraseAccueil = (origine, t) => ({
+  texte: origine === 'inscription'
+    ? t('Bienvenue ! Dis-moi ce que tu cherches, ou essaie « Je veux la sono samedi » : je peux réserver pour toi.')
+    : t('Content de te revoir ! Je peux réserver pour toi : essaie « Je veux la sono samedi ».'),
+  bouton: t('Essayer'),
+})
 
 export default function Assistant() {
   const { user } = useAuth()
@@ -159,7 +130,6 @@ export default function Assistant() {
   const [envoi, setEnvoi] = useState(false)
   const [accueil, setAccueil] = useState(null) // phrase de bienvenue après la connexion
   const [origineAccueil, setOrigineAccueil] = useState(() => bienvenueEnAttente('zven'))
-  const navigate = useNavigate()
   const bouton = useFlotte(ouvert || !!accueil, present) // il reste dans son coin le temps de parler
   const mascotte = useRef(null)
   const fil = useRef(null)
@@ -185,29 +155,21 @@ export default function Assistant() {
   }, [])
   useEffect(() => {
     if (!user || !origineAccueil || !present || ouvert) return undefined
-    let fini = false
     const id = window.setTimeout(() => {
-      chargerResume().catch(() => null).then((r) => {
-        if (fini) return
-        bienvenueVue('zven')
-        setOrigineAccueil(null)
-        setAccueil(phraseAccueil(r, origineAccueil, t))
-        mascotte.current?.poke('bounce')
-        reagir({ state: 'happy', face: 'starry-eyed' }, 2400)
-      })
-    }, 1900) // après la porte et le bandeau
-    return () => { fini = true; window.clearTimeout(id) }
+      bienvenueVue('zven')
+      setOrigineAccueil(null)
+      setAccueil(phraseAccueil(origineAccueil, t))
+      mascotte.current?.poke('bounce')
+      reagir({ state: 'happy', face: 'starry-eyed' }, 2400)
+    }, 5200) // après la porte et le bandeau
+    return () => window.clearTimeout(id)
   }, [user, origineAccueil, present, ouvert]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // la bulle se range toute seule
     if (!accueil) return undefined
     const id = window.setTimeout(() => setAccueil(null), 12000)
     return () => window.clearTimeout(id)
   }, [accueil])
-  const agirAccueil = () => {
-    const a = accueil
-    setAccueil(null)
-    if (a.chat) { setOuvert(true); setSaisie(t('Je veux la sono samedi')) } else navigate(a.lien)
-  }
+  const agirAccueil = () => { setAccueil(null); setOuvert(true); setSaisie(t('Je veux la sono samedi')) }
   useEffect(() => { mascotte.current?.poke('nod') }, [pathname]) // petit signe à chaque nouvelle page
   useEffect(() => { // le fil descend au dernier message
     if (fil.current) fil.current.scrollTop = fil.current.scrollHeight
@@ -292,7 +254,7 @@ export default function Assistant() {
                     {m.annonces.map((a) => (
                       <Link key={a.id} to={`/annonces/${a.id}`} className="zven-annonce" onClick={() => setOuvert(false)}>
                         {a.photos?.[0] ? <img src={a.photos[0].image} alt="" /> : <span className="zven-vide" />}
-                        <span><b>{a.titre}</b><span className="muted">{a.ville} · {Number(a.prix_jour).toFixed(0)} DT / jour</span></span>
+                        <span><b>{a.titre}</b><span className="muted">{a.ville}, {Number(a.prix_jour).toFixed(0)} DT {t('/ jour')}</span></span>
                       </Link>
                     ))}
                   </div>
@@ -342,7 +304,7 @@ export default function Assistant() {
       <button
         type="button"
         ref={bouton}
-        className={`zven-bouton${ouvert ? ' ouvert' : ''}${accueil ? ' parle' : ''}`}
+        className={`zven-bouton${ouvert ? ' ouvert' : ''}${accueil ? ' parle' : ''}${/^\/messages\/\d+/.test(pathname) ? ' discret' : ''}`}
         data-curseur-discret
         onClick={basculer}
         onMouseEnter={() => setSurvol(true)}
@@ -350,7 +312,7 @@ export default function Assistant() {
         aria-expanded={ouvert}
         aria-label={ouvert ? t('Fermer la discussion avec {nom}', { nom: NOM }) : t('Discuter avec {nom}', { nom: NOM })}
       >
-        <Mascotte ref={mascotte} state={etat} face={visage} lookAt={regard} library={LIBRARY} size={58} ariaLabel={NOM} />
+        <Mascotte ref={mascotte} state={etat} face={visage} lookAt={regard} library={LIBRARY} size={52} ariaLabel={NOM} />
       </button>
     </>
   )

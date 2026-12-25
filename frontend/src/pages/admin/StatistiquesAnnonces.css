@@ -1,15 +1,15 @@
 /* US20 — Page « Statistiques des annonces » de l'espace administrateur */
 .sa-resume { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 6px 0 28px; }
-.sa-tuile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
-.sa-tuile span { display: block; font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
-.sa-tuile b { display: block; font-family: var(--serif); font-size: 1.6rem; font-weight: 600; margin-top: 4px; }
+.sa-tuile { padding: 2px 20px; border-inline-start: 1.5px solid var(--trait); } .sa-tuile:first-child { padding-inline-start: 0; border: 0; }
+.sa-tuile span { display: block; font-size: .87rem; color: var(--muted); font-weight: 600; }
+.sa-tuile b { display: block; font: 400 2.1rem/1 var(--affiche); margin-top: 4px; }
 
 .sa-carte { padding: 0; overflow: hidden; }
 .sa-aucun { text-align: center; padding: 40px 20px; color: var(--muted); }
 .sa-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.sa-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em;
-  padding: 14px 12px; background: var(--sand); border-bottom: 1px solid var(--line); }
-.sa-table td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.sa-table th { text-align: start; color: var(--muted); font-weight: 600; font-size: .87rem;
+  padding: 14px 12px; background: var(--sand); border-bottom: 1.5px solid var(--trait); }
+.sa-table td { padding: 14px 12px; border-bottom: 1.5px solid var(--trait); vertical-align: middle; }
 .sa-table tbody tr { transition: background .15s; }
 .sa-table tbody tr:hover { background: var(--sand); }
 .sa-table tbody tr:last-child td { border-bottom: 0; }
@@ -17,7 +17,7 @@
 
 .sa-titre { display: block; font-weight: 600; text-decoration: none; min-width: 140px; }
 .sa-titre:hover { text-decoration: underline; }
-.sa-cat { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 99px; background: var(--sand-2); color: var(--ink-2); font-size: .74rem; font-weight: 600; }
+.sa-cat { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 99px; background: var(--sand-2); color: var(--ink-2); font-size: .87rem; font-weight: 600; }
 .sa-vide { color: var(--muted); font-size: .85rem; }
 .sa-sous { font-size: .8rem; color: var(--muted); }
 
@@ -27,7 +27,7 @@
 .sa-jauge-texte { font-size: .82rem; font-variant-numeric: tabular-nums; min-width: 40px; text-align: right; }
 
 .sa-satisfaction { min-width: 110px; }
-.sa-etoiles { color: var(--amber); letter-spacing: 1px; }
+.sa-etoiles { color: var(--amber); }
 .sa-etoiles span { color: var(--line); }
 
 .sa-legende { display: flex; gap: 16px; font-size: .82rem; color: var(--muted); margin-bottom: 12px; }
@@ -39,17 +39,17 @@
 .sa-categorie-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .sa-barre { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--sand-2); }
 .sa-barre span { display: block; height: 100%; }
-.sa-chiffres { display: flex; justify-content: space-between; margin-top: 8px; font-size: .78rem; color: var(--muted); }
+.sa-chiffres { display: flex; justify-content: space-between; margin-top: 8px; font-size: .87rem; color: var(--muted); }
 :is(.sa-barre, .sa-legende) .pos { background: var(--olive); } :is(.sa-barre, .sa-legende) .neu { background: var(--amber); } :is(.sa-barre, .sa-legende) .neg { background: var(--red); }
 
 /* téléphone : chaque annonce devient une carte */
 @media (max-width: 760px) {
   .sa-table thead { display: none; }
   .sa-table, .sa-table tbody, .sa-table tr, .sa-table td { display: block; width: 100%; }
-  .sa-table tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .sa-table tr { padding: 14px 16px; border-bottom: 1.5px solid var(--trait); }
   .sa-table td { border: 0; padding: 4px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .sa-table td:first-child { display: block; padding-bottom: 8px; }
-  .sa-table td[data-label]:not(:first-child)::before { content: attr(data-label); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .sa-table td[data-label]:not(:first-child)::before { content: attr(data-label); font-size: .87rem; color: var(--muted); }
   .sa-table .num { text-align: right; }
   .sa-jauge { min-width: 140px; flex: 0 1 180px; }
 }

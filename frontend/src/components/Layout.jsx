@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import Avatar from './Avatar'
 import { useToast } from './Toast'
@@ -134,7 +134,7 @@ function useMarque(boite, cle) {
 
 const ICONES = {
   objets: 'M4 21V10a8 8 0 0 1 16 0v11zM12 2.5V21M9.2 13.5h.01M14.8 13.5h.01',
-  reservations: 'M8 14a4.5 4.5 0 1 0 0 .01M11.4 11 21 1.8M17 5.6l3 3M14 8.6l2 2',
+  reservations: 'M8 20a4.2 4.2 0 1 0 0-8.4A4.2 4.2 0 0 0 8 20zM11 12.8 20 3.8M16.6 7.2l3 3M13.8 10l2 2',
   publier: 'M12 5v14M5 12h14',
   messages: 'M4 5h16v11H9l-5 4z',
   profil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0',
@@ -181,7 +181,10 @@ function Pied({ user }) {
 export default function Layout() {
   const { user } = useAuth()
   const { unread } = useMessaging()
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const arrivee = useNavigationType()
+  // une nouvelle page s'ouvre en haut ; le bouton Précédent du navigateur revient où on était
+  useLayoutEffect(() => { if (arrivee !== 'POP' && !hash) window.scrollTo(0, 0) }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   const [mobile, setMobile] = useState(false)
   const [haut, setHaut] = useState(true) // tout en haut de la page : la barre se fond dans le mur
   const liens = useRef(null)

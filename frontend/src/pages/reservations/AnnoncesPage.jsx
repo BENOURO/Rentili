@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
-import { dt } from './format'
 import { useAuth } from '../../auth/AuthContext'
 import DatePicker from '../../components/DatePicker'
 import Field from '../../components/Field'
@@ -9,7 +8,9 @@ import './reservations.css'
 import PourVous from '../../avance/PourVous'
 import { SqCartes } from '../../components/Squelettes'
 import { useT } from '../../i18n'
-import CoeurFavori from '../../components/CoeurFavori'
+import CarteAnnonce from './CarteAnnonce'
+import Porte from '../../components/porte/Porte'
+import { porteCategorie } from '../../components/porte/couleurs'
 import { useToast } from '../../components/Toast'
 
 export default function AnnoncesPage() {
@@ -76,49 +77,57 @@ export default function AnnoncesPage() {
     setParams(next)
   }
 
+  const choisirCategorie = (id) => setFilter({ target: { name: 'categorie', value: String(id) === filters.categorie ? '' : String(id) } })
+
   return (
     <div className="wrap page">
       <div className="page-head">
         <div><h1>{t('Objets à louer')}</h1><p className="muted" style={{ margin: 0 }}>{t('Choisissez un objet puis demandez une réservation pour vos dates.')}</p></div>
         {user && <Link className="btn" to="/annonces/publier">{t('Publier une annonce')}</Link>}
       </div>
-      <div className="card annonce-filters">
-        <div className="grid-2">
-          <Field label={t('Recherche')} name="search" value={filters.search || ''} onChange={setFilter} placeholder={t('Titre ou description')} />
-          <button type="button" className="btn ghost filtres-toggle" aria-expanded={plusDeFiltres} aria-controls="filtres-plus"
-            onClick={() => setPlusDeFiltres((v) => !v)}>
-            {plusDeFiltres ? t('Moins de filtres') : `${t('Plus de filtres')}${nbActifs ? ` (${nbActifs})` : ''}`}
-          </button>
-          <div className={`filtres-plus${plusDeFiltres ? ' ouvert' : ''}`} id="filtres-plus">
-          <Field label={t('Catégorie')} name="categorie" as="select" value={filters.categorie || ''} onChange={setFilter}>
-            <option value="">{t('Toutes')}</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{t(c.nom)}</option>)}
-          </Field>
-          </div>
-        </div>
-        <div className={`filtres-plus${plusDeFiltres ? ' ouvert' : ''}`}>
-        <div className="grid-2">
+
+      {/* une petite porte par catégorie : on en ouvre une, la liste se filtre */}
+      <div className="portes-filtre" role="group" aria-label={t('Catégorie')}>
+        {categories.map((c) => {
+          const active = String(c.id) === filters.categorie
+          return (
+            <button key={c.id} type="button" aria-pressed={active} className={active ? 'active' : undefined} onClick={() => choisirCategorie(c.id)}>
+              <Porte couleur={porteCategorie(c.nom).couleur} graine={porteCategorie(c.nom).graine} ouverte={active} />
+              <span>{t(c.nom)}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="annonce-filters">
+        <Field label={t('Recherche')} name="search" type="search" value={filters.search || ''} onChange={setFilter} placeholder={t('Titre ou description')} />
+        <button type="button" className="btn ghost filtres-toggle" aria-expanded={plusDeFiltres} aria-controls="filtres-plus"
+          onClick={() => setPlusDeFiltres((v) => !v)}>
+          {plusDeFiltres ? t('Moins de filtres') : `${t('Plus de filtres')}${nbActifs ? ` (${nbActifs})` : ''}`}
+        </button>
+        <div className={`filtres-plus${plusDeFiltres ? ' ouvert' : ''}`} id="filtres-plus">
           <Field label={t('Ville')} name="ville" value={filters.ville || ''} onChange={setFilter} />
-          <div className="grid-2">
-            <Field label={t('Prix min.')} name="prix_min" type="number" min="0" value={filters.prix_min || ''} onChange={setFilter} />
-            <Field label={t('Prix max.')} name="prix_max" type="number" min="0" value={filters.prix_max || ''} onChange={setFilter} />
-          </div>
-        </div>
-        <DatePicker
-          debut={filters.date_debut || ''}
-          fin={filters.date_fin || ''}
-          labelDebut={t('Disponible du')} labelFin={t('Au')} obligatoire={false}
-          onChange={({ date_debut, date_fin }) => {
-            const next = new URLSearchParams(params)
-            for (const [k, v] of [['date_debut', date_debut], ['date_fin', date_fin]]) { if (v) next.set(k, v); else next.delete(k) }
-            next.delete('page')
-            setParams(next)
-          }}
-        />
+          <DatePicker
+            debut={filters.date_debut || ''}
+            fin={filters.date_fin || ''}
+            labelDebut={t('Disponible du')} labelFin={t('Au')} obligatoire={false}
+            onChange={({ date_debut, date_fin }) => {
+              const next = new URLSearchParams(params)
+              for (const [k, v] of [['date_debut', date_debut], ['date_fin', date_fin]]) { if (v) next.set(k, v); else next.delete(k) }
+              next.delete('page')
+              setParams(next)
+            }}
+          />
+          <Field label={t('Prix min.')} name="prix_min" type="number" min="0" value={filters.prix_min || ''} onChange={setFilter} />
+          <Field label={t('Prix max.')} name="prix_max" type="number" min="0" value={filters.prix_max || ''} onChange={setFilter} />
         </div>
       </div>
+
       {!params.toString() && <PourVous />}
+
       <div className="liste-outils">
+        <h2>{!data || !params.toString() ? t('Tous les objets') : data.count > 1 ? t('{n} résultats', { n: data.count }) : t('{n} résultat', { n: data.count })}</h2>
+        {params.toString() && <button type="button" className="link-btn" onClick={() => setParams({})}>{t('Effacer les filtres')}</button>}
         <label className="interrupteur">
           <input type="checkbox" checked={!!filters.libre_aujourdhui} onChange={basculerDispo} />
           <span aria-hidden="true" />{t("Disponible aujourd'hui")}
@@ -132,32 +141,20 @@ export default function AnnoncesPage() {
               </button>
         )}
       </div>
-      {data && data.results.length > 0 && <h2 className="annonce-liste-titre">{params.toString() ? (data.count > 1 ? t('{n} résultats', { n: data.count }) : t('{n} résultat', { n: data.count })) : t('Tous les objets')}</h2>}
+
       {error ? <div className="alert">{t('Impossible de charger les annonces')} : {error}</div>
         : data === null ? <SqCartes />
-        : data.results.length === 0 ? <div className="empty"><h3>{t('Aucun objet pour le moment')}</h3><p>{t('Lancez')} <code>python manage.py seed_reservations</code> {t('pour créer des annonces de démonstration.')}</p></div>
+        : data.results.length === 0 ? (params.toString()
+          ? <div className="empty"><h3>{t('Aucun objet ne correspond.')}</h3><p>{t('Essayez un autre mot, une autre ville ou des dates plus larges.')}</p><button type="button" className="btn" onClick={() => setParams({})}>{t('Voir tous les objets')}</button></div>
+          : <div className="empty"><h3>{t('Aucun objet pour le moment')}</h3><p>{t('Lancez')} <code>python manage.py seed_reservations</code> {t('pour créer des annonces de démonstration.')}</p></div>)
         : (
           <>
-          <div className="annonce-grid">
-            {data.results.map((a) => (
-              <Link key={a.id} to={`/annonces/${a.id}`} className="card annonce-card">
-                <CoeurFavori annonce={a} />
-                {a.photos?.[0] ? <img className="annonce-cover" src={a.photos[0].image} alt="" style={{ viewTransitionName: `photo-annonce-${a.id}` }} /> : <div className="annonce-cover placeholder">RENTILI</div>}
-                <span className="annonce-etiquettes">
-                  {a.categorie && <span className="tag">{t(a.categorie.nom)}</span>}
-                  {a.libre_aujourdhui && <span className="dispo-auj">{t("Dispo aujourd'hui")}</span>}
-                </span>
-                <h3>{a.titre}</h3>
-                <span className="muted small">{a.ville} · {t('proposé par {nom}', { nom: a.proprietaire.display_name })}</span>
-                <span className="prix">{dt(a.prix_jour)} <span className="muted small">{t('/ jour')}</span></span>
-              </Link>
-            ))}
-          </div>
-          {data.count > data.results.length && <div className="pager">
-            {data.previous && <button className="btn ghost" onClick={() => chargerPage(Math.max(1, Number(params.get('page') || 1) - 1))}>{t('Précédent')}</button>}
-            <span className="muted small">{t('Page {n}', { n: params.get('page') || 1 })}</span>
-            {data.next && <button className="btn ghost" onClick={() => chargerPage(Number(params.get('page') || 1) + 1)}>{t('Suivant')}</button>}
-          </div>}
+            <div className="annonce-grid">{data.results.map((a) => <CarteAnnonce key={a.id} annonce={a} />)}</div>
+            {data.count > data.results.length && <div className="pager">
+              {data.previous && <button className="btn ghost" onClick={() => chargerPage(Math.max(1, Number(params.get('page') || 1) - 1))}>{t('Précédent')}</button>}
+              <span className="muted">{t('Page {n}', { n: params.get('page') || 1 })}</span>
+              {data.next && <button className="btn ghost" onClick={() => chargerPage(Number(params.get('page') || 1) + 1)}>{t('Suivant')}</button>}
+            </div>}
           </>
         )}
     </div>

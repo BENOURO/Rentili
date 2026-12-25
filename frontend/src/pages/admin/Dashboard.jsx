@@ -18,7 +18,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="page-head">
-        <div><h1 style={{ margin: 0 }}>Tableau de bord</h1><p className="muted" style={{ margin: 0 }}>Vue d'ensemble de RENTILI</p></div>
+        <h1 style={{ margin: 0 }}>Tableau de bord</h1>
         {ia && <span className={`pill ${ia.gemini ? 'ok' : 'warn'}`} title={ia.modele || ''}>IA : {ia.fournisseur}</span>}
       </div>
 

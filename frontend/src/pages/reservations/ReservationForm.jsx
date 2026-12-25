@@ -23,7 +23,7 @@ export default function ReservationForm({ annonce }) {
 
   if (!user) {
     return (
-      <div className="card">
+      <div className="plaque-resa">
         <h3>{t('Réserver cet objet')}</h3>
         <p className="muted small">{t('Connectez-vous pour envoyer une demande de réservation.')}</p>
         <Link className="btn block" to="/connexion" state={{ from: location.pathname }}>{t('Se connecter')}</Link>
@@ -31,7 +31,7 @@ export default function ReservationForm({ annonce }) {
     )
   }
   if (user.id === annonce.proprietaire.id) {
-    return <div className="card"><h3>{t("C'est votre annonce")}</h3><p className="muted small" style={{ margin: 0 }}>{t('Les demandes reçues sont dans')} <Link to="/reservations?vue=recues">{t('Mes réservations')}</Link>.</p></div>
+    return <div className="plaque-resa"><h3>{t("C'est votre annonce")}</h3><p className="muted small" style={{ margin: 0 }}>{t('Les demandes reçues sont dans')} <Link to="/reservations?vue=recues">{t('Mes réservations')}</Link>.</p></div>
   }
 
   const jours = nbJours(form.date_debut, form.date_fin)
@@ -51,7 +51,7 @@ export default function ReservationForm({ annonce }) {
   }
 
   return (
-    <form className="card" onSubmit={onSubmit} noValidate>
+    <form className="plaque-resa" onSubmit={onSubmit} noValidate>
       <h3>{t('Réserver cet objet')}</h3>
       {errors.non_field_errors && <div className="alert">{errors.non_field_errors.map((m) => t(m)).join(' ')}</div>}
       {errors.annonce_id && <div className="alert">{errors.annonce_id.map((m) => t(m)).join(' ')}</div>}

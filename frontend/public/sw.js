@@ -5,7 +5,7 @@
   - images, polices, fichiers construits : servis depuis le cache et rafraîchis en arrière-plan.
   Rien de privé (profil, messages, réservations) n'est mis en cache.
 */
-const VERSION = 'rentili-v1'
+const VERSION = 'rentili-v2'
 const COQUILLE = `${VERSION}-coquille`
 const DONNEES = `${VERSION}-donnees`
 const FICHIERS = `${VERSION}-fichiers`

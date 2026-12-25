@@ -14,7 +14,7 @@
   --bleu: #0b5fd0; --bleu-fonce: #0747a3; --bleu-voile: #e2edfc; --bleu-texte: #0b5fd0;
   --lampe: #ffc93c; --lampe-voile: #fff2cc; --lampe-texte: #7a5200;
   --bougain: #d11b6c; --bougain-voile: #fde5ef; --bougain-texte: #b8145d;
-  --feuille: #0a7c50; --feuille-voile: #d9f2e6;
+  --feuille: #09734a; --feuille-voile: #d9f2e6;
   --tomate: #c4261b; --tomate-voile: #fde6e3; --tomate-trait: #f2b9b3;
   --pierre: #efd3a4; --pierre-2: #d3ad72; --pierre-voile: #fbf1de;
   --plaque: #0b4fae; /* les plaques de rue émaillées */
@@ -136,6 +136,7 @@ label { display: block; margin-bottom: 7px; font-weight: 500; font-size: .95rem;
 .card { padding: clamp(18px, 2.4vw, 28px); background: var(--mur); border: 1.5px solid var(--trait); border-radius: var(--arrondi-2); }
 .card > h3:first-child, .card > h2:first-child { margin-top: 0; }
 .empty { padding: 56px 20px; text-align: center; color: var(--brume); background: var(--ombre); border-radius: var(--arrondi-2); }
+.empty::before { content: ""; display: block; width: 74px; height: 96px; margin: 0 auto 20px; background: url("/porte-ouverte.svg") center / contain no-repeat; }
 .empty h3 { color: var(--encre); font: 400 1.7rem/1.1 var(--affiche); }
 .empty p { margin-inline: auto; }
 .pager { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 44px; }

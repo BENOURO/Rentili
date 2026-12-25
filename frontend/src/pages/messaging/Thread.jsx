@@ -203,7 +203,7 @@ export default function Thread({ conversationId, me }) {
               {found.results.map((m) => (
                 <button key={m.id} type="button" className="search-hit" onClick={() => jumpTo(m.id)}>
                   <span className="muted small">
-                    {m.sender === me.id ? 'Vous' : conv.other.first_name} · {new Date(m.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                    {m.sender === me.id ? 'Vous' : conv.other.first_name}, {new Date(m.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
                   </span>
                   <span><Highlight text={snippet(m.body, term, 50)} term={term} /></span>
                 </button>
@@ -231,7 +231,7 @@ export default function Thread({ conversationId, me }) {
         )}
       </div>
       {risques(draft).length > 0 && (
-        <div className="flag-note" style={{ padding: '6px 18px', background: 'var(--amber-soft)' }}>
+        <div className="flag-note" style={{ padding: '9px 22px', background: 'var(--lampe-voile)' }}>
           Votre message contient : {risques(draft).join(', ')}. Ces informations seront masquées : gardez vos échanges et paiements sur RENTILI.
         </div>
       )}

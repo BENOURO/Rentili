@@ -8,9 +8,9 @@ export default function ReviewForm({ editingId, form, eligibleReservations, onCh
   if (!editingId && !selectedReservation) return null
 
   return (
-    <section className="page review-form-section" id="ajouter">
-      <div className="wrap narrow">
-        <div className="card">
+    <section className="livre-ecrire" id="ajouter">
+      <div className="wrap">
+        <div className="narrow">
           <h2>{editingId ? 'Modifier votre avis' : 'Partager votre expérience'}</h2>
           <p className="muted">Votre avis aide les membres de la communauté.</p>
           <form onSubmit={onSubmit}>

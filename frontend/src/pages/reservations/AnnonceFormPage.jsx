@@ -7,6 +7,9 @@ import { reagirMascotte } from '../../components/evenements'
 import { useAuth } from '../../auth/AuthContext'
 import { traduire, useT } from '../../i18n'
 import { dt } from './format'
+import { Battant } from '../../components/porte/Porte'
+import '../../components/porte/Porte.css'
+import { porteCategorie, styleCouleur } from '../../components/porte/couleurs'
 import './reservations.css'
 import '../../avance/avance.css'
 
@@ -105,18 +108,18 @@ export default function AnnonceFormPage({ mode = 'create' }) {
 
   const categorie = categories.find((c) => String(c.id) === String(form.categorie_id))?.nom
   const image = previews[0] || photosActuelles[0]
+  const porte = porteCategorie(categorie || 'autre')
 
   return (
     <div className="wrap page"><div className="publier-grille"><div>
-      <p><Link className="muted" to="/annonces">← Retour aux objets</Link></p>
-      <h1>{editing ? 'Modifier mon annonce' : 'Publier une annonce'}</h1>
-      <form className="card" onSubmit={onSubmit} noValidate>
+            <h1>{editing ? 'Modifier mon annonce' : 'Publier une annonce'}</h1>
+      <form onSubmit={onSubmit} noValidate>
         {errors.non_field_errors && <div className="alert">{errors.non_field_errors.join(' ')}</div>}
         <Field label="Titre" name="titre" value={form.titre} onChange={set} errors={errors} required maxLength={120} placeholder="Ex. Perceuse-visseuse Bosch 18V" />
         <Field label="Description" name="description" as="textarea" rows={5} value={form.description} onChange={set} errors={errors} required placeholder="Décrivez l'objet, son état et les accessoires inclus." />
         <p className="small" style={{ margin: '-8px 0 14px' }}>
-          <button type="button" className="link-btn" disabled={redaction} onClick={rediger}>{redaction ? 'Rédaction…' : "✨ Proposer une description avec l'IA"}</button>
-          <span className="muted"> · à relire et compléter</span>
+          <button type="button" className="link-btn" disabled={redaction} onClick={rediger}>{redaction ? 'Rédaction…' : "Proposer une description avec l'IA"}</button>
+          <span className="muted"> (à relire et compléter)</span>
         </p>
         <div className="grid-2">
           <Field label="Catégorie" name="categorie_id" as="select" value={form.categorie_id} onChange={set} errors={errors}>
@@ -143,18 +146,17 @@ export default function AnnonceFormPage({ mode = 'create' }) {
     </div>
       <aside className="apercu-annonce" aria-label={t('Aperçu de votre annonce')}>
         <p className="apercu-titre">{t('Aperçu en direct')}</p>
-        <div ref={carte} className="card annonce-card apercu-carte">
-          {image
-            ? <img key={image} className="annonce-cover pop" src={image} alt="" />
-            : <div className="annonce-cover placeholder">RENTILI</div>}
-          <span className="annonce-etiquettes">
-            {categorie && <span key={categorie} className="tag pop">{t(categorie)}</span>}
-            <span className="dispo-auj">{t("Dispo aujourd'hui")}</span>
+        {/* la porte est fermée tant qu'il n'y a pas de photo ; la première photo l'ouvre */}
+        <div ref={carte} className="seuil" style={styleCouleur(porte.couleur)}>
+          <span className={`seuil-baie apercu-baie${image ? ' ouvre' : ''}`}>
+            {image && <img key={image} src={image} alt="" />}
+            <Battant key={`g${porte.graine}`} cote="g" graine={porte.graine} coupe /><Battant key={`d${porte.graine}`} cote="d" graine={porte.graine} coupe />
           </span>
-          <h3 key={form.titre ? 'plein' : 'vide'} className={`pop${form.titre ? '' : ' fantome'}`}>{form.titre || t('Le titre de votre objet')}</h3>
-          <span className="muted small"><span key={form.ville} className="pop">{form.ville || t('Votre ville')}</span> · {t('proposé par {nom}', { nom: user?.first_name || '…' })}</span>
-          <span className="prix"><span key={form.prix_jour} className="pop">{form.prix_jour ? dt(form.prix_jour) : '— DT'}</span> <span className="muted small">{t('/ jour')}</span></span>
-          {Number(form.caution) > 0 && <span key={form.caution} className="muted small pop">{t('Caution : {m}', { m: dt(form.caution) })}</span>}
+          <span className="prix seuil-prix"><span key={form.prix_jour} className="pop">{form.prix_jour ? dt(form.prix_jour) : '0 DT'}</span> <small>{t('/ jour')}</small></span>
+          <span className={`seuil-titre${form.titre ? '' : ' fantome'}`}>{form.titre || t('Le titre de votre objet')}</span>
+          <span className="seuil-lieu">{[form.ville || t('Votre ville'), t('chez {nom}', { nom: user?.first_name || '…' })].join(', ')}</span>
+          {Number(form.caution) > 0 && <span key={form.caution} className="seuil-lieu pop">{t('Caution : {m}', { m: dt(form.caution) })}</span>}
+          <span className="seuil-etat libre">{t("Libre aujourd'hui")}</span>
         </div>
         <p className="muted small">{t('Voilà comment les autres membres verront votre objet.')}</p>
       </aside>

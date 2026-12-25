@@ -7,8 +7,6 @@ import { lancerConfettis } from './confettis'
 import { dt } from '../pages/reservations/format'
 import './Bienvenue.css'
 
-const DUREE = 15000 // le bandeau se range tout seul après 15 s (en pause tant que la souris est dessus)
-
 /** Chiffre qui défile de 0 à n. */
 const moinsDeMouvement = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 function Compteur({ n, delai = 0 }) {
@@ -35,7 +33,7 @@ function quand(p, t) {
   return t('Location dans {n} jours', { n: p.dans_jours })
 }
 
-/** Bandeau « Bonsoir Yasmine 👋 » montré une fois, juste après la connexion ou l'inscription. */
+/** « Bonsoir Yasmine » : une bande sous le menu, montrée une fois après la connexion ou l'inscription. Elle se range quand on change de page. */
 export default function Bienvenue() {
   const { user } = useAuth()
   const t = useT()
@@ -44,8 +42,7 @@ export default function Bienvenue() {
   const [origine, setOrigine] = useState(() => bienvenueEnAttente('bandeau'))
   const [data, setData] = useState(null)
   const [sortie, setSortie] = useState(false)
-  const [pause, setPause] = useState(false)
-  const reste = useRef(DUREE)
+  const page = useRef(null) // la page où elle est apparue
 
   useEffect(() => {
     const maj = () => setOrigine(bienvenueEnAttente('bandeau'))
@@ -75,13 +72,14 @@ export default function Bienvenue() {
     window.setTimeout(() => { setOrigine(null); setData(null); setSortie(false) }, 380)
   }
 
-  // fermeture automatique, en pause au survol
   useEffect(() => {
-    if (!data || pause || sortie) return undefined
-    const debut = performance.now()
-    const id = window.setTimeout(fermer, reste.current)
-    return () => { window.clearTimeout(id); reste.current -= performance.now() - debut }
-  }, [data, pause, sortie])
+    if (!data) return undefined
+    if (page.current === null) { page.current = pathname; return undefined }
+    if (page.current === pathname) return undefined
+    page.current = null
+    const id = window.setTimeout(() => { setOrigine(null); setData(null) }, 0)
+    return () => window.clearTimeout(id)
+  }, [data, pathname])
 
   if (!user || !origine || !data || surPageAuth) return null
 
@@ -93,7 +91,7 @@ export default function Bienvenue() {
     elements.push({ to: '/annonces/publier', texte: t('Publier une annonce') })
   } else if (!data.vide) {
     const p = data.prochaine_location
-    if (p) elements.push({ to: '/reservations', texte: `${quand(p, t)} · ${p.titre}`, fort: true })
+    if (p) elements.push({ to: '/reservations', texte: `${quand(p, t)} : ${p.titre}`, fort: true })
     if (data.demandes_recues) elements.push({ to: '/reservations?vue=recues', n: data.demandes_recues, texte: data.demandes_recues > 1 ? t('demandes à traiter') : t('demande à traiter') })
     if (data.messages_non_lus) elements.push({ to: '/messages', n: data.messages_non_lus, texte: data.messages_non_lus > 1 ? t('messages non lus') : t('message non lu') })
     if (data.demandes_envoyees) elements.push({ to: '/reservations', n: data.demandes_envoyees, texte: data.demandes_envoyees > 1 ? t('demandes envoyées en attente') : t('demande envoyée en attente') })
@@ -102,46 +100,43 @@ export default function Bienvenue() {
   const prenom = data.prenom || user.first_name
 
   return (
-    <div className={`bv${sortie ? ' sortie' : ''}`} role="status" aria-live="polite"
-      onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)} onFocus={() => setPause(true)}>
-      <div className="bv-haut">
-        <p className="bv-titre">
-          {nouveau ? t('Bienvenue chez RENTILI, {nom} !', { nom: prenom }) : `${t(salutation())} ${prenom}`} <span className="bv-main" aria-hidden="true">👋</span>
-        </p>
+    <div className={`bv${sortie ? ' sortie' : ''}`} role="status" aria-live="polite">
+      <div className="wrap">
+        <div className="bv-mot">
+          <p className="bv-titre">{nouveau ? t('Bienvenue chez RENTILI, {nom} !', { nom: prenom }) : `${t(salutation())} ${prenom}`}</p>
+          <p className="bv-sous">
+            {nouveau ? t('Ton compte est prêt. Par où commencer ?')
+              : elements.length ? t("Voici ce qui t'attend aujourd'hui.") : t("Rien d'urgent aujourd'hui. Bonne visite !")}
+          </p>
+        </div>
+        {elements.length > 0 && (
+          <ul className="bv-liste">
+            {elements.map((e, k) => (
+              <li key={e.to + e.texte} style={{ '--i': k }}>
+                <Link to={e.to} onClick={fermer} className={e.fort ? 'fort' : undefined}>
+                  {e.n !== undefined && <Compteur n={e.n} delai={200 + k * 120} />}
+                  <span>{e.texte}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!nouveau && data.depuis_derniere_visite?.total > 0 && (
+          <div className="bv-depuis">
+            <p>{data.depuis_derniere_visite.total > 1
+              ? t('Depuis ta dernière visite : {n} nouveaux objets', { n: data.depuis_derniere_visite.total })
+              : t('Depuis ta dernière visite : 1 nouvel objet')}</p>
+            <div className="bv-objets">
+              {data.depuis_derniere_visite.objets.map((o) => (
+                <Link key={o.id} to={`/annonces/${o.id}`} onClick={fermer} className="bv-objet" title={`${o.titre}, ${dt(o.prix_jour)}`}>
+                  {o.photo ? <img src={o.photo} alt={o.titre} /> : <span className="bv-objet-vide">{o.titre[0]}</span>}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
         <button type="button" className="bv-fermer" onClick={fermer} aria-label={t('Fermer')}>×</button>
       </div>
-      <p className="bv-sous">
-        {nouveau ? t('Ton compte est prêt. Par où commencer ?')
-          : elements.length ? t("Voici ce qui t'attend aujourd'hui.") : t("Rien d'urgent aujourd'hui. Bonne visite !")}
-      </p>
-      {elements.length > 0 && (
-        <ul className="bv-liste">
-          {elements.map((e, k) => (
-            <li key={e.to + e.texte} style={{ '--i': k }}>
-              <Link to={e.to} onClick={fermer} className={e.fort ? 'fort' : undefined}>
-                {e.n !== undefined && <Compteur n={e.n} delai={200 + k * 120} />}
-                <span>{e.texte}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!nouveau && data.depuis_derniere_visite?.total > 0 && (
-        <div className="bv-depuis">
-          <p>{data.depuis_derniere_visite.total > 1
-            ? t('Depuis ta dernière visite : {n} nouveaux objets', { n: data.depuis_derniere_visite.total })
-            : t('Depuis ta dernière visite : 1 nouvel objet')}</p>
-          <div className="bv-objets">
-            {data.depuis_derniere_visite.objets.map((o, k) => (
-              <Link key={o.id} to={`/annonces/${o.id}`} onClick={fermer} className="bv-objet" style={{ '--i': k }}>
-                {o.photo ? <img src={o.photo} alt="" /> : <span className="bv-objet-vide">{o.titre[0]}</span>}
-                <span><b>{o.titre}</b><small>{o.ville} · {dt(o.prix_jour)}</small></span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-      <span className="bv-temps" style={{ animationPlayState: pause ? 'paused' : 'running', animationDuration: `${DUREE}ms` }} aria-hidden="true" />
     </div>
   )
 }

@@ -13,7 +13,7 @@ export function BarresPrevision({ semaines, valeurs, semainesPrevues = [], previ
   return (
     <>
       <svg className="chart" viewBox={`0 0 ${L} ${hauteur}`} role="img" aria-label="Demandes par semaine et prévision">
-        <line x1={pad} x2={L} y1={bas} y2={bas} stroke="var(--line)" />
+        <line x1={pad} x2={L} y1={bas} y2={bas} stroke="var(--trait)" />
         <text x={0} y={y(max) + 4}>{max}</text>
         <text x={0} y={bas}>0</text>
         {toutes.map((v, i) => {
@@ -21,15 +21,15 @@ export function BarresPrevision({ semaines, valeurs, semainesPrevues = [], previ
           return (
             <g key={i}>
               <rect x={pad + i * larg + 3} y={y(v)} width={larg - 6} height={Math.max(0, bas - y(v))} rx="3"
-                fill={futur ? 'none' : 'var(--terra)'} stroke={futur ? '#6b5bd6' : 'none'} strokeDasharray={futur ? '4 3' : undefined}
+                fill={futur ? 'none' : 'var(--bleu)'} stroke={futur ? 'var(--bougain)' : 'none'} strokeDasharray={futur ? '4 3' : undefined}
                 strokeWidth="1.5"><title>{`${court(etiquettes[i])} : ${v}${futur ? ' (prévu)' : ''}`}</title></rect>
               {(i % 2 === 0 || futur) && <text x={pad + i * larg + larg / 2} y={hauteur - 6} textAnchor="middle">{court(etiquettes[i])}</text>}
             </g>
           )
         })}
       </svg>
-      {prevision.length > 0 && <div className="legend"><span><i style={{ background: 'var(--terra)' }} />Demandes réelles</span>
-        <span><i style={{ border: '1.5px dashed #6b5bd6' }} />Prévision (4 semaines)</span></div>}
+      {prevision.length > 0 && <div className="legend"><span><i style={{ background: 'var(--bleu)' }} />Demandes réelles</span>
+        <span><i style={{ border: '1.5px dashed var(--bougain)' }} />Prévision (4 semaines)</span></div>}
     </>
   )
 }

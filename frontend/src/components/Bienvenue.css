@@ -16,36 +16,24 @@
 .avatar-arrive { animation: avatar-arrive 650ms var(--ressort); }
 @keyframes avatar-arrive { 35% { scale: 1.3; } }
 
-/* le mot de bienvenue */
-.bv { position: fixed; z-index: 58; top: 88px; inset-inline-end: clamp(16px, 3.4vw, 40px); width: min(420px, calc(100vw - 32px)); padding: 22px 22px 24px; overflow: hidden; background: var(--mur); color: var(--encre);
-  border: 1.5px solid var(--trait); border-radius: 22px; box-shadow: var(--ombre-portee); animation: bv-entree 620ms var(--glisse) both; transform-origin: 80% 0; }
-.bv.sortie { animation: bv-sortie 340ms ease-in forwards; }
-@keyframes bv-entree { from { opacity: 0; transform: perspective(800px) rotateX(-40deg) translateY(-24px); } }
-@keyframes bv-sortie { to { opacity: 0; transform: translateY(-14px); } }
-.bv-haut { display: flex; align-items: start; gap: 10px; }
-.bv-titre { flex: 1; margin: 0; font: 400 1.9rem/1.05 var(--affiche); }
-.bv-main { display: inline-block; font-size: 1.5rem; transform-origin: 70% 80%; animation: saluer 1.4s ease-in-out .6s 2; }
-@keyframes saluer { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-8deg); } }
-.bv-fermer { flex: none; width: 40px; height: 40px; margin: -8px; margin-inline-start: 0; border: 0; border-radius: 12px; background: none; color: var(--brume); font-size: 1.6rem; line-height: 1; cursor: pointer; }
-.bv-fermer:hover { background: var(--ombre); color: var(--encre); }
-.bv-sous { margin: 4px 0 14px; color: var(--brume); }
-.bv-liste { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.bv-liste a { display: flex; align-items: center; gap: 11px; min-height: 46px; padding: 8px 14px; border-radius: 13px; background: var(--ombre); text-decoration: none; font-weight: 500; }
-.bv-liste a:hover { background: var(--bleu-voile); }
-.bv-liste a.fort { background: var(--bleu); color: #fff; }
-.bv-n { display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 9px; background: var(--bougain); color: #fff; font-variant-numeric: tabular-nums; }
-.bv-depuis { margin-top: 18px; }
-.bv-depuis p { margin: 0 0 9px; font-weight: 600; font-size: .93rem; }
-.bv-objets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.bv-objet { min-width: 0; text-decoration: none; }
-.bv-objet img, .bv-objet-vide { display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; border-radius: 100px 100px 6px 6px; object-fit: cover; background: var(--ombre-2); font: 400 1.6rem var(--affiche); }
-.bv-objet > span:last-child { display: block; margin-top: 6px; }
-.bv-objet b { display: block; overflow: hidden; font-size: .8rem; font-weight: 500; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.bv-objet small { font-size: .74rem; color: var(--brume); }
-/* le temps qu'il reste avant qu'il se range */
-.bv-temps { position: absolute; inset: auto 0 0; height: 4px; background: var(--lampe); transform-origin: left; animation: bv-temps linear forwards; }
-html[dir="rtl"] .bv-temps { transform-origin: right; }
-@keyframes bv-temps { to { transform: scaleX(0); } }
+/* le mot de bienvenue, sur toute la largeur, sous le menu */
+.bv { display: grid; grid-template-rows: 1fr; background: var(--lampe); color: #14225c; animation: bv-deplier .6s var(--glisse) both; }
+.bv.sortie { animation: bv-replier .36s ease-in forwards; }
+@keyframes bv-deplier { from { grid-template-rows: 0fr; opacity: 0; } } @keyframes bv-replier { to { grid-template-rows: 0fr; opacity: 0; } }
+.bv > .wrap { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 14px 34px; min-height: 0; overflow: hidden; padding-block: 0; padding-inline-end: 84px; }
+.bv > .wrap > * { margin-block: 17px; } .bv > .wrap > * + * { margin-block-start: 17px; }
+.bv-titre { margin: 0; font: 400 1.9rem/1.05 var(--affiche); }
+.bv-mot { flex: none; max-width: 100%; }
+.bv-sous { margin: 0; font-size: .96rem; }
+.bv-liste { flex: 1 1 320px; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bv-liste a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 16px; border-radius: 12px; background: #fff; text-decoration: none; font-weight: 500; font-size: .96rem; }
+.bv-liste a:hover { background: #fff6dc; } .bv-liste a.fort { background: #14225c; color: #fff; } .bv-liste a.fort:hover { background: #0b5fd0; }
+.bv-n { display: grid; place-items: center; min-width: 27px; height: 27px; padding: 0 6px; border-radius: 9px; background: #d11b6c; color: #fff; font-variant-numeric: tabular-nums; }
+.bv-depuis { display: flex; align-items: center; gap: 14px; } .bv-depuis p { margin: 0; font-size: .93rem; }
+.bv-objets { display: flex; gap: 7px; }
+.bv-objet img, .bv-objet-vide { display: grid; place-items: center; width: 42px; height: 52px; border-radius: 21px 21px 5px 5px; object-fit: cover; background: #fff; font: 400 1.2rem var(--affiche); }
+.bv-fermer { position: absolute; inset-inline-end: clamp(16px, 3.4vw, 40px); top: 50%; width: 44px; height: 44px; margin-block: -22px 0 !important; border: 0; border-radius: 12px; background: none; color: inherit; font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.bv-fermer:hover { background: rgba(20, 34, 92, .12); }
 
 /* à la déconnexion, Cloudee dit au revoir */
 .au-revoir { position: fixed; inset: 0; z-index: 9990; display: grid; place-items: center; background: color-mix(in srgb, var(--mur) 88%, transparent); animation: au-revoir 1.6s ease forwards; }
@@ -53,5 +41,4 @@ html[dir="rtl"] .bv-temps { transform-origin: right; }
 .au-revoir-boite p { margin: 0; font: 400 2.2rem/1 var(--affiche); }
 @keyframes au-revoir { 0%, 100% { opacity: 0; } 15%, 82% { opacity: 1; } }
 
-@media (max-width: 760px) { .bv { top: 74px; } }
-@media (prefers-reduced-motion: reduce) { .bv, .bv.sortie, .bv-main, .au-revoir, .avatar-arrive { animation: none !important; } .bv-temps { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bv, .bv.sortie, .au-revoir, .avatar-arrive { animation: none !important; } }

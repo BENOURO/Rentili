@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
-import AuthAside from '../../components/AuthAside'
+import AuthCote from '../../components/AuthCote'
+import { useT } from '../../i18n'
 import Field from '../../components/Field'
 
 /** US08 — Mot de passe oublié : un lien de réinitialisation est envoyé par email. */
 export default function ForgotPasswordPage() {
+  const t = useT()
   const [email, setEmail] = useState('')
   const [reponse, setReponse] = useState(null)
   const [errors, setErrors] = useState({})
@@ -20,7 +22,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="auth">
-      <AuthAside />
+      <AuthCote humeur={{ message: t('Clé perdue ? On vous en refait une.') }} mur="rose" couleur="turquoise" graine={7} />
       <div className="auth-main"><div className="box">
         <h1>Mot de passe oublié</h1>
         {reponse ? (

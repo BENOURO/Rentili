@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
-import AuthAside from '../../components/AuthAside'
+import AuthCote from '../../components/AuthCote'
+import { useT } from '../../i18n'
 import Field from '../../components/Field'
 import { useToast } from '../../components/Toast'
 
 /** US08 — Choisir un nouveau mot de passe depuis le lien reçu par email. */
 export default function ResetPasswordPage() {
+  const t = useT()
   const { uid, token } = useParams()
   const notify = useToast()
   const navigate = useNavigate()
@@ -32,7 +34,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="auth">
-      <AuthAside />
+      <AuthCote humeur={{ message: t('Votre nouvelle clé est presque prête.') }} mur="rose" couleur="turquoise" graine={7} />
       <div className="auth-main"><div className="box">
         <h1>Nouveau mot de passe</h1>
         <form onSubmit={onSubmit}>

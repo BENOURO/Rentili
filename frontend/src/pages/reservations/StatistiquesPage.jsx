@@ -26,8 +26,8 @@ export function StatistiquesAnnoncePage() {
   const futures = Array.from({ length: 4 }, (_, i) => { const d = new Date(semaines.at(-1)); d.setDate(d.getDate() + 7 * (i + 1)); return d.toISOString() })
   return (
     <div className="wrap page">
-      <p className="small"><Link className="muted" to={`/annonces/${id}`}>← Retour à l'annonce</Link></p>
-      <h1>Statistiques · {s.annonce.titre}</h1>
+      <div className="page-head"><div><h1>{s.annonce.titre}</h1><p className="muted" style={{ margin: 0 }}>Ses vues, ses demandes et ce qu'il a rapporté.</p></div>
+        <Link className="btn ghost" to={`/annonces/${id}`}>Voir l'annonce</Link></div>
       <div className="kpis">
         <div className="kpi"><span className="muted">Vues</span><b>{s.vues}</b></div>
         <div className="kpi"><span className="muted">Demandes</span><b>{s.demandes}</b><span className="small muted">conversion {pct(s.taux_conversion)}</span></div>

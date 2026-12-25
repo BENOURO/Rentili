@@ -75,12 +75,13 @@
 .calcul-carton span { font-size: 1.15rem; font-weight: 500; }
 
 /* ---- Proposer un objet : ce qui dort au placard, aligné sur le trottoir avec son prix ---- */
-.proposer { overflow: hidden; background: var(--bougain); color: #fff; margin-bottom: clamp(80px, 10vw, 150px); }
-.proposer .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: end; padding-top: clamp(64px, 8vw, 120px); }
+.proposer { position: relative; overflow: hidden; background: var(--bougain); color: #fff; margin-bottom: clamp(80px, 10vw, 150px); }
+.proposer::before { content: ""; position: absolute; inset: auto 0 0; height: 44px; background: rgba(90, 0, 45, .3); } /* le trottoir */
+.proposer .wrap { position: relative; display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: end; padding-top: clamp(64px, 8vw, 120px); }
 .proposer .wrap > div:first-child { padding-bottom: clamp(56px, 7vw, 104px); }
 .proposer h2 { margin-bottom: .3em; }
 .proposer p { max-width: 32em; margin-bottom: 26px; font-size: 1.1rem; }
-.proposer-objets { display: flex; align-items: flex-end; justify-content: flex-end; padding-bottom: 26px; background: linear-gradient(transparent calc(100% - 44px), rgba(90, 0, 45, .3) 0); margin-inline-end: -100vw; padding-inline-end: 100vw; }
+.proposer-objets { display: flex; align-items: flex-end; justify-content: flex-end; padding-bottom: 26px; }
 .proposer-objets a { position: relative; flex: 0 1 auto; margin-inline-start: -14px; transition: transform .4s var(--ressort); }
 .proposer-objets a:hover { transform: translateY(-10px); z-index: 1; }
 .proposer-objets img { width: auto; height: clamp(120px, 19vw, 290px); object-fit: contain; }
@@ -140,9 +141,9 @@
 @media (max-width: 1240px) { .rue-maisons { grid-template-columns: repeat(var(--n), minmax(200px, 1fr)); scroll-snap-type: x proximity; } .maison { scroll-snap-align: center; } }
 @media (max-width: 860px) {
   .calcul .wrap, .questions .wrap, .paillasson .wrap, .proposer .wrap { grid-template-columns: 1fr; }
-  .proposer .wrap { gap: 0; } .proposer .wrap > div:first-child { padding-bottom: 30px; } .proposer-objets { justify-content: center; margin-inline: 0; padding-inline: 0; }
-  .rue-maisons { grid-template-columns: repeat(var(--n), 62vw); padding: 100px 19vw 0; }
-  .maison { height: calc(430px * var(--haut)); }
+  .proposer .wrap { gap: 0; } .proposer .wrap > div:first-child { padding-bottom: 30px; } .proposer-objets { justify-content: center; }
+  .rue-maisons { --maison: min(62vw, 270px); grid-template-columns: repeat(var(--n), var(--maison)); padding: 100px calc(50vw - var(--maison) / 2) 0; }
+  .maison { height: calc(480px * var(--haut)); }
   .questions h2 { position: static; }
   .etapes-loc ol { grid-template-columns: 1fr; gap: 34px; padding-inline-start: 52px; }
   .etapes-loc .fil { top: 11px; bottom: 60px; inset-inline: 11px auto; width: 8px; height: auto; background: radial-gradient(circle, var(--trait) 2.6px, transparent 3px) 50% 0 / 8px 14px; }

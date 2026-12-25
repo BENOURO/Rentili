@@ -184,7 +184,7 @@ export async function construireRue(canvas, { nuit = false } = {}) {
   const matSolDedans = new THREE.MeshBasicMaterial({ map: texture(toile(8, 128, (g, l, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, 'rgba(150,175,215,0)'); d.addColorStop(1, 'rgba(110,140,195,.55)'); g.fillStyle = d; g.fillRect(0, 0, l, h) }), { couleur: true }), transparent: true })
   const solDedans = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.4), matSolDedans)
   solDedans.rotation.x = -Math.PI / 2; solDedans.position.set(0, 0.13, -2.1)
-  const matObjet = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false })
+  const matObjet = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, side: THREE.DoubleSide })
   const objet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matObjet)
   objet.visible = false
   const matOmbre = new THREE.MeshBasicMaterial({ map: texture(halo([[0, 'rgba(14,27,80,.62)'], [0.45, 'rgba(14,27,80,.28)'], [1, 'rgba(14,27,80,0)']])), transparent: true, depthWrite: false })
@@ -351,12 +351,13 @@ export async function construireRue(canvas, { nuit = false } = {}) {
   scene.add(arbre)
 
   /* ---- jour / nuit ---- */
+  let nuitActuelle = nuit
   const appliquerNuit = (n) => {
     ciel.color.setHex(n ? 0x4a68c8 : 0xd6e4ff); ciel.groundColor.setHex(n ? 0x27357a : 0xf3f3ff); ciel.intensity = n ? 1.05 : 2.42
     soleil.color.setHex(n ? 0x9db8ff : 0xfff6e4); soleil.intensity = n ? 0.6 : 1.72
     lampe.intensity = n ? 5.4 : 0; matVerre.emissiveIntensity = n ? 1.5 : 0; lueur.material.opacity = n ? 0.8 : 0
     fond.material.color.setHex(n ? 0x101b4b : 0xffffff)
-    matSolDedans.opacity = n ? 0.35 : 1; lampeDedans.visible = n
+    lampeDedans.visible = n
     matObjet.color.setHex(n ? 0xdfe6ff : 0xffffff)
     scene.background = new THREE.Color(n ? 0x101b4b : 0xffffff)
   }
@@ -386,21 +387,25 @@ export async function construireRue(canvas, { nuit = false } = {}) {
       if (prop > L / H) { t.repeat.set(L / H / prop, 1); t.offset.set((1 - L / H / prop) / 2, 0) } else { t.repeat.set(1, prop / (L / H)); t.offset.set(0, (1 - prop / (L / H)) / 2) }
       objet.scale.set(L, H, 1); objet.position.set(0, 1.75, -1.2); ombreObjet.visible = false
     }
+    if (document.documentElement.dir === 'rtl') objet.scale.x *= -1 // la photo, elle, ne doit pas être en miroir
     matObjet.map = t; matObjet.needsUpdate = true; objet.visible = true
   }
 
   /* ---- la caméra ---- */
   const vue = { l: 1, h: 1, x: 0, y: 2.4, z: 10 }
-  const sens = document.documentElement.dir === 'rtl' ? 1 : -1 // en arabe, le texte est à droite et la porte à gauche
+  // en arabe, le texte est à droite : toute la rue est en miroir (les fleurs restent du côté opposé au texte)
+  const miroir = document.documentElement.dir === 'rtl'
+  const sens = miroir ? 1 : -1
+  if (miroir) scene.scale.x = -1
   const cadrer = () => {
     const l = canvas.clientWidth || 1, h = canvas.clientHeight || 1
     vue.l = l; vue.h = h
     rendu.setPixelRatio(finesse); rendu.setSize(l, h, false)
     camera.aspect = l / h; camera.updateProjectionMatrix()
     const etroit = l / h < 0.95
-    const hauteur = etroit ? 9.3 : 5.55 // hauteur de mur visible
+    const hauteur = etroit ? 10.3 : 5.55 // hauteur de mur visible
     vue.z = hauteur / 2 / Math.tan((camera.fov * Math.PI) / 360)
-    vue.x = etroit ? 0 : sens * Math.min(2.35, (hauteur * camera.aspect) / 2 - 2.62)
+    vue.x = etroit ? 0 : sens * Math.min(3, (hauteur * camera.aspect) / 2 - 2.62)
     vue.y = hauteur / 2 - (etroit ? 0.55 : 0.42)
   }
   cadrer()
@@ -424,11 +429,11 @@ export async function construireRue(canvas, { nuit = false } = {}) {
    * `ouvre` : ouverture demandée en frappant (0 à 1) ; `mx, my` : souris (-1 à 1) ; `t` : temps en ms (null : image fixe).
    */
   const rendre = ({ p = 0, ouvre = 0, mx = 0, my = 0, t = null }) => {
-    const e = adoucir(borne(p / 0.9))
-    camera.position.set(lerp(vue.x, 0, adoucir(borne(p / 0.6))) + mx * 0.1 * (1 - e), lerp(vue.y, 1.72, adoucir(borne(p / 0.72))) - my * 0.07 * (1 - e), lerp(vue.z, 0.25, e))
+    const e = adoucir(borne(p))
+    camera.position.set(lerp(vue.x, 0, adoucir(borne(p / 0.6))) + mx * 0.1 * (1 - e), lerp(vue.y, 1.72, adoucir(borne(p / 0.72))) - my * 0.07 * (1 - e), lerp(vue.z, -1.3, e))
     const angle = Math.max(ouvre * 0.87, adoucir(borne((p - 0.06) / 0.4))) * 1.72
     gauche.rotation.y = angle; droite.rotation.y = -angle
-    matObjet.opacity = 1 - borne((p - 0.5) / 0.22); matOmbre.opacity = matLampeDedans.opacity = matObjet.opacity
+    matObjet.opacity = 1 - borne((p - 0.5) / 0.2); matSolDedans.opacity = (nuitActuelle ? 0.35 : 1) * (1 - borne((p - 0.6) / 0.2)); matOmbre.opacity = matLampeDedans.opacity = matObjet.opacity
     if (t !== null) {
       const s = t / 1000
       branches.forEach((b) => { b.rotation.z = Math.sin(s * 0.7 + b.userData.phase) * 0.018; b.rotation.x = Math.sin(s * 0.9 + b.userData.phase) * 0.02 })
@@ -442,7 +447,6 @@ export async function construireRue(canvas, { nuit = false } = {}) {
     rendu.render(scene, camera)
   }
 
-  let nuitActuelle = nuit
   return {
     rendre, cadrer, viser, montrer, projeter,
     frapper: (voix, t) => { const h = heurtoirs[voix < 0 ? 1 : voix]; if (h) h.t0 = t },

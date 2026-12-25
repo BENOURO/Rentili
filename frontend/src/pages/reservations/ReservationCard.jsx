@@ -11,7 +11,7 @@ import Avatar from '../../components/Avatar'
 import PhotosEtat from './PhotosEtat'
 import { CompteRebours, SuiviResa, Tampon } from './SuiviResa'
 import { reagirMascotte } from '../../components/evenements'
-import { traduire } from '../../i18n'
+import { traduire, useT } from '../../i18n'
 
 /** Une réservation, vue par le locataire ou par le propriétaire, avec les actions permises par l'API :
  *  US22 accepter / refuser · US24 annuler · US25 modifier les dates · US26 terminer. */
@@ -38,6 +38,7 @@ function prochaineEtape(resa, proprio) {
 }
 
 export default function ReservationCard({ resa, onChange }) {
+  const t = useT()
   const notify = useToast()
   const [mode, setMode] = useState(null) // null | 'refuser' | 'modifier' | 'annuler'
   const [motif, setMotif] = useState('')
@@ -105,17 +106,17 @@ export default function ReservationCard({ resa, onChange }) {
           <div className="resa-membre">
             <Avatar user={membre} size="xs" />
             <span className="small">
-              <span className="muted">{proprio ? 'Demandé par' : 'Propriétaire :'}</span>{' '}
+              <span className="muted">{proprio ? t('Demandé par') : t('Propriétaire :')}</span>{' '}
               <Link to={`/membres/${membre.id}`}>{membre.display_name}</Link>
             </span>
-            <span className="muted small resa-num">· n° {resa.id}</span>
+            <span className="muted small resa-num">n° {resa.id}</span>
           </div>
 
           <div className="resa-meta">
-            <span className="resa-dates"><Ico d="M3 10h18M8 3v4M16 3v4" rect /> {periode(resa.date_debut, resa.date_fin)} <span className="muted">· {resa.nb_jours} j</span></span>
+            <span className="resa-dates"><Ico d="M3 10h18M8 3v4M16 3v4" rect /> {periode(resa.date_debut, resa.date_fin)} <span className="muted">({t('{n} j', { n: resa.nb_jours })})</span></span>
             <span className="resa-prix">
               <b>{dt(resa.prix_total)}</b>
-              <span className="muted small"><Ico d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /> caution {dt(resa.caution)}</span>
+              <span className="muted small"><Ico d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /> {t('caution {m}', { m: dt(resa.caution) })}</span>
             </span>
           </div>
         </div>
@@ -129,25 +130,18 @@ export default function ReservationCard({ resa, onChange }) {
 
       {resa.message && (
         <div className="resa-note resa-message">
-          <span className="resa-note-titre">{proprio ? 'Message du locataire' : 'Votre message'}</span>
+          <span className="resa-note-titre">{proprio ? t('Message du locataire') : t('Votre message')}</span>
           « {resa.message} »
         </div>
       )}
-      {resa.statut === 'REFUSEE' && resa.motif_refus && <div className="resa-note refus">Motif du refus : {resa.motif_refus}</div>}
+      {resa.statut === 'REFUSEE' && resa.motif_refus && <div className="resa-note refus">{t('Motif du refus : {m}', { m: resa.motif_refus })}</div>}
       {resa.statut === 'TERMINEE' && !proprio && (
         <div className="resa-note">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <span>Location terminée.</span>
+            <span>{t('Location terminée.')}</span>
             {avisStats && (
               <span className="small" aria-label={`Note moyenne ${avisStats.average ?? 0} sur 5`}>
-                <span style={{ color: '#e0a12a', letterSpacing: 1 }}>
-                  {'★'.repeat(Math.round(avisStats.average || 0))}
-                  {'☆'.repeat(5 - Math.round(avisStats.average || 0))}
-                </span>
-                {' '}
-                <b>{avisStats.average ? avisStats.average.toFixed(1) : '0.0'}/5</b>
-                {' · '}
-                {avisStats.count} avis
+                <b>{avisStats.average ? avisStats.average.toFixed(1) : '0.0'} / 5</b> ({t('{n} avis', { n: avisStats.count })})
               </span>
             )}
           </div>
@@ -156,13 +150,13 @@ export default function ReservationCard({ resa, onChange }) {
               className="btn sm"
               to={`/avis?reservation=${resa.id}&annonce=${resa.annonce.id}`}
             >
-              Donner mon avis
+              {t('Donner mon avis')}
             </Link>
             <Link
               className="btn ghost sm"
               to={`/avis?annonce=${resa.annonce.id}`}
             >
-              Voir les avis
+              {t('Voir les avis')}
             </Link>
           </div>
         </div>
@@ -170,35 +164,35 @@ export default function ReservationCard({ resa, onChange }) {
       {erreurGlobale && <div className="alert" style={{ margin: 0 }}>{erreurGlobale}</div>}
 
       {mode === 'refuser' && (
-        <form className="resa-form" onSubmit={(e) => { e.preventDefault(); run('refuser/', { body: { motif }, ok: 'Demande refusée.' }) }}>
-          <Field label="Motif du refus (facultatif)" name="motif" value={motif} maxLength={300} onChange={(e) => setMotif(e.target.value)} errors={errors}
-            placeholder="Objet indisponible, en réparation…" autoFocus />
-          <div className="row"><button className="btn danger sm" disabled={busy}>Confirmer le refus</button><button type="button" className="btn ghost sm" onClick={() => setMode(null)}>Retour</button></div>
+        <form className="resa-form" onSubmit={(e) => { e.preventDefault(); run('refuser/', { body: { motif }, ok: t('Demande refusée.') }) }}>
+          <Field label={t('Motif du refus (facultatif)')} name="motif" value={motif} maxLength={300} onChange={(e) => setMotif(e.target.value)} errors={errors}
+            placeholder={t('Objet indisponible, en réparation…')} autoFocus />
+          <div className="row"><button className="btn danger sm" disabled={busy}>{t('Confirmer le refus')}</button><button type="button" className="btn ghost sm" onClick={() => setMode(null)}>{t('Retour')}</button></div>
         </form>
       )}
 
       {mode === 'modifier' && (
-        <form className="resa-form" onSubmit={(e) => { e.preventDefault(); run('', { method: 'PATCH', body: dates, ok: 'Dates modifiées, prix recalculé.' }) }}>
+        <form className="resa-form" onSubmit={(e) => { e.preventDefault(); run('', { method: 'PATCH', body: dates, ok: t('Dates modifiées, prix recalculé.') }) }}>
           <DatePicker debut={dates.date_debut} fin={dates.date_fin} onChange={setDates} errors={errors} />
-          <div className="row"><button className="btn sm" disabled={busy}>Enregistrer les dates</button><button type="button" className="btn ghost sm" onClick={() => setMode(null)}>Retour</button></div>
+          <div className="row"><button className="btn sm" disabled={busy}>{t('Enregistrer les dates')}</button><button type="button" className="btn ghost sm" onClick={() => setMode(null)}>{t('Retour')}</button></div>
         </form>
       )}
 
       {mode === 'annuler' && (
         <div className="resa-form">
-          <span>Annuler cette {resa.statut === 'ACCEPTEE' ? 'réservation' : 'demande'} ? {proprio ? 'Le locataire' : 'Le propriétaire'} verra qu'elle a été annulée.</span>
-          <div className="row"><button className="btn danger sm" disabled={busy} onClick={() => run('annuler/', { ok: 'Réservation annulée.' })}>Oui, annuler</button><button className="btn ghost sm" onClick={() => setMode(null)}>Non</button></div>
+          <span>{proprio ? t("Annuler cette réservation ? Le locataire verra qu'elle a été annulée.") : t("Annuler cette réservation ? Le propriétaire verra qu'elle a été annulée.")}</span>
+          <div className="row"><button className="btn danger sm" disabled={busy} onClick={() => run('annuler/', { ok: t('Réservation annulée.') })}>{t('Oui, annuler')}</button><button className="btn ghost sm" onClick={() => setMode(null)}>{t('Non')}</button></div>
         </div>
       )}
 
-      {mode === null && prochaine && <p className={`resa-prochaine ${prochaine.ton}`}>{prochaine.texte}</p>}
+      {mode === null && prochaine && <p className={`resa-prochaine ${prochaine.ton}`}>{t(prochaine.texte)}</p>}
       {mode === null && (a.accepter || a.refuser || a.modifier || a.annuler || a.terminer) && (
         <div className="resa-actions">
-          {a.accepter && <button className="btn sm" disabled={busy} onClick={(e) => run('accepter/', { ok: 'Demande acceptée.', fete: true }, e)}>Accepter</button>}
-          {a.refuser && <button className="btn danger sm" onClick={() => setMode('refuser')}>Refuser</button>}
-          {a.terminer && <button className="btn sm" disabled={busy} onClick={() => run('terminer/', { ok: 'Location marquée comme terminée.' })}>Terminer la location</button>}
-          {a.modifier && <button className="btn ghost sm" onClick={() => setMode('modifier')}>Modifier les dates</button>}
-          {a.annuler && <button className="btn ghost sm" onClick={() => setMode('annuler')}>Annuler</button>}
+          {a.accepter && <button className="btn sm" disabled={busy} onClick={(e) => run('accepter/', { ok: t('Demande acceptée.'), fete: true }, e)}>{t('Accepter')}</button>}
+          {a.refuser && <button className="btn danger sm" onClick={() => setMode('refuser')}>{t('Refuser')}</button>}
+          {a.terminer && <button className="btn sm" disabled={busy} onClick={() => run('terminer/', { ok: t('Location marquée comme terminée.') })}>{t('Terminer la location')}</button>}
+          {a.modifier && <button className="btn ghost sm" onClick={() => setMode('modifier')}>{t('Modifier les dates')}</button>}
+          {a.annuler && <button className="btn ghost sm" onClick={() => setMode('annuler')}>{t('Annuler')}</button>}
         </div>
       )}
       {(resa.statut === 'ACCEPTEE' || resa.statut === 'TERMINEE') && <PhotosEtat reservationId={resa.id} />}

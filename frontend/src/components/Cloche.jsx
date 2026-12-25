@@ -57,7 +57,7 @@ export default function Cloche() {
   if (r?.demandes_recues) lignes.push({ to: '/reservations?vue=recues', n: r.demandes_recues, texte: r.demandes_recues > 1 ? t('demandes à traiter') : t('demande à traiter') })
   if (r?.messages_non_lus) lignes.push({ to: '/messages', n: r.messages_non_lus, texte: r.messages_non_lus > 1 ? t('messages non lus') : t('message non lu') })
   const p = r?.prochaine_location
-  if (p && p.dans_jours <= 7) lignes.push({ to: '/reservations', texte: `${p.en_cours ? t('Location en cours') : p.dans_jours === 0 ? t("Location aujourd'hui") : p.dans_jours === 1 ? t('Location demain') : t('Location dans {n} jours', { n: p.dans_jours })} · ${p.titre}` })
+  if (p && p.dans_jours <= 7) lignes.push({ to: '/reservations', texte: `${p.en_cours ? t('Location en cours') : p.dans_jours === 0 ? t("Location aujourd'hui") : p.dans_jours === 1 ? t('Location demain') : t('Location dans {n} jours', { n: p.dans_jours })} : ${p.titre}` })
 
   return (
     <div className="cloche" ref={boite}>
