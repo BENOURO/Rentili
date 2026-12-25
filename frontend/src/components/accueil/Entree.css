@@ -61,9 +61,10 @@
 .entree-secours { position: absolute; inset-inline-end: 12vw; bottom: 0; width: min(30vw, 380px); }
 .entree-secours img { width: 82%; padding-bottom: 6%; }
 
-[data-petite] .entree-carton { width: 104px; left: -52px; top: 14px; padding: 19px 8px 8px; clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 17px, 100% 100%, 0 100%, 0 17px); }
+[data-petite] .entree-etiquette { display: flex; justify-content: center; }
+[data-petite] .entree-carton { width: max-content; min-width: 100px; left: auto; top: 14px; padding: 19px 11px 8px; clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 17px, 100% 100%, 0 100%, 0 17px); }
 [data-petite] .entree-carton::before { top: 6px; width: 8px; height: 8px; margin-left: -4px; }
-[data-petite] .entree-carton b { font-size: 1.4rem; }
+[data-petite] .entree-carton b { font-size: 1.36rem; white-space: nowrap; }
 [data-petite] .entree-carton b small { font-size: .72rem; margin-inline-start: 3px; }
 [data-petite] .entree-carton > :is(span, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [data-petite] .entree-etiquette::before { height: 20px; }
