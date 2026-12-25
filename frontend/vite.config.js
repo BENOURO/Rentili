@@ -13,8 +13,9 @@ export default defineConfig({
     // En développement, le front appelle /api/... : Vite transmet au backend Django (pas de souci de CORS).
     proxy: {
       '/ws': { target: API.replace(/^http/, 'ws'), ws: true },
-      '/api': API,
-      '/media': API,
+      // l'hôte est gardé : Django renvoie des photos à l'adresse du site, visibles aussi depuis un téléphone sur le même Wi-Fi
+      '/api': { target: API },
+      '/media': { target: API },
     },
   },
 })
