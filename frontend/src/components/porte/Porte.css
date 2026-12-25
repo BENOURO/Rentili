@@ -1,0 +1,41 @@
+/* La porte cloutée (Porte.jsx). Tout est proportionnel à sa largeur : une seule porte sert à 40 px comme à 400 px. */
+.porte { position: relative; display: block; container-type: inline-size; }
+.porte-cadre { position: relative; display: block; }
+.porte-baie { position: relative; display: block; aspect-ratio: 200 / 330; overflow: hidden; border-radius: 50cqw 50cqw 0 0; background: var(--dedans, #fff); perspective: 190cqw; }
+.porte-dedans { position: absolute; inset: 0; display: grid; place-items: end center; background: var(--dedans, #fff);
+  background-image: linear-gradient(90deg, rgba(20, 34, 92, .22), transparent 16%, transparent 84%, rgba(20, 34, 92, .22)), linear-gradient(rgba(20, 34, 92, .2), transparent 30%); }
+
+/* cadre : un filet de pierre, ou l'arc sculpté */
+.cadre-simple > .porte-cadre { padding: 4.5cqw 4.5cqw 0; background: var(--pierre); border-radius: 50cqw 50cqw 0 0; }
+.cadre-simple > .porte-cadre::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 max(1px, .6cqw) rgba(20, 34, 92, .14); }
+
+.battant { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform .75s cubic-bezier(.3, .05, .2, 1);
+  background:
+    linear-gradient(90deg, rgba(20, 34, 92, .3), transparent 9%, transparent 91%, rgba(20, 34, 92, .22)),
+    linear-gradient(160deg, var(--porte-clair) -30%, transparent 46%),
+    var(--porte);
+  box-shadow: inset 0 0 0 max(.5px, .5cqw) var(--porte-nuit); }
+.battant.g { left: 0; transform-origin: 0 50%; }
+.battant.d { right: 0; transform-origin: 100% 50%; }
+.porte.ouverte .battant.g { transform: rotateY(82deg); }
+.porte.ouverte .battant.d { transform: rotateY(-82deg); }
+.battant svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.battant-planches { fill: none; stroke: var(--porte-nuit); stroke-width: .9; opacity: .7; }
+.clou, .clou-reflet { fill: none; stroke-linecap: round; }
+.clou { stroke: #0d1438; stroke-width: 3.5; }
+.clou.gros { stroke-width: 8; }
+.clou-reflet { stroke: rgba(255, 255, 255, .55); stroke-width: 1; }
+.clou-reflet.gros { stroke-width: 2.4; }
+
+/* le heurtoir : une rosace de fer et son anneau, qui tape quand on frappe */
+.heurtoir { position: absolute; top: 47%; width: 13cqw; height: 17cqw; }
+.battant.g .heurtoir { right: 5cqw; }
+.battant.d .heurtoir { left: 5cqw; }
+.heurtoir::before { content: ""; position: absolute; left: 50%; top: 0; width: 6.4cqw; height: 6.4cqw; margin-left: -3.2cqw; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6b76a8, #0d1438 62%); box-shadow: 0 .8cqw 1.2cqw rgba(8, 16, 50, .5); }
+.heurtoir i { position: absolute; left: 50%; top: 3cqw; width: 12cqw; height: 13cqw; margin-left: -6cqw; border: 1.9cqw solid #0d1438; border-radius: 50%;
+  box-shadow: inset .35cqw .35cqw 0 rgba(255, 255, 255, .3), 0 1.2cqw 1.4cqw rgba(8, 16, 50, .35); transform-origin: 50% 0; }
+.porte.frappe .heurtoir i { animation: frapper .5s ease-in-out; }
+@keyframes frapper { 0%, 100% { transform: none; } 18% { transform: scaleY(.72) translateY(-1cqw); } 34% { transform: scaleY(1.04); } 56% { transform: scaleY(.78) translateY(-.8cqw); } 74% { transform: scaleY(1.02); } }
+
+@media (prefers-reduced-motion: reduce) { .battant { transition: none; } .porte.frappe .heurtoir i { animation: none; } }

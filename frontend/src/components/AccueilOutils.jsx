@@ -43,50 +43,32 @@ export function RechercheVive() {
   }
 
   return (
-    <form className="ax-recherche" ref={boite} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) tout() }}>
+    <form className="recherche" ref={boite} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) tout() }}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={clavier} placeholder={t('Que cherchez-vous ? Tente, perceuse, sono…')}
         aria-label={t('Rechercher un objet')} role="combobox" aria-expanded={!!liste} aria-controls={id} aria-autocomplete="list"
         aria-activedescendant={actif >= 0 && liste && actif < liste.length ? `${id}-${actif}` : undefined} autoComplete="off" />
       {liste && (
-        <ul className="ax-resultats" id={id} role="listbox">
-          {liste.length === 0 && <li className="ax-vide">{t('Rien pour « {q} » pour le moment.', { q: q.trim() })}</li>}
+        <ul className="resultats" id={id} role="listbox">
+          {liste.length === 0 && <li className="vide">{t('Rien pour « {q} » pour le moment.', { q: q.trim() })}</li>}
           {liste.map((a, k) => (
             <li key={a.id} id={`${id}-${k}`} role="option" aria-selected={actif === k}>
               <button type="button" className={actif === k ? 'actif' : undefined} onMouseEnter={() => setActif(k)} onClick={() => navigate(`/annonces/${a.id}`)}>
-                {a.photos?.[0] ? <img src={a.photos[0].image} alt="" /> : <span className="ax-vignette-vide">{a.titre[0]}</span>}
-                <span className="ax-res-texte"><b>{a.titre}</b><small>{a.ville} · {dt(a.prix_jour)} {t('/ jour')}</small></span>
-                {a.libre_aujourdhui && <span className="ax-dispo">{t('Dispo')}</span>}
+                {a.photos?.[0] ? <img src={a.photos[0].image} alt="" /> : <span className="vignette-vide">{a.titre[0]}</span>}
+                <span className="res-texte"><b>{a.titre}</b><small>{a.ville}, {dt(a.prix_jour)} {t('/ jour')}</small></span>
+                {a.libre_aujourdhui && <span className="res-dispo">{t('Dispo')}</span>}
               </button>
             </li>
           ))}
           {liste.length > 0 && (
             <li role="option" aria-selected={actif === liste.length}>
-              <button type="button" className={`ax-tout${actif === liste.length ? ' actif' : ''}`} onClick={tout}>
-                {res.count > 1 ? t('Voir les {n} résultats', { n: res.count }) : t('Voir le résultat')} →
+              <button type="button" className={`tout${actif === liste.length ? ' actif' : ''}`} onClick={tout}>
+                {res.count > 1 ? t('Voir les {n} résultats', { n: res.count }) : t('Voir le résultat')}
               </button>
             </li>
           )}
         </ul>
       )}
     </form>
-  )
-}
-
-/** Calculette du chapitre « Payez les jours » : on fait glisser le nombre de jours, le total suit. */
-export function Calculette({ prix = 25 }) {
-  const t = useT()
-  const [jours, setJours] = useState(3)
-  return (
-    <div className="ax-calc">
-      <label htmlFor="ax-jours">{t('Tente à {p} DT par jour', { p: prix })}</label>
-      <input id="ax-jours" type="range" min="1" max="14" value={jours} onChange={(e) => setJours(Number(e.target.value))}
-        style={{ '--pct': `${((jours - 1) / 13) * 100}%` }} aria-valuetext={t('{n} jours', { n: jours })} />
-      <p className="ax-calc-total" aria-live="polite">
-        <span>{jours > 1 ? t('{n} jours', { n: jours }) : t('1 jour')}</span>
-        <b>{jours * prix} DT</b>
-      </p>
-      <p className="ax-petit">{t('La caution est affichée à part et rendue au retour.')}</p>
-    </div>
   )
 }

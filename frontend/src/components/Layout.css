@@ -1,0 +1,125 @@
+/* Barre du haut, menus, barre d'onglets du téléphone, pied de page, passage d'une page à l'autre */
+
+.aller-contenu { position: fixed; top: 10px; inset-inline-start: 10px; z-index: 200; padding: 12px 18px; border-radius: 10px; background: var(--encre); color: #fff; transform: translateY(-80px); }
+.aller-contenu:focus { transform: none; }
+main:focus { outline: none; }
+
+/* ---- Logo ---- */
+.logo { display: inline-flex; align-items: center; gap: 10px; direction: ltr; text-decoration: none; color: var(--encre); }
+.logo-porte svg { display: block; width: 33px; height: 40px; overflow: visible; }
+.logo-arc { fill: var(--pierre); }
+.logo-bois { fill: var(--bleu); }
+.logo-cle { fill: none; stroke: #fff; stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; transform-origin: 16.5px 29px; transition: transform .5s var(--ressort); }
+.logo:hover .logo-cle { transform: rotate(-90deg); } /* la clé tourne dans la serrure */
+.logo-texte { font: 400 2rem/1 var(--affiche); padding-top: .12em; }
+
+/* ---- Barre du haut ---- */
+.nav { position: sticky; top: 0; z-index: 60; background: var(--mur); border-bottom: 1.5px solid var(--trait); transition: background .25s, border-color .25s; view-transition-name: menu-principal; }
+.nav.en-haut { border-color: transparent; }
+.nav.en-haut.sur-mur { background: transparent; } /* à l'accueil, la barre est posée sur le mur de la scène */
+.nav.en-haut.sur-mur .nav-outils { padding: 4px; margin-inline-end: -4px; border-radius: 16px; background: var(--mur); }
+.nav > .wrap { display: flex; align-items: center; gap: 14px; min-height: 74px; }
+.nav-links { position: relative; display: flex; align-items: center; gap: 2px; margin-inline-start: 14px; }
+.nav-links > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border-radius: 10px; color: var(--encre-2); font-weight: 500; text-decoration: none; white-space: nowrap; transition: color .15s; }
+.nav-links > a:hover, .nav-links > a.active { color: var(--encre); }
+.nav-marque { position: absolute; left: calc(var(--m-x, 0px) + 13px); bottom: 0; width: calc(var(--m-l, 0px) - 26px); height: 5px;
+  background: radial-gradient(circle, var(--bleu-texte) 1.9px, transparent 2.3px) 0 0 / 8px 5px round; transition: left .45s var(--glisse), width .45s var(--glisse), opacity .2s; }
+.nav-links.sans-marque .nav-marque { opacity: 0; }
+.nav-outils { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.outil, .langue-bouton, .theme-bouton, .cloche-bouton { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 12px;
+  background: none; color: var(--encre); font: 500 .92rem var(--texte); cursor: pointer; transition: background .15s; }
+:is(.outil, .langue-bouton, .theme-bouton, .cloche-bouton):hover, :is(.langue-bouton, .cloche-bouton)[aria-expanded="true"] { background: var(--ombre); }
+:is(.outil, .langue-bouton, .theme-bouton, .cloche-bouton) svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.theme-bouton svg { transition: transform .6s var(--glisse); }
+.theme-bouton:active svg { transform: rotate(70deg) scale(.8); }
+.nav-connexion { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.nav-connexion:hover { text-decoration: underline; text-underline-offset: 5px; }
+.nav-burger { display: none; }
+.nav-mobile { display: none; padding: 6px clamp(16px, 3.4vw, 40px) 20px; background: var(--mur); animation: deplier .3s var(--glisse); }
+.nav-mobile a { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1.5px solid var(--trait); font: 400 1.6rem/1 var(--affiche); padding-top: .15em; text-decoration: none; }
+.nav-mobile a.active { color: var(--bleu-texte); }
+@keyframes deplier { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ---- Panneaux qui s'ouvrent sous la barre ---- */
+.menu, .langue, .cloche { position: relative; }
+.menu-trigger { display: block; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.menu-trigger .avatar { width: 42px; height: 42px; }
+.menu-panel, .langue-menu, .cloche-panneau { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 70; margin: 0; padding: 8px; list-style: none; background: var(--mur); color: var(--encre);
+  border: 1.5px solid var(--trait); border-radius: 18px; box-shadow: var(--ombre-portee); animation: tomber .32s var(--glisse); transform-origin: 85% 0; }
+@keyframes tomber { from { opacity: 0; transform: perspective(700px) rotateX(-28deg) translateY(-6px); } }
+.menu-panel { width: 268px; }
+.menu-head { padding: 9px 12px 11px; overflow-wrap: anywhere; }
+.menu-panel hr { margin: 6px 12px; border: 0; border-top: 1.5px solid var(--trait); }
+.menu-panel :is(a, button), .langue-menu button, .cloche-panneau a { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px; border: 0; border-radius: 11px; background: none; color: inherit;
+  font: 400 .97rem/1.3 var(--texte); text-align: start; text-decoration: none; cursor: pointer; }
+:is(.menu-panel, .langue-menu, .cloche-panneau) :is(a, button):is(:hover, :focus-visible) { background: var(--ombre); outline: none; }
+.langue-menu { min-width: 160px; }
+.langue-menu button[aria-checked="true"] { font-weight: 600; color: var(--bleu-texte); }
+.cloche-panneau { width: 290px; }
+.cloche-titre { margin: 6px 12px 6px; font-weight: 600; }
+.cloche-panneau a b { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 9px; background: var(--bougain); color: #fff; font-size: .85rem; }
+.cloche-vide { margin: 4px 12px 12px; color: var(--brume); }
+.cloche-pastille { position: absolute; top: 3px; inset-inline-end: 1px; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--bougain); color: #fff; font: 700 .7rem/1 var(--texte); }
+.cloche-bouton svg { transform-origin: 50% 8%; }
+.cloche-bouton.agite svg { animation: carillonner 900ms ease-in-out; }
+@keyframes carillonner { 15% { rotate: 18deg; } 30% { rotate: -16deg; } 45% { rotate: 11deg; } 60% { rotate: -7deg; } 75% { rotate: 3deg; } }
+
+/* ---- Bandeau « confirmez votre adresse » ---- */
+.banner { background: var(--lampe-voile); font-size: .93rem; }
+.banner .wrap { display: flex; gap: 8px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-top: 11px; padding-bottom: 11px; }
+.banner .link-btn { font-weight: 600; }
+.devlink { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--mur); font-size: .82rem; word-break: break-all; }
+
+/* ---- Téléphone : la barre d'onglets ---- */
+.onglets-bas { display: none; }
+@media (max-width: 760px) {
+  .avec-onglets { --barre: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .onglets-bas { position: fixed; inset: auto 0 0; z-index: 55; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; padding: 0 6px env(safe-area-inset-bottom, 0px); background: var(--mur); border-top: 1.5px solid var(--trait); view-transition-name: onglets; }
+  .onglets-bas a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; height: 64px; color: var(--brume); font-size: .7rem; font-weight: 500; text-decoration: none; }
+  .onglets-bas svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ressort); }
+  .onglets-bas a.active { color: var(--bleu-texte); }
+  .onglets-bas a.active svg { transform: translateY(-2px); }
+  .onglets-bas .badge { position: absolute; top: 6px; inset-inline-start: 54%; margin: 0; min-width: 19px; height: 19px; font-size: .68rem; }
+  .onglet-publier svg { width: 30px; height: 30px; color: #fff; stroke-width: 2.4; }
+  .onglet-publier::before { content: ""; position: absolute; left: 50%; bottom: 6px; width: 54px; height: 66px; margin-left: -27px; z-index: -1; border-radius: 27px 27px 10px 10px; background: var(--bleu); box-shadow: 0 0 0 4px var(--pierre); } /* publier : une porte de plus dans la rue */
+  .onglets-bas .onglet-publier { isolation: isolate; height: 72px; }
+  main { padding-bottom: 0; }
+  .pied { padding-bottom: calc(28px + var(--barre)); }
+}
+
+/* ---- Pied de page ---- */
+.pied { padding: 40px 0; background: var(--ombre); color: var(--encre-2); font-size: .93rem; }
+.pied .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 36px; }
+.pied nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.pied nav a { text-decoration: none; padding: 6px 0; }
+.pied nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.pied p { margin: 0; margin-inline-start: auto; color: var(--brume); }
+
+@media (max-width: 1120px) { .outil kbd { display: none; } .nav-links > a { padding: 0 10px; } .nav-marque { left: calc(var(--m-x, 0px) + 10px); width: calc(var(--m-l, 0px) - 20px); } }
+@media (max-width: 980px) {
+  .nav-links { display: none; }
+  .nav-burger { display: inline-flex; }
+  .nav-mobile { display: block; }
+}
+@media (max-width: 760px) {
+  .nav > .wrap { min-height: 64px; gap: 6px; }
+  .logo-porte svg { width: 28px; height: 34px; }
+  .logo-texte { font-size: 1.7rem; }
+  .nav-outils { gap: 0; }
+  .outil-large, .nav-publier, .langue-bouton span { display: none; }
+  .nav-connexion { display: none; }
+  .pied p { margin-inline-start: 0; }
+}
+
+/* ---- D'une page à l'autre (View Transitions) : la page glisse en fondu, la photo d'un objet vole jusqu'à sa page ---- */
+::view-transition-old(root) { animation: vt-sortie 160ms ease-in both; }
+::view-transition-new(root) { animation: vt-entree 380ms var(--glisse) both; }
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-entree { from { opacity: 0; transform: translateY(14px); } }
+::view-transition-group(*) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-group(menu-principal) { z-index: 10; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .nav-marque, .logo-cle, .menu-panel, .langue-menu, .cloche-panneau, .cloche-bouton.agite svg { transition: none; animation: none; }
+}
+@media print { .nav, .onglets-bas, .pied { display: none; } }

@@ -107,3 +107,39 @@ export function jouerEnvoi() {
   o.connect(g); g.connect(ctx.destination)
   o.start(t); o.stop(t + 0.22)
 }
+
+/** « Toc toc » : un heurtoir de fer sur du bois. Chaque heurtoir a sa voix (0 : grave, 1 : clair, 2 : petit et aigu). */
+export function jouerHeurtoir(voix = 0) {
+  if (!lire() || !ctx || ctx.state !== 'running') return
+  const [bois, fer] = [[132, 520], [176, 760], [260, 1240]][voix] || [132, 520]
+  ;[0, 0.2].forEach((decalage, k) => {
+    const t = ctx.currentTime + decalage
+    const fort = k ? 0.13 : 0.17
+    ;[[bois, 0.12, fort], [bois * 1.52, 0.07, fort * 0.6]].forEach(([f, d, v]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain()
+      o.type = 'triangle'
+      o.frequency.setValueAtTime(f * 1.5, t)
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.03)
+      g.gain.setValueAtTime(v, t)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d)
+      o.connect(g); g.connect(ctx.destination)
+      o.start(t); o.stop(t + d + 0.02)
+    })
+    note(fer, decalage, 0.22, 0.012)
+  })
+}
+
+/** Une vieille porte qui tourne sur ses gonds, très doucement. */
+export function jouerGrincement() {
+  if (!lire() || !ctx || ctx.state !== 'running') return
+  const t = ctx.currentTime
+  const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter()
+  o.type = 'sawtooth'
+  ;[[0, 92], [0.18, 128], [0.34, 104], [0.6, 150]].forEach(([d, v]) => o.frequency.linearRampToValueAtTime(v, t + d))
+  f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 7
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(0.02, t + 0.08)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62)
+  o.connect(f); f.connect(g); g.connect(ctx.destination)
+  o.start(t); o.stop(t + 0.65)
+}
