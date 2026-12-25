@@ -5,7 +5,7 @@
   - images, polices, fichiers construits : servis depuis le cache et rafraîchis en arrière-plan.
   Rien de privé (profil, messages, réservations) n'est mis en cache.
 */
-const VERSION = 'rentili-v2'
+const VERSION = 'rentili-v3'
 const COQUILLE = `${VERSION}-coquille`
 const DONNEES = `${VERSION}-donnees`
 const FICHIERS = `${VERSION}-fichiers`
@@ -54,7 +54,9 @@ self.addEventListener('fetch', (e) => {
   }
   // en développement (npm run dev), les fichiers sources /src, /@vite… ne passent jamais par le cache
   if (/^\/(src|@|node_modules)/.test(url.pathname)) return
-  if (/^\/(assets|accueil|modeles|icones|media)\//.test(url.pathname) || /\.(png|jpe?g|webp|svg|woff2?|glb)$/.test(url.pathname)) {
+  // des photos envoyées par les membres, seules celles du catalogue sont publiques (pas les états des lieux, ni les visages)
+  if (url.pathname.startsWith('/media/') && !url.pathname.startsWith('/media/annonces/')) return
+  if (/^\/(assets|objets|icones|media)\//.test(url.pathname) || /\.(png|jpe?g|webp|svg|woff2?|glb)$/.test(url.pathname)) {
     e.respondWith(cacheDabord(req))
   }
 })
