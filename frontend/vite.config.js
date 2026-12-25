@@ -1,5 +1,10 @@
+import process from 'node:process'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+
+// L'adresse de Django. On peut la changer pour lancer deux versions du site côte à côte :
+//   set RENTILI_API=http://127.0.0.1:8010   puis   npm run dev -- --port 5180
+const API = process.env.RENTILI_API || 'http://127.0.0.1:8001'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -7,9 +12,9 @@ export default defineConfig({
   server: {
     // En développement, le front appelle /api/... : Vite transmet au backend Django (pas de souci de CORS).
     proxy: {
-      '/ws': { target: 'ws://127.0.0.1:8001', ws: true },
-      '/api': 'http://127.0.0.1:8001',
-      '/media': 'http://127.0.0.1:8001',
+      '/ws': { target: API.replace(/^http/, 'ws'), ws: true },
+      '/api': API,
+      '/media': API,
     },
   },
 })

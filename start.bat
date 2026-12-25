@@ -5,7 +5,7 @@ cd /d "%~dp0"
 echo Mise a jour de la base de donnees...
 cmd /c "cd backend && venv\Scripts\activate && python manage.py migrate"
 
-start "RENTILI complet - Backend (Django)" cmd /k "cd backend && venv\Scripts\activate && python manage.py runserver"
+start "RENTILI complet - Backend (Django)" cmd /k "cd backend && venv\Scripts\activate && python manage.py runserver 8001"
 start "RENTILI complet - Frontend (React)" cmd /k "cd frontend && npm run dev -- --host"
 
 echo Demarrage des serveurs...
