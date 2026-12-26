@@ -16,7 +16,7 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_demo          # comptes de démonstration (mot de passe : rentili2026)
 python manage.py seed_reservations  # objets et réservations de démonstration (après seed_demo)
-python manage.py runserver          # http://127.0.0.1:8000 (port attendu par frontend/vite.config.js)
+python manage.py runserver 8001     # http://127.0.0.1:8001 (port attendu par frontend/vite.config.js)
 ```
 
 **Frontend** (terminal 2) :
@@ -27,7 +27,7 @@ npm run dev                       # http://localhost:5173
 ```
 En développement, Vite transmet les appels `/api/...` au backend (voir `frontend/vite.config.js`).
 
-Comptes de démo : `yasmine@rentili.tn`, `karim@rentili.tn` (membres), `admin@rentili.tn` (admin → http://127.0.0.1:8000/admin).
+Comptes de démo : `yasmine@rentili.tn`, `karim@rentili.tn` (membres), `admin@rentili.tn` (admin → http://127.0.0.1:8001/admin).
 Tests du backend : `cd backend && pytest`.
 
 ## Organisation
