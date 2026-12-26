@@ -18,6 +18,13 @@ import Avatar from '../../components/Avatar'
 import { porteCategorie, styleCouleur } from '../../components/porte/couleurs'
 import { useT } from '../../i18n'
 
+/** Note la hauteur de la colonne : plus haute que l'écran, elle défile jusqu'à son bouton au lieu de rester coupée (reservations.css). */
+const noterHauteur = (el) => {
+  const ro = new ResizeObserver(() => el.style.setProperty('--haut-colonne', `${el.offsetHeight}px`))
+  ro.observe(el)
+  return () => ro.disconnect()
+}
+
 /** Détail d'un objet et formulaire de demande de réservation (US21). */
 export default function AnnoncePage() {
   const { id } = useParams()
@@ -58,8 +65,8 @@ export default function AnnoncePage() {
           {/* la photo dans l'embrasure, sur un mur de la couleur de sa catégorie */}
           <div className="vitrine">
             <Link className="vitrine-retour" to="/annonces">{t('Tous les objets')}</Link>
-            <div className="vitrine-arche">
-              {grande ? <img key={grande.id} src={grande.image} alt={annonce.titre} style={vue === 0 ? { viewTransitionName: `photo-annonce-${annonce.id}` } : undefined} /> : <span className="vitrine-vide">{annonce.titre[0]}</span>}
+            <div className="vitrine-arche" data-arrivee={`photo-annonce-${annonce.id}`} style={vue === 0 && grande ? { viewTransitionName: `photo-annonce-${annonce.id}` } : undefined}>
+              {grande ? <img key={grande.id} src={grande.image} alt={annonce.titre} /> : <span className="vitrine-vide">{annonce.titre[0]}</span>}
             </div>
             <CoeurFavori annonce={annonce} grand />
           </div>
@@ -70,7 +77,7 @@ export default function AnnoncePage() {
           )}
         </div>
 
-        <div className="annonce-cote">
+        <div className="annonce-cote" ref={noterHauteur}>
           {annonce.categorie && <Link className="annonce-categorie" to={`/annonces?categorie=${annonce.categorie.id}`}>{t(annonce.categorie.nom)}</Link>}
           <h1>{annonce.titre}</h1>
           <div className="annonce-hote">

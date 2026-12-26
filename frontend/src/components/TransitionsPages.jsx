@@ -7,6 +7,17 @@ import { useNavigate } from 'react-router-dom'
   fondu enchaîné, et la photo d'un objet « vole » de la liste jusqu'à sa page (même view-transition-name).
   Les autres navigateurs changent simplement de page, comme avant.
 */
+
+/** Attend l'arche de la page de l'objet (un tiers de seconde au plus), pour que celle de la liste ait où se poser. */
+const attendreArche = (nom) => new Promise((ok) => {
+  const debut = performance.now()
+  const voir = () => {
+    if (performance.now() - debut > 350 || document.querySelector(`[data-arrivee="${nom}"] img`)?.complete) ok()
+    else window.setTimeout(voir, 16)
+  }
+  voir()
+})
+
 export default function TransitionsPages() {
   const navigate = useNavigate()
   useEffect(() => {
@@ -24,7 +35,13 @@ export default function TransitionsPages() {
       const cible = url.pathname + url.search + url.hash
       if (cible === location.pathname + location.search + location.hash) return
       e.preventDefault()
-      document.startViewTransition(() => { flushSync(() => navigate(cible)) })
+      // seule la carte cliquée porte le nom : un objet peut être affiché deux fois (« Pour vous » et la liste)
+      const arche = a.querySelector('[data-vol]')
+      if (arche) arche.style.viewTransitionName = arche.dataset.vol
+      document.startViewTransition(async () => {
+        flushSync(() => navigate(cible))
+        if (arche) await attendreArche(arche.dataset.vol)
+      })
     }
     document.addEventListener('click', surClic, true) // avant le Link de React Router
     return () => document.removeEventListener('click', surClic, true)

@@ -17,8 +17,8 @@ export default function CarteAnnonce({ annonce: a, raison, apercu = false, child
   const photo = a.photos?.[0]?.image
   const corps = (
     <>
-      <span className="seuil-baie">
-        {photo ? <img src={photo} alt="" loading="lazy" style={apercu ? undefined : { viewTransitionName: `photo-annonce-${a.id}` }} />
+      <span className="seuil-baie" data-vol={apercu || !photo ? undefined : `photo-annonce-${a.id}`}>
+        {photo ? <img src={photo} alt="" loading="lazy" />
           : <><Battant cote="g" graine={graine} coupe /><Battant cote="d" graine={graine} coupe /></>}
         {photo && a.libre_aujourdhui === false && <Battant cote="d" graine={graine} coupe />}
       </span>

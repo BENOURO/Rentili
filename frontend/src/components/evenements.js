@@ -5,7 +5,13 @@
 */
 export const EVT_MASCOTTE = 'rentili:mascotte'
 
+let fete = -Infinity
+/** À chaque pluie de pétales (confettis.js). */
+export const noterFete = () => { fete = performance.now() }
+
 export function reagirMascotte(humeur, ms) {
+  // pas de mauvaise nouvelle pendant la fête : une ancienne demande refusée, vue juste après en avoir envoyé une autre
+  if (humeur.state === 'sad' && performance.now() - fete < 6000) return
   window.dispatchEvent(new CustomEvent(EVT_MASCOTTE, { detail: { ...humeur, ms } }))
 }
 

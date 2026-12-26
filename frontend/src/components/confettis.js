@@ -3,6 +3,8 @@
   premier passage après l'inscription, demande de réservation envoyée, demande acceptée, objet mis en ligne.
   Une toile posée au-dessus de la page, ~2,6 s, puis elle disparaît. Rien si l'utilisateur réduit les animations.
 */
+import { noterFete } from './evenements'
+
 const PETALES = ['#d11b6c', '#e8428a', '#f576ab', '#b8145d', '#ffffff']
 
 /** Une bractée de bougainvillée : une feuille en papier, pincée au bout, avec sa nervure. Le blanc est une fleur de jasmin. */
@@ -19,6 +21,7 @@ function dessiner(g, m) {
 }
 
 export function lancerConfettis({ x = window.innerWidth / 2, y = window.innerHeight / 3, nombre = 90 } = {}) {
+  noterFete()
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const toile = document.createElement('canvas')
   const dpr = Math.min(window.devicePixelRatio || 1, 2)

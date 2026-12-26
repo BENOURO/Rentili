@@ -51,7 +51,7 @@
 /* ---- La page d'un objet ---- */
 .page-objet { padding-top: 24px; }
 .annonce-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); grid-template-areas: "vue cote" "details cote"; gap: 44px clamp(28px, 4.5vw, 64px); align-items: start; }
-.annonce-vue { grid-area: vue; } .annonce-cote { grid-area: cote; position: sticky; top: 98px; } .annonce-details { grid-area: details; display: grid; gap: 38px; }
+.annonce-vue { grid-area: vue; } .annonce-cote { grid-area: cote; position: sticky; top: min(98px, calc(100vh - var(--haut-colonne, 0px) - 18px)); } .annonce-details { grid-area: details; display: grid; gap: 38px; }
 .annonce-details h2 { margin-bottom: .5em; }
 .annonce-details section > p:last-child { margin-bottom: 0; }
 .vitrine { position: relative; display: grid; place-items: end center; padding: 64px 24px 0; border-radius: 24px 24px 0 0; background: var(--porte); border-bottom: 16px solid var(--pierre); }

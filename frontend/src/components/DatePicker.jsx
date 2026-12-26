@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './DatePicker.css'
 import { useLocale, useT } from '../i18n'
 
@@ -27,6 +27,21 @@ function grille(annee, mois) {
   return cases
 }
 
+/** La colonne `position: sticky` qui contient l'élément, s'il y en a une. */
+function colonneCollee(el) {
+  for (let n = el; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'sticky') return n
+  return null
+}
+
+/** Déplace la colonne en glissant : `changer` modifie sa place, on part visuellement de l'ancienne. Note de combien elle est montée. */
+function glisser(colonne, changer, reduit) {
+  const avant = colonne.getBoundingClientRect().top
+  changer()
+  const ecart = avant - colonne.getBoundingClientRect().top
+  colonne.dataset.glisse = ecart
+  if (Math.abs(ecart) > 1 && !reduit) colonne.animate([{ transform: `translateY(${ecart}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.3, 0, .1, 1)' })
+}
+
 export default function DatePicker({ debut, fin, onChange, indisponibles = [], errors, labelDebut, labelFin, obligatoire = true }) {
   const t = useT()
   const locale = useLocale()
@@ -42,7 +57,23 @@ export default function DatePicker({ debut, fin, onChange, indisponibles = [], e
   const depart = lireIso(debut || today)
   const [vue, setVue] = useState({ a: depart.getFullYear(), m: depart.getMonth() })
   const [survol, setSurvol] = useState(null)
-  const boite = useRef(null)
+  const boite = useRef(null), calendrier = useRef(null)
+
+  // écran bas : le calendrier s'ouvrirait sous le bord. La page, ou la colonne qui reste collée à l'écran, remonte juste assez
+  const visible = ouvert !== null
+  useLayoutEffect(() => {
+    if (!visible) return undefined
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const bas = window.innerHeight - (window.innerWidth <= 760 ? 80 : 14) // au-dessus de la barre du téléphone
+    const manque = () => boite.current.getBoundingClientRect().bottom + calendrier.current.offsetHeight + 4 - bas
+    const m = manque()
+    if (m <= 0) return undefined
+    const colonne = colonneCollee(boite.current)
+    if (colonne) glisser(colonne, () => { colonne.style.top = `${parseFloat(getComputedStyle(colonne).top) - m}px` }, reduit)
+    const reste = colonne ? m - (colonne.dataset.glisse || 0) : m
+    if (reste > 1) window.scrollBy({ top: reste, behavior: reduit ? 'auto' : 'smooth' })
+    return () => { if (colonne) glisser(colonne, () => { colonne.style.top = '' }, reduit) }
+  }, [visible])
 
   // fermer au clic dehors ou avec Échap
   useEffect(() => {
@@ -106,7 +137,7 @@ export default function DatePicker({ debut, fin, onChange, indisponibles = [], e
       {erreurs.map((m) => <div className="err" key={m}>{m}</div>)}
 
       {ouvert && (
-        <div className="dp-pop" role="dialog" aria-label={ouvert === 'debut' ? t('Choisir la date de début') : t('Choisir la date de fin')}>
+        <div className="dp-pop" ref={calendrier} role="dialog" aria-label={ouvert === 'debut' ? t('Choisir la date de début') : t('Choisir la date de fin')}>
           <div className="dp-tete">
             <button type="button" className="dp-nav" onClick={() => changerMois(-1)} disabled={auDebut} aria-label={t('Mois précédent')}>‹</button>
             <span className="dp-mois">{nomMois(vue.a, vue.m)}</span>
